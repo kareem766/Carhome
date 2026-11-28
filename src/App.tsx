@@ -197,7 +197,7 @@ export default function App() {
   const [adminLookupError, setAdminLookupError] = useState<string | null>(null)
   const [employeeAccountError, setEmployeeAccountError] = useState<string | null>(null)
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
-  const [homeImageUrls, setHomeImageUrls] = useState<string[]>([])
+  const [, setHomeImageUrls] = useState<string[]>([])
   const [homeImagesReady, setHomeImagesReady] = useState(false)
 
   const assistantHomeHref = isPlatformAdmin ? '/workspace/admin' : authUser?.user_metadata?.organization_type === 'company' || authUser?.user_metadata?.organization_type === 'company_employee' ? '/workspace/company' : authUser?.user_metadata?.organization_type === 'fleet_supplier' ? '/workspace/supplier/vehicles' : authUser?.user_metadata?.organization_type === 'employee' ? '/workspace/employee' : '/workspace/owner/vehicles'
