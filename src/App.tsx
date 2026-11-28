@@ -658,17 +658,36 @@ export default function App() {
               <p className="mt-5 max-w-2xl text-sm font-semibold leading-8 text-white/90 sm:text-lg">سواء كنت شركة تبحث عن سيارات تناسب تشغيلك، أو مالكًا يريد الوصول إلى فرص تأجير طويلة الأجل، أو موردًا يدير أسطولًا كاملًا؛ My Car عربيتي تجمع احتياجات سوق تأجير السيارات للشركات في مكان واحد.</p>
             </div>
           </div>
-          <div className="mc-home-vehicle-gallery mx-auto mt-8 grid w-full max-w-6xl grid-cols-3 gap-3 sm:mt-10 sm:gap-5" aria-label="فئات السيارات">
-            {HOME_CAR_IMAGES.map((_, index) => {
-              const src = homeImageUrls[index]
-              return <a key={index} href={authUser ? '/workspace/catalog' : '/register/company'} aria-label={`استكشف ${['سيارات سيدان','سيارات SUV','سيارات نقل وخدمات'][index]}`} className={`mc-home-vehicle-card group relative isolate block h-32 overflow-hidden rounded-2xl border bg-[#102b47] shadow-[0_18px_45px_rgba(0,0,0,.24)] sm:h-52 lg:h-64 ${index === 1 ? 'mc-home-vehicle-card-featured' : ''}`}>
-                {src && <img src={src} alt="" aria-hidden="true" loading="lazy" decoding="async" fetchPriority="low" width="1200" height="800" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" onError={(event) => { event.currentTarget.style.display = 'none' }}/>}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#06172a]/95 via-[#06172a]/15 to-transparent"/>
-                {index === 1 && <span className="mc-home-popular-badge"><Star size={15} fill="currentColor"/> الأكثر طلبًا</span>}
-                <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 px-2 pb-3 text-right text-[11px] font-black text-white sm:px-4 sm:pb-4 sm:text-base"><span>{['سيارات سيدان','سيارات SUV','سيارات نقل وخدمات'][index]}</span><span className="mc-home-card-arrow"><ArrowLeft size={17}/></span></div>
-              </a>
-            })}
-          </div>
+          <section className="mx-auto mt-8 w-full max-w-6xl sm:mt-10" aria-label="إنشاء حساب في My Car عربيتي" dir="rtl">
+            <div className="grid grid-cols-3 gap-2.5 sm:gap-5">
+              {[
+                { href: '/register/owner', title: 'مالك سيارة', subtitle: 'اعرض سيارتك وابدأ فرص التأجير', image: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=900&q=85', icon: CarFront, style: 'owner' },
+                { href: '/register/company', title: 'شركة', subtitle: 'اكتشف حلول تشغيل السيارات', image: 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=900&q=85', icon: Building2, style: 'company' },
+                { href: '/register/supplier', title: 'مورد أسطول', subtitle: 'قدّم أسطولك للشركات', image: 'https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=900&q=85', icon: BusFront, style: 'supplier' }
+              ].map(({ href, title, subtitle, image, icon: Icon, style }) => (
+                <a key={style} href={authUser ? (style === 'company' ? '/workspace/company' : style === 'supplier' ? '/workspace/supplier/vehicles' : '/workspace/owner/vehicles') : href}
+                  aria-label={authUser ? 'الانتقال إلى مساحة الحساب' : `إنشاء حساب ${title}`}
+                  className={`group relative isolate flex min-h-[150px] flex-col justify-end overflow-hidden rounded-2xl border border-white/20 bg-[#102b47] p-2.5 text-white shadow-[0_18px_45px_rgba(0,0,0,.3)] transition duration-300 hover:-translate-y-1 hover:border-amber-300/80 hover:shadow-[0_22px_50px_rgba(245,164,0,.2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300 sm:min-h-[230px] sm:rounded-3xl sm:p-5 lg:min-h-[270px] ${style === 'company' ? 'ring-2 ring-amber-400/80' : ''}`}>
+                  <img src={image} alt="" aria-hidden="true" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"/>
+                  <span className="absolute inset-0 bg-gradient-to-t from-[#06172a]/95 via-[#06172a]/35 to-[#06172a]/5"/>
+                  {style === 'company' && <span className="absolute right-0 top-0 inline-flex items-center gap-1 rounded-bl-xl rounded-tr-xl bg-gradient-to-l from-amber-300 to-[#ffad0a] px-2 py-1.5 text-[9px] font-black text-[#102b47] shadow-lg sm:px-3 sm:py-2 sm:text-xs"><Star size={12} fill="currentColor"/> الأكثر طلبًا</span>}
+                  <span className="relative mb-2 grid h-8 w-8 place-items-center rounded-xl border border-white/25 bg-white/15 text-amber-300 backdrop-blur-md sm:mb-3 sm:h-11 sm:w-11"><Icon size={20}/></span>
+                  <span className="relative text-[11px] font-black leading-5 sm:text-xl">{title}</span>
+                  <span className="relative mt-1 hidden text-xs font-semibold leading-5 text-white/85 sm:block">{subtitle}</span>
+                  <span className="relative mt-2 inline-flex items-center gap-1 text-[10px] font-extrabold text-amber-300 sm:mt-3 sm:text-sm">ابدأ الآن <ArrowLeft size={14}/></span>
+                </a>
+              ))}
+            </div>
+            <a href={authUser ? '/workspace/employee' : '/register/employee'} className="group relative isolate mt-3 flex min-h-[104px] items-center justify-between gap-3 overflow-hidden rounded-2xl border border-amber-300/70 bg-gradient-to-l from-[#0a2340] via-[#123d67] to-[#0a2340] px-4 py-4 text-white shadow-[0_18px_45px_rgba(0,0,0,.3)] transition duration-300 hover:-translate-y-0.5 hover:border-amber-200 hover:shadow-[0_20px_48px_rgba(245,164,0,.22)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300 sm:mt-5 sm:min-h-[130px] sm:rounded-3xl sm:px-7">
+              <span className="absolute inset-0 opacity-20" style={{ backgroundImage: 'url(https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=1400&q=80)', backgroundPosition: 'center 42%', backgroundSize: 'cover' }}/>
+              <span className="absolute inset-0 bg-gradient-to-l from-[#071d36]/95 via-[#0b2d50]/90 to-[#0b2d50]/45"/>
+              <span className="relative flex min-w-0 items-center gap-3 sm:gap-5">
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-amber-300/50 bg-amber-400/15 text-amber-300 shadow-inner sm:h-16 sm:w-16"><UserRound size={26}/></span>
+                <span className="min-w-0 text-right"><span className="block text-base font-black sm:text-2xl">موظف؟ اطلب عربيتك الشهرية بسهولة</span><span className="mt-1 block text-xs font-semibold leading-5 text-white/80 sm:text-sm">أنشئ حسابك كموظف، وقدّم طلب سيارة وتابع العروض المناسبة لك</span></span>
+              </span>
+              <span className="relative inline-flex shrink-0 items-center gap-1 rounded-xl border border-amber-300/70 bg-gradient-to-l from-amber-300 to-[#ffad0a] px-3 py-2.5 text-[10px] font-black text-[#102b47] shadow-lg transition group-hover:scale-105 sm:px-5 sm:py-3 sm:text-sm">إنشاء حساب موظف <ArrowLeft size={15}/></span>
+            </a>
+          </section>
           {authUser?.user_metadata?.organization_type === 'company' && <form onSubmit={(event)=>{event.preventDefault();const data=new FormData(event.currentTarget);const params=new URLSearchParams();['governorate','vehicle_type','duration'].forEach(key=>{const value=String(data.get(key)||'');if(value)params.set(key,value)});window.location.href='/workspace/catalog'+(params.toString()?'?'+params.toString():'')}} className="relative z-20 mx-auto mt-7 max-w-5xl rounded-3xl border border-white/70 bg-white p-3 text-slate-700 shadow-2xl sm:mt-8 sm:p-4">
             <div className="grid gap-2 sm:grid-cols-3">
               <label className="flex min-h-14 items-center gap-3 rounded-xl border border-slate-100 bg-slate-50 px-4"><MapPin className="shrink-0 text-[#173553]" size={21}/><span className="flex-1"><span className="block text-xs text-slate-500">المحافظة</span><select name="governorate" defaultValue="" className="w-full bg-transparent text-sm font-extrabold outline-none"><option value="">كل المحافظات</option>{['القاهرة','الجيزة','الإسكندرية','الشرقية','الغربية','الدقهلية','البحيرة','المنوفية','القليوبية','بورسعيد','السويس','أسيوط'].map(x=><option key={x} value={x}>{x}</option>)}</select></span></label>
