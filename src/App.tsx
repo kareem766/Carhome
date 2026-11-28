@@ -661,17 +661,16 @@ export default function App() {
           <section className="mx-auto mt-8 w-full max-w-6xl sm:mt-10" aria-label="إنشاء حساب في My Car عربيتي" dir="rtl">
             <div className="grid grid-cols-3 gap-2.5 sm:gap-5">
               {[
-                { href: '/register/owner', title: 'مالك سيارة', subtitle: 'اعرض سيارتك وابدأ فرص التأجير', image: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=900&q=85', icon: CarFront, style: 'owner' },
-                { href: '/register/company', title: 'شركة', subtitle: 'اكتشف حلول تشغيل السيارات', image: 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=900&q=85', icon: Building2, style: 'company' },
-                { href: '/register/supplier', title: 'مورد أسطول', subtitle: 'قدّم أسطولك للشركات', image: 'https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=900&q=85', icon: BusFront, style: 'supplier' }
-              ].map(({ href, title, subtitle, image, icon: Icon, style }) => (
+                { href: '/register/owner', title: 'مالك سيارة', subtitle: 'اعرض سيارتك وابدأ فرص التأجير', image: 'https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=900&q=85', style: 'owner' },
+                { href: '/register/company', title: 'شركة', subtitle: 'اكتشف حلول تشغيل السيارات', image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=900&q=85', style: 'company' },
+                { href: '/register/supplier', title: 'مورد أسطول', subtitle: 'قدّم أسطولك للشركات', image: 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=900&q=85', style: 'supplier' }
+              ].map(({ href, title, subtitle, image, style }) => (
                 <a key={style} href={authUser ? (style === 'company' ? '/workspace/company' : style === 'supplier' ? '/workspace/supplier/vehicles' : '/workspace/owner/vehicles') : href}
                   aria-label={authUser ? 'الانتقال إلى مساحة الحساب' : `إنشاء حساب ${title}`}
                   className={`group relative isolate flex min-h-[150px] flex-col justify-end overflow-hidden rounded-2xl border border-white/20 bg-[#102b47] p-2.5 text-white shadow-[0_18px_45px_rgba(0,0,0,.3)] transition duration-300 hover:-translate-y-1 hover:border-amber-300/80 hover:shadow-[0_22px_50px_rgba(245,164,0,.2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300 sm:min-h-[230px] sm:rounded-3xl sm:p-5 lg:min-h-[270px] ${style === 'company' ? 'ring-2 ring-amber-400/80' : ''}`}>
                   <img src={image} alt="" aria-hidden="true" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"/>
                   <span className="absolute inset-0 bg-gradient-to-t from-[#06172a]/95 via-[#06172a]/35 to-[#06172a]/5"/>
                   {style === 'company' && <span className="absolute right-0 top-0 inline-flex items-center gap-1 rounded-bl-xl rounded-tr-xl bg-gradient-to-l from-amber-300 to-[#ffad0a] px-2 py-1.5 text-[9px] font-black text-[#102b47] shadow-lg sm:px-3 sm:py-2 sm:text-xs"><Star size={12} fill="currentColor"/> الأكثر طلبًا</span>}
-                  <span className="relative mb-2 grid h-8 w-8 place-items-center rounded-xl border border-white/25 bg-white/15 text-amber-300 backdrop-blur-md sm:mb-3 sm:h-11 sm:w-11"><Icon size={20}/></span>
                   <span className="relative text-[11px] font-black leading-5 sm:text-xl">{title}</span>
                   <span className="relative mt-1 hidden text-xs font-semibold leading-5 text-white/85 sm:block">{subtitle}</span>
                   <span className="relative mt-2 inline-flex items-center gap-1 text-[10px] font-extrabold text-amber-300 sm:mt-3 sm:text-sm">ابدأ الآن <ArrowLeft size={14}/></span>
