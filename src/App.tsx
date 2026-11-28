@@ -67,7 +67,7 @@ type PlatformSettings = {
   supplier_registration_enabled: boolean; maintenance_mode: boolean
 }
 const defaults: PlatformSettings = {
-  platform_name: 'My Car عربيتي', tagline: 'منصة السيارات للشركات والأساطيل في مصر',
+  platform_name: 'My Car عربيتي', tagline: 'المنصة الأولى لتسويق السيارات للشركات في مصر',
   description: 'منصة وسيطة تجمع ملاك السيارات وموردي الأساطيل مع الشركات التي تحتاج إلى تأجير شهري أو سنوي طويل الأجل، من خلال تجربة عربية منظمة.',
   logo_url: null, favicon_url: null, support_email: null, support_phone: null, website_url: null, address: null,
   footer_text: 'جميع الحقوق محفوظة.', announcement_text: null, primary_color: '#1d4ed8', secondary_color: '#0f172a',
@@ -378,7 +378,7 @@ export default function App() {
       }
     }
     const seo = publicSeo[pathname] || {
-      title: 'My Car عربيتي | منصة السيارات للشركات والأساطيل في مصر',
+      title: 'My Car عربيتي | المنصة الأولى لتسويق السيارات للشركات في مصر',
       description: 'My Car عربيتي منصة تربط الشركات بملاك السيارات وموردي الأساطيل في مصر.'
     }
     const isIndexable = Object.prototype.hasOwnProperty.call(publicSeo, pathname)
@@ -402,7 +402,7 @@ export default function App() {
     setMeta('meta[property="og:title"]', 'property', 'og:title', seo.title)
     setMeta('meta[property="og:description"]', 'property', 'og:description', seo.description)
     setMeta('meta[property="og:image"]', 'property', 'og:image', 'https://i.ibb.co/LDtVLtkT/3-E4722-EB-3946-4526-80-D0-87-A0-E48133-C7.png')
-    setMeta('meta[property="og:image:alt"]', 'property', 'og:image:alt', 'My Car عربيتي — منصة السيارات للشركات والأساطيل في مصر')
+    setMeta('meta[property="og:image:alt"]', 'property', 'og:image:alt', 'My Car عربيتي — المنصة الأولى لتسويق السيارات للشركات في مصر')
     const canonicalPath = pathname === '/' ? '/' : pathname
     let canonicalLink = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')
     if (isIndexable) {
@@ -420,7 +420,7 @@ export default function App() {
     setMeta('meta[name="twitter:card"]', 'name', 'twitter:card', 'summary_large_image')
     setMeta('meta[name="twitter:title"]', 'name', 'twitter:title', seo.title)
     setMeta('meta[name="twitter:description"]', 'name', 'twitter:description', seo.description)
-    setMeta('meta[name="twitter:image:alt"]', 'name', 'twitter:image:alt', 'My Car عربيتي — منصة السيارات للشركات والأساطيل في مصر')
+    setMeta('meta[name="twitter:image:alt"]', 'name', 'twitter:image:alt', 'My Car عربيتي — المنصة الأولى لتسويق السيارات للشركات في مصر')
     const themeMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
     if (themeMeta) themeMeta.content = settings.primary_color || defaults.primary_color
     document.documentElement.style.setProperty('--platform-primary', settings.primary_color || defaults.primary_color)
@@ -640,7 +640,7 @@ export default function App() {
         <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#071b31]/80 via-[#0b2743]/40 to-[#071b31]"/>
         <header className="mx-auto flex max-w-[1400px] items-center justify-between gap-3 px-4 py-4 sm:px-8 sm:py-6">
           {authUser && <button aria-label={mobileNavOpen ? "إغلاق القائمة" : "فتح القائمة"} aria-expanded={mobileNavOpen} aria-controls="mobile-main-navigation" onClick={()=>setMobileNavOpen(value=>!value)} className="order-3 grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-white/20 text-white hover:bg-white/10 sm:hidden">{mobileNavOpen ? <X size={23}/> : <Menu size={23}/>}</button>}
-          <div className="mc-brand-group order-1 flex min-w-0 items-center gap-3 sm:order-1"><div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#ffad0a]/70 bg-white/10 p-1 sm:h-16 sm:w-16">{<img src={settings.logo_url || "https://bxmfykzckjoecvpoqlag.supabase.co/storage/v1/object/public/platform-assets/branding/logo-1792916619080.png"} alt={`${settings.platform_name || "My Car"} logo`} className="h-full w-full object-contain" onError={event => { event.currentTarget.style.display = "none" }} />}</div><div className="mc-brand-lockup text-right"><div className="mc-brand-name">{(settings.platform_name || "My Car عربيتي") === "My Car عربيتي" ? <><span dir="ltr">My Car</span><span className="mc-brand-arabic">عربيتي</span></> : settings.platform_name || "My Car عربيتي"}</div><div className="mc-brand-tagline">{settings.tagline || "منصة السيارات للشركات والأساطيل في مصر"}</div></div></div>
+          <div className="mc-brand-group order-1 flex min-w-0 items-center gap-3 sm:order-1"><div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#ffad0a]/70 bg-white/10 p-1 sm:h-16 sm:w-16">{<img src={settings.logo_url || "https://bxmfykzckjoecvpoqlag.supabase.co/storage/v1/object/public/platform-assets/branding/logo-1792916619080.png"} alt={`${settings.platform_name || "My Car"} logo`} className="h-full w-full object-contain" onError={event => { event.currentTarget.style.display = "none" }} />}</div><div className="mc-brand-lockup text-right"><div className="mc-brand-name">{(settings.platform_name || "My Car عربيتي") === "My Car عربيتي" ? <><span dir="ltr">My Car</span><span className="mc-brand-arabic">عربيتي</span></> : settings.platform_name || "My Car عربيتي"}</div><div className="mc-brand-tagline">{settings.tagline === "المنصة الأولى لتسويق السيارات للشركات في مصر" ? "المنصة الأولى لتسويق السيارات للشركات في مصر" : settings.tagline || "المنصة الأولى لتسويق السيارات للشركات في مصر"}</div></div></div>
           {authUser && <nav aria-label="التنقل الرئيسي" className="order-2 hidden items-center gap-5 text-sm font-bold text-white/90 lg:flex"><a href="/" className="hover:text-[#ffad0a]">الرئيسية</a><a href="/workspace" className="hover:text-[#ffad0a]">مساحة العمل</a>{['company','company_employee','fleet_supplier'].includes(String(authUser.user_metadata?.organization_type || '')) && <a href="/workspace/catalog" className="hover:text-[#ffad0a]">استكشف السيارات</a>}<a href="/services" className="hover:text-[#ffad0a]">خدماتنا</a>{authUser.user_metadata?.organization_type === 'company' ? <a href="/workspace/company/managed-sourcing" className="hover:text-[#ffad0a]">خدمة البحث نيابةً عنك</a> : authUser.user_metadata?.organization_type === 'company_employee' ? <a href="/workspace/company/requests" className="hover:text-[#ffad0a]">طلبات التأجير</a> : <a href="/workspace/advertising-plans" className="hover:text-[#ffad0a]">باقات الإعلانات</a>}</nav>}
           <div className="order-2 flex items-center gap-2 sm:order-3">{authUser ? <><a aria-label={isPlatformAdmin ? 'لوحة الإدارة' : 'مساحة العمل'} href={isPlatformAdmin ? '/workspace/admin' : authUser.user_metadata?.organization_type === 'company_employee' ? '/workspace/company' : authUser.user_metadata?.organization_type === 'employee' ? '/workspace/employee' : authUser.user_metadata?.organization_type === 'company' ? '/workspace/company' : authUser.user_metadata?.organization_type === 'fleet_supplier' ? '/workspace/supplier/vehicles' : '/workspace/owner/vehicles'} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#ffad0a] px-3 text-xs font-black text-[#142b43] shadow-lg hover:bg-amber-300 sm:min-h-12 sm:px-5 sm:text-sm"><UserRound size={17}/><span className="hidden sm:inline">{isPlatformAdmin ? 'لوحة الإدارة' : 'مساحة العمل'}</span></a><AccountNotifications/></> : <><button aria-label="تسجيل الدخول" onClick={()=>openAuth('signin')} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-white/80 bg-[#102c49]/60 px-3 text-xs font-extrabold text-white hover:bg-white/10 sm:min-h-12 sm:px-5 sm:text-sm"><UserRound size={17}/><span className="hidden sm:inline">تسجيل الدخول</span></button>{settings.registration_enabled&&<a aria-label="إنشاء حساب" href="/register" className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#ffad0a] px-3 text-xs font-black text-[#142b43] shadow-lg hover:bg-amber-300 sm:min-h-12 sm:px-5 sm:text-sm"><UserRoundPlus size={17}/><span className="hidden sm:inline">إنشاء حساب</span></a>}</>}</div>
         </header>
