@@ -35,7 +35,7 @@ const paymentBrandAssets: Record<PaymentBrand, { src: string; alt: string; class
   instapay: { src: 'https://upload.wikimedia.org/wikipedia/commons/2/20/InstaPay_Logo.png', alt: 'الشعار الرسمي لتطبيق InstaPay', className: 'h-12 w-28' },
   vodafone: { src: 'https://cdn.simpleicons.org/vodafone/E60000', alt: 'شعار Vodafone', className: 'h-9 w-9' },
   orange: { src: 'https://cdn.simpleicons.org/orange/FF7900', alt: 'شعار Orange', className: 'h-9 w-9' },
-  etisalat: { src: 'https://cdn.simpleicons.org/eand/EB1B2F', alt: 'شعار e&', className: 'h-9 w-12' },
+  etisalat: { src: 'https://www.eand.com.eg/StaticFiles/portal2/etisalat/images/logo/etisalat_logo.svg', alt: 'شعار e&', className: 'h-9 w-12' },
   we: { src: 'https://upload.wikimedia.org/wikipedia/commons/2/20/We_logo.svg', alt: 'شعار WE المصرية للاتصالات', className: 'h-10 w-10' },
 }
 
