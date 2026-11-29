@@ -5,10 +5,10 @@ const outputDir = join(process.cwd(), 'dist')
 const source = await readFile(join(outputDir, 'index.html'), 'utf8')
 const origin = 'https://carhome-lime.vercel.app'
 const image = 'https://i.ibb.co/LDtVLtkT/3-E4722-EB-3946-4526-80-D0-87-A0-E48133-C7.png'
-const imageAlt = 'My Car عربيتي — منصة السيارات للشركات والأساطيل في مصر'
+const imageAlt = 'My Car عربيتي — منصة تسويق السيارات للشركات في مصر'
 
 const pages = [
-  { path: '/services', file: 'services.html', title: 'خدمات السيارات والأساطيل في مصر | My Car عربيتي', description: 'اكتشف خدمات السيارات والأساطيل عبر My Car عربيتي، من الصيانة والتأمين وقطع الغيار إلى خدمات دعم وتشغيل الأساطيل ومقدمي الخدمات.' },
+  { path: '/services', file: 'services.html', title: 'خدمات تسويق السيارات للشركات | My Car عربيتي', description: 'استكشف خدمات My Car عربيتي الرقمية لعرض وتسويق السيارات أمام الشركات، وإدارة طلبات الشركات والعروض وباقات الظهور والإعلان لملاك السيارات وموردي الأساطيل.' },
   { path: '/privacy', file: 'privacy.html', title: 'سياسة الخصوصية وحماية البيانات | My Car عربيتي', description: 'اطّلع على سياسة الخصوصية في My Car عربيتي وكيفية التعامل مع بيانات الحسابات والمعلومات الشخصية داخل المنصة.' },
   { path: '/terms', file: 'terms.html', title: 'شروط الاستخدام | My Car عربيتي', description: 'راجع شروط استخدام منصة My Car عربيتي لتنظيم التواصل والطلبات والعروض بين الشركات وملاك السيارات وموردي الأساطيل.' }
 ]
