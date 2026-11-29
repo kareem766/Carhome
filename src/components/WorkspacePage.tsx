@@ -848,27 +848,103 @@ export default function WorkspacePage({ role, employeeView = false }: { role: Ro
 
   async function submitTransfer(event: FormEvent<HTMLFormElement>, vehicle: Vehicle) {
     event.preventDefault()
-    if (!supabase || !user || !organization) return
-    setSaving(true); setError(''); setNotice('')
+    if (!supabase || !user || !organization || saving) return
+
     const form = new FormData(event.currentTarget)
-    const months = Number(form.get('period_months') || 1)
+    const months = role === 'supplier' ? 1 : Number(form.get('period_months') || 1)
+    const couponCode = String(form.get('coupon_code') || '').trim().toUpperCase()
+    const originalAmount = role === 'supplier' ? registrationFees.supplierOnce : registrationFees.ownerMonthly * months
+    let finalAmount = originalAmount
+
+    setSaving(true)
+    setError('')
+    setNotice('')
+    setDiscountFeedback(null)
+
+    // Revalidate the optional coupon at the final submission step. Never let a
+    // coupon validation error fall through to the generic auth/error boundary.
+    if (couponCode) {
+      try {
+        const { data, error: couponError } = await supabase.rpc('preview_discount_code', {
+          p_code: couponCode,
+          p_service: 'vehicle_registration',
+          p_reference_id: vehicle.id,
+          p_period: 'monthly',
+          p_period_months: months
+        })
+        if (couponError || !data) {
+          const rawMessage = couponError?.message || 'تعذر التحقق من كود الخصم.'
+          let message = rawMessage
+          if (rawMessage.includes('لقد استخدمت هذا الكود الحد الأقصى')) message = 'تم استخدام هذا البروموكود بالفعل على حسابك، ولا يمكن استخدامه مرة أخرى حسب شروط الكود.'
+          else if (rawMessage.includes('كود الخصم غير صالح أو منتهي الصلاحية')) message = 'كود الخصم غير صالح أو منتهي الصلاحية. راجع كتابة الكود أو احذفه للمتابعة بالسعر الأساسي.'
+          else if (/jwt|token|session|auth session|refresh token/i.test(rawMessage)) message = 'انتهت جلسة التحقق من الخصم. حدّث الصفحة وسجّل الدخول مرة أخرى، ثم أعد المحاولة. لم يتم إرسال طلب الدفع.'
+          else if (/failed to fetch|network|timeout|fetch error/i.test(rawMessage)) message = 'تعذر الاتصال بخدمة التحقق من الخصم. تحقق من الإنترنت وأعد المحاولة. لم يتم إرسال طلب الدفع.'
+          else if (rawMessage.includes('تم استنفاد عدد مرات استخدام الكود')) message = 'تم استنفاد العدد المسموح لاستخدام هذا البروموكود.'
+          else if (rawMessage.includes('كود الخصم غير متاح لهذه الخدمة')) message = 'هذا البروموكود غير متاح لخدمة تسجيل السيارة.'
+          else if (rawMessage.includes('كود الخصم غير متاح لنوع حسابك')) message = 'هذا البروموكود غير متاح لنوع حسابك.'
+          else if (rawMessage.includes('هذا الكود مخصص للعملاء الجدد')) message = 'هذا البروموكود مخصص للعملاء الجدد فقط ولا ينطبق على هذا الحساب.'
+          else if (rawMessage.includes('قيمة الطلب أقل من الحد الأدنى')) message = 'قيمة رسوم التسجيل أقل من الحد الأدنى المطلوب لتفعيل هذا البروموكود.'
+          setDiscountPreview(null)
+          setDiscountFeedback({ type: 'error', text: message })
+          setSaving(false)
+          return
+        }
+        finalAmount = Number(data.final_amount_egp)
+        if (!Number.isFinite(finalAmount) || finalAmount < 0 || finalAmount > originalAmount) {
+          setDiscountPreview(null)
+          setDiscountFeedback({ type: 'error', text: 'تعذر تأكيد قيمة الخصم. أعد تطبيق الكود قبل إرسال طلب الدفع.' })
+          setSaving(false)
+          return
+        }
+        setDiscountPreview({
+          code: String(data.code || couponCode),
+          original: Number(data.original_amount_egp ?? originalAmount),
+          discount: Number(data.discount_amount_egp || 0),
+          final: finalAmount
+        })
+        setDiscountFeedback({ type: 'success', text: 'تم التحقق من الكود وتأكيد قيمة الخصم.' })
+      } catch (caught) {
+        setDiscountPreview(null)
+        setDiscountFeedback({ type: 'error', text: caught instanceof Error ? 'تعذر التحقق من كود الخصم: ' + caught.message : 'تعذر التحقق من كود الخصم. أعد المحاولة.' })
+        setSaving(false)
+        return
+      }
+    } else {
+      setDiscountPreview(null)
+    }
+
     const proof = form.get('payment_proof')
     let proofPath: string | null = null
     if (proof instanceof File && proof.size > 0) {
       const allowed = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf']
       if (!allowed.includes(proof.type) || proof.size > 5 * 1024 * 1024) {
-        setSaving(false); setError('ملف الإثبات يجب أن يكون صورة JPG أو PNG أو WEBP أو PDF وبحجم لا يتجاوز 5 ميجابايت.'); return
+        setSaving(false)
+        setError('ملف الإثبات يجب أن يكون صورة JPG أو PNG أو WEBP أو PDF وبحجم لا يتجاوز 5 ميجابايت.')
+        return
       }
       const extension = proof.type === 'application/pdf' ? 'pdf' : proof.type.split('/')[1].replace('jpeg','jpg')
       proofPath = organization.id + '/' + vehicle.id + '/' + crypto.randomUUID() + '.' + extension
-      const { error: uploadError } = await supabase.storage.from('payment-proofs').upload(proofPath, proof, { contentType: proof.type, upsert: false })
-      if (uploadError) { setSaving(false); setError('تعذر رفع إثبات التحويل: ' + uploadError.message); return }
+      try {
+        const { error: uploadError } = await supabase.storage.from('payment-proofs').upload(proofPath, proof, { contentType: proof.type, upsert: false })
+        if (uploadError) {
+          setSaving(false)
+          setError('تعذر رفع إثبات التحويل: ' + uploadError.message)
+          return
+        }
+      } catch (caught) {
+        setSaving(false)
+        setError(caught instanceof Error ? 'تعذر رفع إثبات التحويل: ' + caught.message : 'تعذر رفع إثبات التحويل. تحقق من الاتصال وأعد المحاولة.')
+        return
+      }
     }
+
     const payload = {
-      vehicle_id: vehicle.id, organization_id: organization.id, submitted_by: user.id,
-      amount_egp: role === 'supplier' ? registrationFees.supplierOnce : registrationFees.ownerMonthly * months,
-      period_months: role === 'supplier' ? 1 : months,
-      coupon_code: String(form.get('coupon_code') || '').trim().toUpperCase() || null,
+      vehicle_id: vehicle.id,
+      organization_id: organization.id,
+      submitted_by: user.id,
+      amount_egp: finalAmount,
+      period_months: months,
+      coupon_code: couponCode || null,
       transfer_method: String(form.get('transfer_method') || 'instapay'),
       transfer_reference: [
         'رقم العملية: ' + String(form.get('transfer_reference') || '').trim(),
@@ -878,12 +954,29 @@ export default function WorkspacePage({ role, employeeView = false }: { role: Ro
       proof_path: proofPath,
       review_status: 'pending'
     }
-    const { error: saveError } = await supabase.from('vehicle_payment_submissions').insert(payload)
-    setSaving(false)
-    if (saveError) {
+
+    try {
+      const { error: saveError } = await supabase.from('vehicle_payment_submissions').insert(payload)
+      if (saveError) {
+        if (proofPath) await supabase.storage.from('payment-proofs').remove([proofPath])
+        if (couponCode && saveError.message.includes('كود الخصم غير صالح أو منتهي الصلاحية')) {
+          setDiscountPreview(null)
+          setDiscountFeedback({ type: 'error', text: 'انتهت صلاحية كود الخصم أو تغيّرت شروطه قبل تأكيد الطلب. أعد تطبيق الكود أو احذفه للمتابعة بالسعر الأساسي.' })
+          setSaving(false)
+          return
+        }
+        setSaving(false)
+        setError(saveError.message.includes('Could not find the table') ? 'نموذج التحويل لم يُفعّل بعد. يلزم تطبيق Migration مراجعة التحويلات.' : 'تعذر تسجيل طلب الدفع: ' + saveError.message)
+        return
+      }
+    } catch (caught) {
       if (proofPath) await supabase.storage.from('payment-proofs').remove([proofPath])
-      setError(saveError.message.includes('Could not find the table') ? 'نموذج التحويل لم يُفعّل بعد. يلزم تطبيق Migration مراجعة التحويلات.' : saveError.message); return
+      setSaving(false)
+      setError(caught instanceof Error ? 'حدث خطأ أثناء تأكيد الدفع: ' + caught.message + '. لم يتم تأكيد الطلب؛ يمكنك المحاولة مرة أخرى.' : 'حدث خطأ غير متوقع أثناء تأكيد الدفع. لم يتم تأكيد الطلب؛ يمكنك المحاولة مرة أخرى.')
+      return
     }
+
+    setSaving(false)
     clearFormDraft(`workspace:${user.id}:${organization.id}:${path}:payment:${vehicle.id}`)
     setPaymentVehicle(null)
     setPaymentStageVehicle(null)
