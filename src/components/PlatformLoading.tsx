@@ -1,5 +1,6 @@
 type PlatformLoadingProps = {
   pageName?: string
+  message?: string
   fadeOut?: boolean
 }
 
@@ -54,7 +55,7 @@ function resolvePageName(pathname: string) {
   return 'مساحة العمل'
 }
 
-export default function PlatformLoading({ pageName, fadeOut = false }: PlatformLoadingProps) {
+export default function PlatformLoading({ pageName, message, fadeOut = false }: PlatformLoadingProps) {
   const currentPage = pageName || (typeof window !== 'undefined' ? resolvePageName(window.location.pathname) : 'مساحة العمل')
 
   return (
@@ -75,7 +76,7 @@ export default function PlatformLoading({ pageName, fadeOut = false }: PlatformL
           />
         </div>
         <p className="mt-3 text-base font-extrabold leading-7 text-slate-800">
-          جارٍ فتح <span className="text-[#079fbd]">{currentPage}</span>
+          {message || <>جارٍ فتح <span className="text-[#079fbd]">{currentPage}</span></>}
         </p>
         <p className="mt-1 text-sm font-medium text-slate-500">لحظات ونكون معك</p>
         <div aria-hidden="true" className="mt-5 h-1 w-24 overflow-hidden rounded-full bg-slate-200">
