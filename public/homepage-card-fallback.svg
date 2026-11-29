@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-labelledby="title desc">
+<title id="title">My Car employee mobility illustration</title>
+<desc id="desc">Original illustration of a professional employee beside a car in a modern business setting</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#071b31"/><stop offset=".58" stop-color="#123b63"/><stop offset="1" stop-color="#071b31"/></linearGradient>
+  <linearGradient id="car" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8fbff"/><stop offset="1" stop-color="#9db8d5"/></linearGradient>
+  <linearGradient id="amber" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd16a"/><stop offset="1" stop-color="#f5a400"/></linearGradient>
+  <radialGradient id="glow"><stop offset="0" stop-color="#ffad0a" stop-opacity=".28"/><stop offset="1" stop-color="#ffad0a" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1200" height="800" fill="url(#bg)"/>
+<circle cx="965" cy="180" r="300" fill="url(#glow)"/>
+<circle cx="190" cy="660" r="260" fill="#2b6ba0" opacity=".13"/>
+<path d="M0 615h1200v185H0z" fill="#06172a" opacity=".45"/>
+<path d="M115 520V260h110v260M245 520V190h145v330M405 520V300h92v220" fill="#244c70" opacity=".48"/>
+<g fill="#8fb0cf" opacity=".23"><path d="M140 300h22v22h-22zm42 0h22v22h-22zm-42 45h22v22h-22zm42 0h22v22h-22zm95-105h28v25h-28zm48 0h28v25h-28zm-48 50h28v25h-28zm48 0h28v25h-28z"/></g>
+<path d="M170 614c45-84 110-132 197-145l140-20c62-9 117 5 166 43l92 72c30 23 48 53 52 90l-2 36H155z" fill="url(#car)" stroke="#d9e7f4" stroke-width="9" stroke-linejoin="round"/>
+<path d="M389 466l26-91c9-31 33-52 65-57l116-14c39-5 73 7 101 35l77 78-385 49z" fill="#1a456d" stroke="#c7d9ea" stroke-width="8" stroke-linejoin="round"/>
+<path d="M439 450l21-69c6-18 20-30 40-33l104-13c25-3 47 5 65 23l55 58z" fill="#80a9cc" opacity=".65"/>
+<path d="M598 348l-12 99" stroke="#d9e7f4" stroke-width="8"/>
+<path d="M175 585l72-7M795 582l40 13" stroke="#f5a400" stroke-width="15" stroke-linecap="round"/>
+<circle cx="330" cy="682" r="72" fill="#071b31" stroke="#d4e2ef" stroke-width="14"/>
+<circle cx="330" cy="682" r="31" fill="#9db8d5"/>
+<circle cx="730" cy="682" r="72" fill="#071b31" stroke="#d4e2ef" stroke-width="14"/>
+<circle cx="730" cy="682" r="31" fill="#9db8d5"/>
+<g transform="translate(900 240)">
+  <circle cx="90" cy="65" r="52" fill="#e8c5a2"/>
+  <path d="M45 58c8-48 83-67 111-13l-8-35c-36-32-102-19-116 24z" fill="#132f4c"/>
+  <path d="M20 150c16-42 50-65 72-65h12c41 0 74 27 88 70l25 150H0z" fill="#f2f6fb"/>
+  <path d="M62 157l-10 150M125 157l14 150" stroke="#c7d9ea" stroke-width="13" stroke-linecap="round"/>
+  <path d="M40 305h46l-7 90H22zM116 305h46l22 90h-58z" fill="#0a2745"/>
+  <path d="M14 395h65M118 395h75" stroke="#f5a400" stroke-width="15" stroke-linecap="round"/>
+  <path d="M-12 165l-44 115M197 165l34 106" stroke="#e8c5a2" stroke-width="23" stroke-linecap="round"/>
+  <rect x="210" y="240" width="54" height="72" rx="9" fill="#f5a400" opacity=".95"/>
+  <path d="M221 258h32M221 273h32M221 288h22" stroke="#102b47" stroke-width="5" stroke-linecap="round"/>
+</g>
+<path d="M90 735h1020" stroke="#f5a400" stroke-opacity=".55" stroke-width="3"/>
+<circle cx="1050" cy="120" r="7" fill="#ffcb55"/><circle cx="1090" cy="170" r="4" fill="#ffcb55" opacity=".7"/><circle cx="1010" cy="210" r="5" fill="#ffcb55" opacity=".6"/>
+</svg>
