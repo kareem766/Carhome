@@ -534,8 +534,8 @@ export default function WorkspacePage({ role, employeeView = false }: { role: Ro
       review_status: 'pending_payment', payment_status: 'pending'
     }
     const photos = photoPreviews.map(photo => photo.file)
-    if (photos.length !== 1) { setError('ارفع صورة واحدة فقط للسيارة لإكمال التسجيل.'); setSaving(false); setSavingStage('جاري التحميل...'); return }
-    if (photos.some(photo => !['image/jpeg','image/png','image/webp'].includes(photo.type) || photo.size > 8 * 1024 * 1024)) { setError('الصور المقبولة JPG أو PNG أو WEBP، وبحد أقصى 8 ميجابايت للصورة الواحدة.'); setSaving(false); setSavingStage('جاري التحميل...'); return }
+    if (photos.length !== 1) { setError('ارفع صورة واحدة فقط للسيارة لإكمال التسجيل.'); setSaving(false); setSavingStage(''); return }
+    if (photos.some(photo => !['image/jpeg','image/png','image/webp'].includes(photo.type) || photo.size > 8 * 1024 * 1024)) { setError('الصور المقبولة JPG أو PNG أو WEBP، وبحد أقصى 8 ميجابايت للصورة الواحدة.'); setSaving(false); setSavingStage(''); return }
     let savedVehicleId = ''
     const uploadedPaths: string[] = []
     try {
@@ -595,7 +595,7 @@ export default function WorkspacePage({ role, employeeView = false }: { role: Ro
       }
     } finally {
       setSaving(false)
-      setSavingStage('جاري التحميل...')
+      setSavingStage('')
     }
   }
 
