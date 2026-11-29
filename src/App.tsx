@@ -75,23 +75,13 @@ const defaults: PlatformSettings = {
   supplier_registration_enabled: true, maintenance_mode: false
 }
 function pathIsHome(path: string) { return path === '/' || path === '' }
-const HOME_CAR_IMAGES = [
-  [
-    'https://www.mannfleetpartners.com/serviceimages/PHOTO-2026-05-28-11-53-44.jpg',
-    'https://corporate.autovermietung-arndt.de/fileadmin/corporate-page/img/arndt_corporate23.jpg',
-    'https://phoenixrentalcars.com/phoenix-car-rental-vehicle-lineup.webp'
-  ],
-  [
-    'https://bmkltsly13vb.compat.objectstorage.ap-mumbai-1.oraclecloud.com/cdn.ft.lk/assets/uploads/image_e2653488f5.jpg',
-    'https://www.mannfleetpartners.com/serviceimages/PHOTO-2026-05-28-11-53-44.jpg',
-    'https://corporate.autovermietung-arndt.de/fileadmin/corporate-page/img/arndt_corporate23.jpg'
-  ],
-  [
-    'https://ireland.apollo.olxcdn.com/v1/files/bjh0fmv4qbah1-PT/image',
-    'https://phoenixrentalcars.com/phoenix-car-rental-vehicle-lineup.webp',
-    'https://www.mannfleetpartners.com/serviceimages/PHOTO-2026-05-28-11-53-44.jpg'
-  ]
+const HOME_ACCOUNT_CARD_IMAGES = [
+  'https://ymimg1.b8cdn.com/uploads/article/22253/pictures/13772459/______________1.jpg',
+  'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=90',
+  'https://images.unsplash.com/photo-1770319942638-a5989632f2ad?auto=format&fit=crop&fm=jpg&q=85&w=1200',
+  'https://www.esic.edu/sites/default/files/2025-03/international-mba_responsive.jpg'
 ]
+const FALLBACK_HOME_IMAGE = '/carhome-icon.svg'
 const HOME_BANNER_IMAGE = 'https://i.ibb.co/LDtVLtkT/3-E4722-EB-3946-4526-80-D0-87-A0-E48133-C7.png'
 function OwnerPersistentBar() {
   const links = [
@@ -197,7 +187,7 @@ export default function App() {
   const [adminLookupError, setAdminLookupError] = useState<string | null>(null)
   const [employeeAccountError, setEmployeeAccountError] = useState<string | null>(null)
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
-  const [, setHomeImageUrls] = useState<string[]>([])
+  const [homeImageUrls, setHomeImageUrls] = useState<string[]>([])
   const [homeImagesReady, setHomeImagesReady] = useState(false)
 
   const assistantHomeHref = isPlatformAdmin ? '/workspace/admin' : authUser?.user_metadata?.organization_type === 'company' || authUser?.user_metadata?.organization_type === 'company_employee' ? '/workspace/company' : authUser?.user_metadata?.organization_type === 'fleet_supplier' ? '/workspace/supplier/vehicles' : authUser?.user_metadata?.organization_type === 'employee' ? '/workspace/employee' : '/workspace/owner/vehicles'
@@ -441,28 +431,60 @@ export default function App() {
   }
 
   useEffect(() => {
-    if (!pathIsHome(window.location.pathname)) { setHomeImagesReady(true); return }
+    if (!pathIsHome(window.location.pathname)) {
+      setHomeImagesReady(true)
+      return
+    }
     let active = true
-    // Render the page shell immediately; photography must never block access to homepage content.
-    setHomeImagesReady(true)
-    const loadImage = (sources: string[]) => new Promise<string>((resolve) => {
-      let index = 0
-      const tryNext = () => {
-        const source = sources[index++]
-        if (!source) {
-          resolve('')
+    const preloadFallback = () => new Promise<void>((resolve) => {
+      const image = new Image()
+      let settled = false
+      const finish = () => {
+        if (settled) return
+        settled = true
+        window.clearTimeout(timer)
+        resolve()
+      }
+      const timer = window.setTimeout(finish, 1200)
+      image.onload = () => {
+        const decode = typeof image.decode === 'function' ? image.decode().catch(() => undefined) : Promise.resolve()
+        void decode.then(finish)
+      }
+      image.onerror = finish
+      image.src = FALLBACK_HOME_IMAGE
+      if (image.complete && image.naturalWidth > 0) finish()
+    })
+    const loadImage = (source: string) => new Promise<string>((resolve) => {
+      let settled = false
+      let loadTimer = 0
+      let decodeTimer = 0
+      const finish = (url: string) => {
+        if (settled) return
+        settled = true
+        window.clearTimeout(loadTimer)
+        window.clearTimeout(decodeTimer)
+        resolve(url)
+      }
+      const image = new Image()
+      loadTimer = window.setTimeout(() => finish(FALLBACK_HOME_IMAGE), 4500)
+      image.onerror = () => finish(FALLBACK_HOME_IMAGE)
+      image.onload = () => {
+        if (typeof image.decode !== 'function') {
+          finish(source)
           return
         }
-        const image = new Image()
-        image.onload = () => { void image.decode().catch(() => undefined).then(() => resolve(source)) }
-        image.onerror = tryNext
-        image.src = source
+        decodeTimer = window.setTimeout(() => finish(FALLBACK_HOME_IMAGE), 1500)
+        void image.decode().then(() => finish(source)).catch(() => finish(FALLBACK_HOME_IMAGE))
       }
-      tryNext()
+      image.src = source
     })
-    void loadImage([HOME_BANNER_IMAGE]).catch((error) => console.error('Homepage banner image could not be preloaded:', error))
-    void Promise.all(HOME_CAR_IMAGES.map(loadImage)).then((urls) => {
-      if (active) setHomeImageUrls(urls)
+    void Promise.all([
+      preloadFallback(),
+      Promise.all([HOME_BANNER_IMAGE, ...HOME_ACCOUNT_CARD_IMAGES].map(loadImage))
+    ]).then(([, urls]) => {
+      if (!active) return
+      setHomeImageUrls(urls)
+      setHomeImagesReady(true)
     })
     return () => { active = false }
   }, [])
@@ -648,7 +670,7 @@ export default function App() {
         <div className="mc-home-content mx-auto max-w-[1400px] px-4 pb-10 pt-8 sm:px-8 sm:pt-10">
           <div className="mc-home-hero-layout">
             <div className="mc-home-hero-visual" aria-label="سيارة مناسبة لتشغيل الشركات">
-              <img src={HOME_BANNER_IMAGE} alt="شراكة بين مالك السيارات وممثلي الشركات" loading="eager" decoding="async" fetchPriority="high" className="mc-home-user-banner"/>
+              <img src={homeImageUrls[0] || HOME_BANNER_IMAGE} alt="شراكة بين مالك السيارات وممثلي الشركات" loading="eager" decoding="async" fetchPriority="high" onError={(event) => { if (!event.currentTarget.src.endsWith(FALLBACK_HOME_IMAGE)) event.currentTarget.src = FALLBACK_HOME_IMAGE }} className="mc-home-user-banner"/>
               <span className="mc-home-hero-glow" aria-hidden="true"/><div className="mc-home-visual-caption"><span className="mc-home-caption-mark"><CarFront size={17}/></span><span><strong>حلول سيارات الأعمال</strong><small>منصة واحدة تربط أطراف السوق</small></span><span className="mc-home-caption-seal"><ShieldCheck size={18}/> تجربة منظمة</span></div>
             </div>
             <div className="mc-home-copy">
@@ -661,15 +683,15 @@ export default function App() {
           <section className="mx-auto mt-8 w-full max-w-6xl sm:mt-10" aria-label="إنشاء حساب في My Car عربيتي" dir="rtl">
             <div className="grid grid-cols-3 items-stretch gap-2.5 sm:gap-5">
               {[
-                { href: '/register/owner', title: 'مالك سيارة', subtitle: 'اعرض سيارتك بكل سهولة', image: 'https://ymimg1.b8cdn.com/uploads/article/22253/pictures/13772459/______________1.jpg', style: 'owner' },
-                { href: '/register/company', title: 'شركة', subtitle: 'اكتشف حلول السيارات المناسبة لشركتك', image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=90', style: 'company' },
-                { href: '/register/supplier', title: 'مورد أسطول', subtitle: 'نوفر لك أسطول سيارات متكامل', image: 'https://images.unsplash.com/photo-1770319942638-a5989632f2ad?auto=format&fit=crop&fm=jpg&q=85&w=1200', style: 'supplier' }
+                { href: '/register/owner', title: 'مالك سيارة', subtitle: 'اعرض سيارتك بكل سهولة', image: homeImageUrls[1] || HOME_ACCOUNT_CARD_IMAGES[0], style: 'owner' },
+                { href: '/register/company', title: 'شركة', subtitle: 'اكتشف حلول السيارات المناسبة لشركتك', image: homeImageUrls[2] || HOME_ACCOUNT_CARD_IMAGES[1], style: 'company' },
+                { href: '/register/supplier', title: 'مورد أسطول', subtitle: 'نوفر لك أسطول سيارات متكامل', image: homeImageUrls[3] || HOME_ACCOUNT_CARD_IMAGES[2], style: 'supplier' }
               ].map(({ href, title, subtitle, image, style }) => (
                 <a key={style} href={authUser ? (style === 'company' ? '/workspace/company' : style === 'supplier' ? '/workspace/supplier/vehicles' : '/workspace/owner/vehicles') : href}
                   aria-label={authUser ? 'الانتقال إلى مساحة الحساب' : `إنشاء حساب ${title}`}
                   className={`mc-account-choice group relative isolate flex min-w-0 flex-col overflow-hidden rounded-[1.35rem] border bg-[#071d3d] text-white no-underline shadow-[0_18px_45px_rgba(0,0,0,.32)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_22px_50px_rgba(245,164,0,.2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300 sm:rounded-[2rem] ${style === 'company' ? 'mc-account-choice-company' : 'border-white/25'}`}>
                   <span className="relative block aspect-[.92/1] overflow-hidden sm:aspect-[.9/1]">
-                    <img src={image} alt="" aria-hidden="true" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"/>
+                    <img src={image} alt="" aria-hidden="true" loading="eager" decoding="async" fetchPriority="high" onError={(event) => { if (!event.currentTarget.src.endsWith(FALLBACK_HOME_IMAGE)) event.currentTarget.src = FALLBACK_HOME_IMAGE }} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"/>
                     <span className="absolute inset-0 bg-gradient-to-t from-[#06172a]/35 via-transparent to-[#06172a]/10"/>
                     {style === 'company' && <span className="absolute right-2 top-2 z-10 inline-flex items-center gap-1 rounded-full border border-amber-100/90 bg-gradient-to-l from-amber-300 to-[#ffad0a] px-2.5 py-1.5 text-[9px] font-black leading-none text-[#102b47] shadow-[0_5px_18px_rgba(0,0,0,.35)] sm:right-3 sm:top-3 sm:px-3 sm:py-2 sm:text-xs"><Star size={12} fill="currentColor"/> الأكثر طلبًا</span>}
                   </span>
@@ -683,7 +705,7 @@ export default function App() {
             </div>
             <a href={authUser ? '/workspace/employee' : '/register/employee'} className="mc-employee-choice group relative isolate mt-4 grid min-h-[150px] grid-cols-[40%_1fr] overflow-hidden rounded-[1.5rem] border border-[#76a9e8]/70 bg-gradient-to-l from-[#041b3a] via-[#092b55] to-[#061d3d] text-white shadow-[0_18px_45px_rgba(0,0,0,.34)] transition duration-300 hover:-translate-y-0.5 hover:border-amber-300/80 hover:shadow-[0_20px_48px_rgba(245,164,0,.2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300 sm:mt-6 sm:min-h-[260px] sm:rounded-[2rem]">
               <span className="relative min-h-full overflow-hidden">
-                <img src="https://www.esic.edu/sites/default/files/2025-03/international-mba_responsive.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover object-center"/>
+                <img src={homeImageUrls[4] || HOME_ACCOUNT_CARD_IMAGES[3]} alt="" aria-hidden="true" loading="eager" decoding="async" fetchPriority="high" onError={(event) => { if (!event.currentTarget.src.endsWith(FALLBACK_HOME_IMAGE)) event.currentTarget.src = FALLBACK_HOME_IMAGE }} className="absolute inset-0 h-full w-full object-cover object-center"/>
                 <span className="absolute inset-0 bg-gradient-to-l from-[#092b55]/5 via-transparent to-[#061d3d]/10"/>
               </span>
               <span className="relative flex min-w-0 flex-col justify-center gap-2 px-3 py-4 text-right sm:gap-3 sm:px-8 sm:py-7">
