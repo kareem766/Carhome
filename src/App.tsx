@@ -41,6 +41,8 @@ const AutomotiveServicesPage = lazy(() => import('./components/AutomotiveService
 const ServiceProviderRegistrationPage = lazy(() => import('./components/ServiceProviderRegistrationPage'))
 const AdvertisingPlansAdminPage = lazy(() => import('./components/AdvertisingPlansAdminPage'))
 const PaymentInformationPage = lazy(() => import('./components/PaymentInformationPage'))
+const VehiclePaymentFlowPage = lazy(() => import('./components/VehiclePaymentFlowPage'))
+
 const AdminManagedAccountsPage = lazy(() => import('./components/AdminManagedAccountsPage'))
 const FirstLoginPasswordPage = lazy(() => import('./components/FirstLoginPasswordPage'))
 const AdminCommunicationsPage = lazy(() => import('./components/AdminCommunicationsPage'))
@@ -570,6 +572,7 @@ export default function App() {
   if (path === '/workspace/company/managed-sourcing') return authUser?.user_metadata?.organization_type === 'company_employee' ? <>{window.location.replace('/workspace/company')}<PlatformLoading /></> : <><CompanyPersistentBar/><Suspense fallback={<PlatformLoading />}><ManagedSourcingPage /></Suspense></>
   if (path === '/workspace/admin/platform-settings') return <><Suspense fallback={<PlatformLoading />}><PlatformSettingsPage /></Suspense></>
   if (path === '/workspace/admin/managed-accounts') return <><Suspense fallback={<PlatformLoading />}><AdminManagedAccountsPage /></Suspense></>
+  if (path === '/payment/checkout' && new URLSearchParams(window.location.search).get('purpose') === 'vehicle_registration' && new URLSearchParams(window.location.search).get('entity_id')) return <Suspense fallback={<PlatformLoading />}><VehiclePaymentFlowPage /></Suspense>
   if (path === '/workspace/admin/payment-information') return <><Suspense fallback={<PlatformLoading />}><PaymentInformationPage /></Suspense></>
   if (path === '/workspace/admin/subscription-plans') return <><Suspense fallback={<PlatformLoading />}><SubscriptionPlansPage /></Suspense></>
   if (path === '/workspace/admin/company-subscriptions') return <><Suspense fallback={<PlatformLoading />}><AdminCompanySubscriptionsPage /></Suspense></>
