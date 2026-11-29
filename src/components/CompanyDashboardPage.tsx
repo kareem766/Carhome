@@ -185,7 +185,7 @@ export default function CompanyDashboardPage({ employeeView = false }: { employe
             <div className="max-w-2xl">
               <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-extrabold text-cyan-100"><Building2 size={14} /> مركز إدارة احتياجات النقل والتشغيل</span>
               <h2 className="mt-4 text-2xl font-black leading-tight sm:text-3xl">أهلًا بك في مساحة {organization?.name || 'شركتك'}</h2>
-              <p className="mt-3 max-w-2xl text-sm leading-7 text-blue-100">{employeeView ? "تابع طلبات التأجير الخاصة بشركتك، راجع العروض الواردة، واستكشف السيارات المتاحة من مساحة عملك." : "كل ما تحتاجه شركتك للبحث عن السيارات، نشر طلبات التأجير، مقارنة العروض، متابعة الاشتراك وإدارة فريق العمل — من لوحة واحدة واضحة."}</p>
+              <p className="mt-3 max-w-2xl text-sm leading-7 text-blue-100">{employeeView ? "تابع طلبات السيارات الخاصة بشركتك، وراجع عروض الملاك وموردي الأساطيل، واستكشف السيارات المعروضة من مساحة عملك." : "كل ما تحتاجه شركتك لاكتشاف السيارات المعروضة، ونشر طلبات السيارات، ومقارنة عروض الملاك وموردي الأساطيل، ومتابعة الاشتراك وإدارة فريق العمل — من لوحة واحدة واضحة."}</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <span className={'inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-extrabold ' + companyApproval.tone}><ApprovalIcon size={14} />{companyApproval.label}</span>
                 {subscription && <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200/40 bg-emerald-300/10 px-3 py-1.5 text-xs font-extrabold text-emerald-100"><CreditCard size={14} />{subscription.plan_name}</span>}
@@ -274,7 +274,7 @@ export default function CompanyDashboardPage({ employeeView = false }: { employe
             <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs font-extrabold text-blue-700">كل الأدوات في مكان واحد</p><h3 className="mt-1 text-lg font-black">إدارة عمليات شركتك</h3><p className="mt-1 text-xs text-slate-500">انتقل مباشرةً إلى الخدمة التي تحتاجها.</p></div><span className="rounded-full bg-slate-100 px-3 py-1.5 text-[11px] font-bold text-slate-600">{teamCount === null ? 'مساحة عمل متكاملة' : teamCount.toLocaleString('ar-EG') + ' عضو بالفريق'}</span></div>
             <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
               {[
-                { href: '/workspace/company/requests', title: 'طلبات التأجير', description: 'تابع الطلبات والعروض الواردة', icon: FileText, tone: 'bg-blue-50 text-blue-700' },
+                { href: '/workspace/company/requests', title: 'طلبات السيارات', description: 'تابع طلبات شركتك وعروض الملاك والموردين', icon: FileText, tone: 'bg-blue-50 text-blue-700' },
                 { href: '/workspace/company/insights', title: 'المؤشرات والتقارير', description: 'راجع نشاط شركتك وأداء الطلبات', icon: FileBarChart, tone: 'bg-violet-50 text-violet-700' },
                 { href: '/workspace/company/alerts', title: 'التنبيهات الذكية', description: 'احفظ احتياجاتك وتابع السيارات المطابقة', icon: BellRing, tone: 'bg-amber-50 text-amber-700' },
                 { href: '/workspace/company/team', title: 'إدارة الفريق', description: 'أضف الموظفين ونظم الصلاحيات', icon: Users, tone: 'bg-emerald-50 text-emerald-700' },
