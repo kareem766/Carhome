@@ -659,32 +659,38 @@ export default function App() {
             </div>
           </div>
           <section className="mx-auto mt-8 w-full max-w-6xl sm:mt-10" aria-label="إنشاء حساب في My Car عربيتي" dir="rtl">
-            <div className="grid grid-cols-3 gap-2.5 sm:gap-5">
+            <div className="grid grid-cols-3 items-stretch gap-2.5 sm:gap-5">
               {[
-                { href: '/register/owner', title: 'مالك سيارة', subtitle: 'اعرض سيارتك وابدأ فرص التأجير', image: 'https://www.toyota.com.gt/_next/image?q=75&url=https%3A%2F%2Fwww.toyota.com.gt%2Fimg%2F2026%2FModelos%2FHEV%2FCorolla+HEV%2FSliders%2FPC%2FExt+2.jpg&w=1920', style: 'owner' },
-                { href: '/register/company', title: 'شركة', subtitle: 'اكتشف حلول تشغيل السيارات', image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=900&q=85', style: 'company' },
-                { href: '/register/supplier', title: 'مورد أسطول', subtitle: 'قدّم أسطولك للشركات', image: 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=900&q=85', style: 'supplier' }
+                { href: '/register/owner', title: 'مالك سيارة', subtitle: 'اعرض سيارتك بكل سهولة', image: 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1000&q=90', style: 'owner' },
+                { href: '/register/company', title: 'شركة', subtitle: 'اكتشف حلول السيارات المناسبة لشركتك', image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=90', style: 'company' },
+                { href: '/register/supplier', title: 'مورد أسطول', subtitle: 'نوفر لك أسطول سيارات متكامل', image: 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1000&q=90', style: 'supplier' }
               ].map(({ href, title, subtitle, image, style }) => (
                 <a key={style} href={authUser ? (style === 'company' ? '/workspace/company' : style === 'supplier' ? '/workspace/supplier/vehicles' : '/workspace/owner/vehicles') : href}
                   aria-label={authUser ? 'الانتقال إلى مساحة الحساب' : `إنشاء حساب ${title}`}
-                  className={`group relative isolate flex min-h-[150px] flex-col justify-end overflow-hidden rounded-2xl border border-white/20 bg-[#102b47] p-2.5 text-white shadow-[0_18px_45px_rgba(0,0,0,.3)] transition duration-300 hover:-translate-y-1 hover:border-amber-300/80 hover:shadow-[0_22px_50px_rgba(245,164,0,.2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300 sm:min-h-[230px] sm:rounded-3xl sm:p-5 lg:min-h-[270px] ${style === 'company' ? 'ring-2 ring-amber-400/80' : ''}`}>
-                  <img src={image} alt="" aria-hidden="true" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"/>
-                  <span className="absolute inset-0 bg-gradient-to-t from-[#06172a]/95 via-[#06172a]/35 to-[#06172a]/5"/>
-                  {style === 'company' && <span className="absolute right-2 top-2 z-10 inline-flex items-center gap-1 rounded-full border border-amber-100/80 bg-gradient-to-l from-amber-300 to-[#ffad0a] px-2.5 py-1.5 text-[9px] font-black leading-none text-[#102b47] shadow-[0_4px_14px_rgba(0,0,0,.3)] sm:right-3 sm:top-3 sm:px-3 sm:py-2 sm:text-xs"><Star size={12} fill="currentColor"/> الأكثر طلبًا</span>}
-                  <span className={`relative text-[11px] font-black leading-5 sm:text-xl ${style === 'company' ? 'mt-7 sm:mt-9' : ''}`}>{title}</span>
-                  <span className="relative mt-1 hidden text-xs font-semibold leading-5 text-white/85 sm:block">{subtitle}</span>
-                  <span className="relative mt-2 inline-flex items-center gap-1 text-[10px] font-extrabold text-amber-300 sm:mt-3 sm:text-sm">ابدأ الآن <ArrowLeft size={14}/></span>
+                  className={`mc-account-choice group relative isolate flex min-w-0 flex-col overflow-hidden rounded-[1.35rem] border bg-[#071d3d] text-white no-underline shadow-[0_18px_45px_rgba(0,0,0,.32)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_22px_50px_rgba(245,164,0,.2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300 sm:rounded-[2rem] ${style === 'company' ? 'mc-account-choice-company' : 'border-white/25'}`}>
+                  <span className="relative block aspect-[.92/1] overflow-hidden sm:aspect-[.9/1]">
+                    <img src={image} alt="" aria-hidden="true" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"/>
+                    <span className="absolute inset-0 bg-gradient-to-t from-[#06172a]/35 via-transparent to-[#06172a]/10"/>
+                    {style === 'company' && <span className="absolute right-2 top-2 z-10 inline-flex items-center gap-1 rounded-full border border-amber-100/90 bg-gradient-to-l from-amber-300 to-[#ffad0a] px-2.5 py-1.5 text-[9px] font-black leading-none text-[#102b47] shadow-[0_5px_18px_rgba(0,0,0,.35)] sm:right-3 sm:top-3 sm:px-3 sm:py-2 sm:text-xs"><Star size={12} fill="currentColor"/> الأكثر طلبًا</span>}
+                  </span>
+                  <span className="mc-account-choice-copy relative flex min-h-[6.8rem] flex-1 flex-col justify-center px-2.5 pb-3 pt-3 text-right sm:min-h-[9rem] sm:px-5 sm:pb-5 sm:pt-4">
+                    <span className="mc-account-choice-title block text-[11px] font-black leading-5 sm:text-2xl">{title}</span>
+                    <span className="mt-1 block text-[9px] font-semibold leading-4 text-white/85 sm:mt-2 sm:text-sm sm:leading-6">{subtitle}</span>
+                    <span className="mt-2 flex items-center justify-start sm:mt-3"><span className="grid h-8 w-8 place-items-center rounded-full border-2 border-[#ffad0a] text-[#ffad0a] transition group-hover:bg-[#ffad0a] group-hover:text-[#08264a] sm:h-12 sm:w-12"><ArrowLeft size={18}/></span></span>
+                  </span>
                 </a>
               ))}
             </div>
-            <a href={authUser ? '/workspace/employee' : '/register/employee'} className="group relative isolate mt-3 flex min-h-[104px] items-center justify-between gap-3 overflow-hidden rounded-2xl border border-amber-300/70 bg-gradient-to-l from-[#0a2340] via-[#123d67] to-[#0a2340] px-4 py-4 text-white shadow-[0_18px_45px_rgba(0,0,0,.3)] transition duration-300 hover:-translate-y-0.5 hover:border-amber-200 hover:shadow-[0_20px_48px_rgba(245,164,0,.22)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300 sm:mt-5 sm:min-h-[130px] sm:rounded-3xl sm:px-7">
-              <span className="absolute inset-0 opacity-20" style={{ backgroundImage: 'url(https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=1400&q=80)', backgroundPosition: 'center 42%', backgroundSize: 'cover' }}/>
-              <span className="absolute inset-0 bg-gradient-to-l from-[#071d36]/95 via-[#0b2d50]/90 to-[#0b2d50]/45"/>
-              <span className="relative flex min-w-0 items-center gap-3 sm:gap-5">
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-amber-300/50 bg-amber-400/15 text-amber-300 shadow-inner sm:h-16 sm:w-16"><UserRound size={26}/></span>
-                <span className="min-w-0 text-right"><span className="block text-base font-black sm:text-2xl">موظف؟ اطلب عربيتك الشهرية بسهولة</span><span className="mt-1 block text-xs font-semibold leading-5 text-white/80 sm:text-sm">أنشئ حسابك كموظف، وقدّم طلب سيارة وتابع العروض المناسبة لك</span></span>
+            <a href={authUser ? '/workspace/employee' : '/register/employee'} className="mc-employee-choice group relative isolate mt-4 grid min-h-[150px] grid-cols-[40%_1fr] overflow-hidden rounded-[1.5rem] border border-[#76a9e8]/70 bg-gradient-to-l from-[#041b3a] via-[#092b55] to-[#061d3d] text-white shadow-[0_18px_45px_rgba(0,0,0,.34)] transition duration-300 hover:-translate-y-0.5 hover:border-amber-300/80 hover:shadow-[0_20px_48px_rgba(245,164,0,.2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300 sm:mt-6 sm:min-h-[260px] sm:rounded-[2rem]">
+              <span className="relative min-h-full overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=1000&q=90" alt="" aria-hidden="true" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover object-center"/>
+                <span className="absolute inset-0 bg-gradient-to-l from-[#092b55]/5 via-transparent to-[#061d3d]/10"/>
               </span>
-              <span className="relative inline-flex shrink-0 items-center gap-1 rounded-xl border border-amber-300/70 bg-gradient-to-l from-amber-300 to-[#ffad0a] px-3 py-2.5 text-[10px] font-black text-[#102b47] shadow-lg transition group-hover:scale-105 sm:px-5 sm:py-3 sm:text-sm">إنشاء حساب موظف <ArrowLeft size={15}/></span>
+              <span className="relative flex min-w-0 flex-col justify-center gap-2 px-3 py-4 text-right sm:gap-3 sm:px-8 sm:py-7">
+                <span className="flex items-center gap-2 sm:gap-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-amber-300/50 bg-amber-400/15 text-amber-300 sm:h-14 sm:w-14 sm:rounded-2xl"><UserRound size={22}/></span><span className="text-sm font-black leading-6 sm:text-3xl sm:leading-tight">موظف؟ اطلب عربيتك الشهرية بسهولة</span></span>
+                <span className="text-[10px] font-semibold leading-5 text-white/85 sm:pr-16 sm:text-base sm:leading-7">أنشئ حسابك كموظف، وقدّم طلب سيارة وتابع العروض المناسبة لك</span>
+                <span className="mt-1 flex items-center gap-2 text-xs font-extrabold text-[#ffbd35] sm:pr-16 sm:text-base">إنشاء حساب موظف <span className="grid h-8 w-8 place-items-center rounded-full border-2 border-[#ffad0a] sm:h-11 sm:w-11"><ArrowLeft size={17}/></span></span>
+              </span>
             </a>
           </section>
           {authUser?.user_metadata?.organization_type === 'company' && <form onSubmit={(event)=>{event.preventDefault();const data=new FormData(event.currentTarget);const params=new URLSearchParams();['governorate','vehicle_type','duration'].forEach(key=>{const value=String(data.get(key)||'');if(value)params.set(key,value)});window.location.href='/workspace/catalog'+(params.toString()?'?'+params.toString():'')}} className="relative z-20 mx-auto mt-7 max-w-5xl rounded-3xl border border-white/70 bg-white p-3 text-slate-700 shadow-2xl sm:mt-8 sm:p-4">
