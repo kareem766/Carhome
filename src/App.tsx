@@ -42,7 +42,7 @@ const ServiceProviderRegistrationPage = lazy(() => import('./components/ServiceP
 const AdvertisingPlansAdminPage = lazy(() => import('./components/AdvertisingPlansAdminPage'))
 const PaymentInformationPage = lazy(() => import('./components/PaymentInformationPage'))
 const VehiclePaymentFlowPage = lazy(() => import('./components/VehiclePaymentFlowPage'))
-const VehiclePaymentFlowPage = lazy(() => import('./components/VehiclePaymentFlowPage'))
+
 const AdminManagedAccountsPage = lazy(() => import('./components/AdminManagedAccountsPage'))
 const FirstLoginPasswordPage = lazy(() => import('./components/FirstLoginPasswordPage'))
 const AdminCommunicationsPage = lazy(() => import('./components/AdminCommunicationsPage'))
