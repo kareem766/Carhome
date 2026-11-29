@@ -35,7 +35,7 @@ export function PaymentMethodChoice({ value, onChange, purpose, onlineDisabled =
     }
   }, [onChange, onManualMethodChange])
 
-  const selectedLabel = value === 'online' ? 'بطاقة بنكية' : manualMethod === 'instapay' ? 'InstaPay' : 'Vodafone Cash'
+  const selectedLabel = value === 'online' ? 'بطاقة بنكية' : manualMethod === 'instapay' ? 'InstaPay' : 'محافظ إلكترونية'
   const openCheckout = () => {
     const params = new URLSearchParams({
       purpose,
@@ -55,7 +55,7 @@ export function PaymentMethodChoice({ value, onChange, purpose, onlineDisabled =
         <ArrowLeft size={16}/> اختيار وسيلة الدفع
       </button>
     </div>
-    <p className="mt-3 flex items-start gap-2 text-xs leading-6 text-slate-600"><ShieldCheck size={16} className="mt-0.5 shrink-0 text-blue-700"/> سيتم فتح صفحة دفع موحدة لاختيار InstaPay أو Vodafone Cash أو البطاقة البنكية. التحويل اليدوي يظل خاضعًا لمراجعة الإدارة.</p>
+    <p className="mt-3 flex items-start gap-2 text-xs leading-6 text-slate-600"><ShieldCheck size={16} className="mt-0.5 shrink-0 text-blue-700"/> سيتم فتح صفحة دفع موحدة لاختيار InstaPay أو المحافظ الإلكترونية (فودافون وأورنج واتصالات وWE) أو البطاقة البنكية. التحويل اليدوي يظل خاضعًا لمراجعة الإدارة.</p>
     {availableManualMethods.length === 0 && <p className="mt-2 text-xs font-bold text-amber-700">بيانات التحويل اليدوي غير متاحة حاليًا؛ يمكنك مراجعة الوسائل المتاحة في صفحة الدفع.</p>}
     <input type="hidden" name="transfer_method" value={manualMethod}/>
     <input type="hidden" name="payment_method" value={manualMethod === 'instapay' ? 'instapay' : 'vodafone'}/>
