@@ -663,7 +663,7 @@ export default function App() {
               {[
                 { href: '/register/owner', title: 'مالك سيارة', subtitle: 'اعرض سيارتك بكل سهولة', image: 'https://ymimg1.b8cdn.com/uploads/article/22253/pictures/13772459/______________1.jpg', style: 'owner' },
                 { href: '/register/company', title: 'شركة', subtitle: 'اكتشف حلول السيارات المناسبة لشركتك', image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=90', style: 'company' },
-                { href: '/register/supplier', title: 'مورد أسطول', subtitle: 'نوفر لك أسطول سيارات متكامل', image: 'https://www.icarsoft-france.fr/_i/80096/p%7B710%7D-5399/876/3/flotte-entreprise-automobile.jpeg', style: 'supplier' }
+                { href: '/register/supplier', title: 'مورد أسطول', subtitle: 'نوفر لك أسطول سيارات متكامل', image: 'https://images.unsplash.com/photo-1770319942638-a5989632f2ad?auto=format&fit=crop&fm=jpg&q=85&w=1200', style: 'supplier' }
               ].map(({ href, title, subtitle, image, style }) => (
                 <a key={style} href={authUser ? (style === 'company' ? '/workspace/company' : style === 'supplier' ? '/workspace/supplier/vehicles' : '/workspace/owner/vehicles') : href}
                   aria-label={authUser ? 'الانتقال إلى مساحة الحساب' : `إنشاء حساب ${title}`}
