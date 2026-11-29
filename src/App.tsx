@@ -722,7 +722,21 @@ export default function App() {
 
         <div className="mt-10 grid gap-4 rounded-2xl border border-blue-100 bg-blue-50 p-5 sm:grid-cols-[1fr_auto] sm:items-center sm:p-7"><div className="text-right"><h3 className="text-lg font-black text-[#102b47]">وكمان تقدر تستكشف خدمات السيارات</h3><p className="mt-1 text-sm leading-7 text-slate-600">تعرّف على خدمات الصيانة والتأمين وقطع الغيار وخدمات الأساطيل، واقترح مقدم خدمة لإضافته بعد مراجعة بياناته.</p></div><a href="/services" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#173553] px-4 font-extrabold text-[#173553] hover:bg-white">استكشف خدمات السيارات<ArrowLeft size={16}/></a></div>
 
-        <div className="mt-8 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-right"><p className="text-sm leading-7 text-slate-700"><strong className="text-[#102b47]">وضوح وثقة في التعامل:</strong> My Car منصة وسيطة للتواصل وتنظيم الطلبات والعروض بين الشركات وملاك السيارات وموردي الأساطيل. لا تتولى المنصة تحصيل قيمة الإيجار أو إدارة المدفوعات بين أطراف التعاقد، ولا تضمن تشغيل السيارة أو تنفيذ الاتفاق؛ وتظل شروط التعاقد والتنفيذ مسؤولية الأطراف المعنية.</p></div>
+        <aside role="note" aria-label="تنبيه مهم بشأن دور المنصة" className="relative mt-8 overflow-hidden rounded-3xl border border-amber-300/70 bg-gradient-to-br from-[#102b47] via-[#153b61] to-[#0b223b] p-5 text-right shadow-[0_18px_45px_-20px_rgba(16,43,71,0.55)] sm:p-7">
+          <div aria-hidden="true" className="pointer-events-none absolute -left-12 -top-14 h-44 w-44 rounded-full border-[22px] border-amber-400/10"/>
+          <div className="relative flex items-start gap-3 sm:gap-4">
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-amber-300/40 bg-amber-400/15 text-[#ffbf36] shadow-inner sm:h-14 sm:w-14"><Bell size={25}/></span>
+            <div className="min-w-0 flex-1">
+              <div className="mb-2 flex flex-wrap items-center gap-2">
+                <span className="rounded-full border border-amber-300/50 bg-amber-400/15 px-3 py-1 text-[11px] font-black tracking-wide text-[#ffd477]">تنبيه مهم</span>
+                <span className="text-xs font-bold text-white/55">يرجى الاطلاع قبل استخدام المنصة</span>
+              </div>
+              <h3 className="text-lg font-black text-white sm:text-xl">توضيح طبيعة ودور منصة My Car عربيتي</h3>
+              <p className="mt-3 text-sm leading-8 text-white/85 sm:text-[15px]">My Car عربيتي منصة تسويقية رقمية لعرض السيارات أمام الشركات، وتسهيل اكتشاف الخيارات المناسبة وإرسال الطلبات واستقبال العروض من ملاك السيارات وموردي الأساطيل. يقتصر دور المنصة على التسويق وتنظيم الطلبات والعروض؛ ولا تملك السيارات أو تؤجرها أو تشغّلها، ولا تتولى تحصيل قيمة الإيجار أو إدارة المدفوعات بين أطراف التعاقد. وتتم المعاينة والتفاوض والتعاقد والتنفيذ مباشرةً بين الأطراف، وتقع مسؤولية الاتفاق وشروطه على عاتقهم.</p>
+            </div>
+          </div>
+          <div className="relative mt-5 flex items-center gap-2 border-t border-white/15 pt-4 text-xs font-bold text-amber-200/90"><ShieldCheck size={16}/> الشفافية ووضوح المسؤوليات بين جميع الأطراف</div>
+        </aside>
 
         {!authUser && settings.registration_enabled && <div className="mt-10 flex flex-col items-start justify-between gap-4 rounded-3xl bg-gradient-to-l from-[#102b47] to-[#174a82] p-6 text-white shadow-xl sm:flex-row sm:items-center sm:p-9"><div><p className="font-extrabold text-[#ffad0a]">خطوتك الأولى تبدأ هنا</p><h3 className="mt-2 text-2xl font-black">جاهز تلاقي السيارة المناسبة أو تعرض سياراتك؟</h3><p className="mt-2 text-sm leading-7 text-white/75">أنشئ حسابك مجانًا وابدأ استكشاف تجربة My Car عربيتي.</p></div><a href="/register" className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#ffad0a] px-6 font-black text-[#102b47] shadow-lg hover:bg-amber-300">إنشاء حساب جديد<UserRoundPlus size={18}/></a></div>}
         <section className="mc-home-faq mt-14" aria-labelledby="mc-home-faq-title">
