@@ -34,7 +34,7 @@ export default function VehiclePaymentFlowPage() {
   const target = role === 'supplier' ? '/workspace/supplier/vehicles' : '/workspace/owner/vehicles'
 
   useEffect(() => {
-    if (!method || loading || method === 'card') return
+    if (!method || loading) return
     const frame = window.requestAnimationFrame(() => transferSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
     return () => window.cancelAnimationFrame(frame)
   }, [method, loading])
