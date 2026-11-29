@@ -573,7 +573,6 @@ export default function App() {
   if (path === '/workspace/admin/platform-settings') return <><Suspense fallback={<PlatformLoading />}><PlatformSettingsPage /></Suspense></>
   if (path === '/workspace/admin/managed-accounts') return <><Suspense fallback={<PlatformLoading />}><AdminManagedAccountsPage /></Suspense></>
   if (path === '/payment/checkout' && new URLSearchParams(window.location.search).get('purpose') === 'vehicle_registration' && new URLSearchParams(window.location.search).get('entity_id')) return <Suspense fallback={<PlatformLoading />}><VehiclePaymentFlowPage /></Suspense>
-  if (path === '/payment/checkout' && new URLSearchParams(window.location.search).get('purpose') === 'vehicle_registration' && new URLSearchParams(window.location.search).get('entity_id')) return <Suspense fallback={<PlatformLoading />}><VehiclePaymentFlowPage /></Suspense>
   if (path === '/workspace/admin/payment-information') return <><Suspense fallback={<PlatformLoading />}><PaymentInformationPage /></Suspense></>
   if (path === '/workspace/admin/subscription-plans') return <><Suspense fallback={<PlatformLoading />}><SubscriptionPlansPage /></Suspense></>
   if (path === '/workspace/admin/company-subscriptions') return <><Suspense fallback={<PlatformLoading />}><AdminCompanySubscriptionsPage /></Suspense></>
