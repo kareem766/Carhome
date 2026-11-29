@@ -334,7 +334,7 @@ export default function App() {
       if (!supabase) { setSettingsLoaded(true); return }
       const { data, error } = await supabase.from('public_platform_settings').select('*').eq('id', true).maybeSingle()
       if (active && !error && data) {
-        const loadedSettings = { ...defaults, ...data, platform_name: ['Carhome', 'My Car'].includes(data.platform_name) ? defaults.platform_name : (data.platform_name || defaults.platform_name), tagline: ['تأجير السيارات للشركات', 'منصة السيارات للشركات والأساطيل في مصر', 'منصة تأجير السيارات للشركات في مصر'].includes(data.tagline) ? defaults.tagline : (data.tagline || defaults.tagline) } as PlatformSettings
+        const loadedSettings = { ...defaults, ...data, platform_name: ['Carhome', 'My Car'].includes(data.platform_name) ? defaults.platform_name : (data.platform_name || defaults.platform_name), tagline: ['تأجير السيارات للشركات', 'منصة السيارات للشركات والأساطيل في مصر', 'منصة تأجير السيارات للشركات في مصر'].includes(data.tagline) ? defaults.tagline : (data.tagline || defaults.tagline), description: ['منصة وسيطة تجمع ملاك السيارات وموردي الأساطيل مع الشركات التي تحتاج إلى تأجير شهري أو سنوي طويل الأجل، من خلال تجربة عربية منظمة.', 'منصة تجمع الشركات وملاك السيارات وموردي الأساطيل لتسهيل التأجير طويل الأجل.'].includes(data.description) ? defaults.description : (data.description || defaults.description) } as PlatformSettings
         // Apply saved brand tokens synchronously before React is allowed to paint the page.
         // Updating them only in useEffect creates a visible frame with the fallback colors.
         document.documentElement.style.setProperty('--platform-primary', loadedSettings.primary_color || defaults.primary_color)
