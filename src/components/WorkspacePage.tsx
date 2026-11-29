@@ -575,32 +575,19 @@ export default function WorkspacePage({ role, employeeView = false }: { role: Ro
       ])
       if (imageInsert.error) throw new Error('تم حفظ بيانات السيارة، لكن تعذر ربط الصور بها: ' + imageInsert.error.message)
       setNotice('')
-      setPaymentStageVehicle({
-        id: savedVehicleId,
-        make: payload.make,
-        model: payload.model,
-        model_year: payload.model_year,
-        license_expiry_date: payload.license_expiry_date,
-        vehicle_type: payload.vehicle_type,
-        governorate: payload.governorate,
-        address: payload.address,
-        transmission: payload.transmission,
-        seats: payload.seats,
-        with_driver: payload.with_driver,
-        has_gps: payload.has_gps,
-        monthly_price_egp: payload.monthly_price_egp,
-        yearly_price_egp: payload.yearly_price_egp,
-        review_status: 'pending_payment',
-        payment_status: 'pending'
-      })
-      setPaymentVehicle(savedVehicleId)
-      window.history.replaceState({}, '', window.location.pathname + '?paymentVehicle=' + encodeURIComponent(savedVehicleId))
       clearFormDraft(`workspace:${user.id}:${organization.id}:${path}:vehicle`)
       formElement.reset()
       photoPreviews.forEach(photo => URL.revokeObjectURL(photo.url))
       setPhotoPreviews([])
       setSelectedMake(''); setSelectedModel(''); setInferredType(''); setInferredSeats(5); setProfileConfidence('low')
-      window.scrollTo({ top: 0, behavior: 'smooth' })
+      setSaving(false)
+      setSavingStage('')
+      const checkoutParams = new URLSearchParams({
+        purpose: 'vehicle_registration',
+        entity_id: savedVehicleId,
+        return_to: role === 'supplier' ? '/workspace/supplier/vehicles' : '/workspace/owner/vehicles'
+      })
+      window.location.assign('/payment/checkout?' + checkoutParams.toString())
       return
     } catch (caught) {
       const message = caught instanceof Error ? caught.message : 'حدث خطأ غير متوقع أثناء حفظ السيارة.'
@@ -1261,13 +1248,13 @@ export default function WorkspacePage({ role, employeeView = false }: { role: Ro
       </section>
     </div>}
     {showVehicleSuccess && <div className="fixed inset-0 z-[120] grid place-items-center bg-slate-950/65 p-4 backdrop-blur-md" role="presentation"><section role="alertdialog" aria-modal="true" aria-labelledby="vehicle-success-title" className="w-full max-w-md overflow-hidden rounded-3xl border border-emerald-100 bg-white text-center shadow-2xl"><div className="h-2 bg-gradient-to-l from-emerald-500 via-teal-500 to-blue-600"/><div className="px-6 py-9 sm:px-9"><div className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-emerald-50 text-emerald-600 ring-8 ring-emerald-50/70"><CheckCircle2 size={42} strokeWidth={2.2}/></div><h2 id="vehicle-success-title" className="mt-6 text-xl font-black leading-8 text-slate-900 sm:text-2xl">تم استلام بيانات السيارة والتحويل بنجاح</h2><p className="mt-3 text-base font-bold leading-7 text-slate-700">طلبك الآن في انتظار مراجعة الإدارة</p><div className="mt-5 grid grid-cols-4 gap-2 text-[10px] font-bold"><div className="rounded-lg bg-emerald-50 p-2 text-emerald-800">✓ بيانات السيارة</div><div className="rounded-lg bg-emerald-50 p-2 text-emerald-800">✓ مراجعة البيانات</div><div className="rounded-lg bg-emerald-50 p-2 text-emerald-800">✓ بيانات الدفع</div><div className="rounded-lg bg-amber-50 p-2 text-amber-800">◷ مراجعة الإدارة</div></div><p className="mt-4 text-sm leading-6 text-slate-600">سيتم التحقق من بيانات السيارة والتحويل قبل اعتماد السيارة وإتاحتها للشركات. يمكنك متابعة حالة الطلب من صفحة سياراتي.</p><button type="button" onClick={()=>window.location.replace(role === 'supplier' ? '/workspace/supplier/vehicles' : '/workspace/owner/vehicles')} className="mt-6 min-h-12 w-full rounded-xl bg-blue-700 px-5 font-extrabold text-white shadow-lg hover:bg-blue-800">الانتقال إلى سياراتي ومتابعة الطلب</button><div className="mt-3 text-xs font-bold text-slate-400">سيتم الانتقال تلقائيًا خلال ثوانٍ...</div></div></section></div>}
-    {isVehicleForm && saving && !paymentStageVehicle && <div className="fixed inset-0 z-[250] flex items-center justify-center bg-slate-950/75 px-5 backdrop-blur-md" role="status" aria-live="polite" aria-label="جاري عملية التسجيل، برجاء الانتظار">
-      <div className="flex w-full max-w-sm flex-col items-center rounded-3xl border border-white/15 bg-white px-7 py-9 text-center shadow-2xl">
+    {isVehicleForm && saving && !paymentStageVehicle && <div className="fixed inset-0 z-[250] flex items-center justify-center bg-white/45 px-5 backdrop-blur-[3px]" role="status" aria-live="polite" aria-label="جاري عملية التسجيل، برجاء الانتظار">
+      <div className="flex w-full flex-col items-center px-5 py-8 text-center">
         <div className="relative flex h-28 w-56 items-center justify-center">
           <span aria-hidden="true" className="absolute inset-5 rounded-full bg-cyan-300/30 blur-2xl"/>
           <img src="https://bxmfykzckjoecvpoqlag.supabase.co/storage/v1/object/public/platform-assets/branding/logo-1792916619080.png" alt="My Car عربيتي" className="relative z-10 max-h-24 w-52 object-contain animate-pulse"/>
         </div>
-        <p className="mt-5 text-lg font-black leading-8 text-[#123653]">جاري عملية التسجيل ، برجاء الانتظار</p>
+        <p className="mt-5 text-lg font-black leading-8 text-slate-950"><span className="text-slate-950">جاري عملية التسجيل</span><span className="mx-1 text-[#08aeca]">،</span><span className="text-[#08aeca]">برجاء الانتظار</span></p>
         <div aria-hidden="true" className="mt-6 h-1.5 w-32 overflow-hidden rounded-full bg-slate-200">
           <span className="block h-full w-1/2 rounded-full bg-gradient-to-l from-[#08aeca] to-orange-400 animate-[loading-glide_1.35s_ease-in-out_infinite]"/>
         </div>
