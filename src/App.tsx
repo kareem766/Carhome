@@ -67,7 +67,7 @@ type PlatformSettings = {
   supplier_registration_enabled: boolean; maintenance_mode: boolean
 }
 const defaults: PlatformSettings = {
-  platform_name: 'My Car عربيتي', tagline: 'منصة السيارات للشركات والأساطيل في مصر',
+  platform_name: 'My Car عربيتي', tagline: 'المنصة الأولى لتسويق السيارات للشركات في مصر',
   description: 'منصة وسيطة تجمع ملاك السيارات وموردي الأساطيل مع الشركات التي تحتاج إلى تأجير شهري أو سنوي طويل الأجل، من خلال تجربة عربية منظمة.',
   logo_url: null, favicon_url: null, support_email: null, support_phone: null, website_url: null, address: null,
   footer_text: 'جميع الحقوق محفوظة.', announcement_text: null, primary_color: '#1d4ed8', secondary_color: '#0f172a',
@@ -197,7 +197,7 @@ export default function App() {
   const [adminLookupError, setAdminLookupError] = useState<string | null>(null)
   const [employeeAccountError, setEmployeeAccountError] = useState<string | null>(null)
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
-  const [homeImageUrls, setHomeImageUrls] = useState<string[]>([])
+  const [, setHomeImageUrls] = useState<string[]>([])
   const [homeImagesReady, setHomeImagesReady] = useState(false)
 
   const assistantHomeHref = isPlatformAdmin ? '/workspace/admin' : authUser?.user_metadata?.organization_type === 'company' || authUser?.user_metadata?.organization_type === 'company_employee' ? '/workspace/company' : authUser?.user_metadata?.organization_type === 'fleet_supplier' ? '/workspace/supplier/vehicles' : authUser?.user_metadata?.organization_type === 'employee' ? '/workspace/employee' : '/workspace/owner/vehicles'
@@ -378,7 +378,7 @@ export default function App() {
       }
     }
     const seo = publicSeo[pathname] || {
-      title: 'My Car عربيتي | منصة السيارات للشركات والأساطيل في مصر',
+      title: 'My Car عربيتي | المنصة الأولى لتسويق السيارات للشركات في مصر',
       description: 'My Car عربيتي منصة تربط الشركات بملاك السيارات وموردي الأساطيل في مصر.'
     }
     const isIndexable = Object.prototype.hasOwnProperty.call(publicSeo, pathname)
@@ -402,7 +402,7 @@ export default function App() {
     setMeta('meta[property="og:title"]', 'property', 'og:title', seo.title)
     setMeta('meta[property="og:description"]', 'property', 'og:description', seo.description)
     setMeta('meta[property="og:image"]', 'property', 'og:image', 'https://i.ibb.co/LDtVLtkT/3-E4722-EB-3946-4526-80-D0-87-A0-E48133-C7.png')
-    setMeta('meta[property="og:image:alt"]', 'property', 'og:image:alt', 'My Car عربيتي — منصة السيارات للشركات والأساطيل في مصر')
+    setMeta('meta[property="og:image:alt"]', 'property', 'og:image:alt', 'My Car عربيتي — المنصة الأولى لتسويق السيارات للشركات في مصر')
     const canonicalPath = pathname === '/' ? '/' : pathname
     let canonicalLink = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')
     if (isIndexable) {
@@ -420,7 +420,7 @@ export default function App() {
     setMeta('meta[name="twitter:card"]', 'name', 'twitter:card', 'summary_large_image')
     setMeta('meta[name="twitter:title"]', 'name', 'twitter:title', seo.title)
     setMeta('meta[name="twitter:description"]', 'name', 'twitter:description', seo.description)
-    setMeta('meta[name="twitter:image:alt"]', 'name', 'twitter:image:alt', 'My Car عربيتي — منصة السيارات للشركات والأساطيل في مصر')
+    setMeta('meta[name="twitter:image:alt"]', 'name', 'twitter:image:alt', 'My Car عربيتي — المنصة الأولى لتسويق السيارات للشركات في مصر')
     const themeMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
     if (themeMeta) themeMeta.content = settings.primary_color || defaults.primary_color
     document.documentElement.style.setProperty('--platform-primary', settings.primary_color || defaults.primary_color)
@@ -640,7 +640,7 @@ export default function App() {
         <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#071b31]/80 via-[#0b2743]/40 to-[#071b31]"/>
         <header className="mx-auto flex max-w-[1400px] items-center justify-between gap-3 px-4 py-4 sm:px-8 sm:py-6">
           {authUser && <button aria-label={mobileNavOpen ? "إغلاق القائمة" : "فتح القائمة"} aria-expanded={mobileNavOpen} aria-controls="mobile-main-navigation" onClick={()=>setMobileNavOpen(value=>!value)} className="order-3 grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-white/20 text-white hover:bg-white/10 sm:hidden">{mobileNavOpen ? <X size={23}/> : <Menu size={23}/>}</button>}
-          <div className="mc-brand-group order-1 flex min-w-0 items-center gap-3 sm:order-1"><div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#ffad0a]/70 bg-white/10 p-1 sm:h-16 sm:w-16">{<img src={settings.logo_url || "https://bxmfykzckjoecvpoqlag.supabase.co/storage/v1/object/public/platform-assets/branding/logo-1792916619080.png"} alt={`${settings.platform_name || "My Car"} logo`} className="h-full w-full object-contain" onError={event => { event.currentTarget.style.display = "none" }} />}</div><div className="mc-brand-lockup text-right"><div className="mc-brand-name">{(settings.platform_name || "My Car عربيتي") === "My Car عربيتي" ? <><span dir="ltr">My Car</span><span className="mc-brand-arabic">عربيتي</span></> : settings.platform_name || "My Car عربيتي"}</div><div className="mc-brand-tagline">{settings.tagline || "منصة السيارات للشركات والأساطيل في مصر"}</div></div></div>
+          <div className="mc-brand-group order-1 flex min-w-0 items-center gap-3 sm:order-1"><div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#ffad0a]/70 bg-white/10 p-1 sm:h-16 sm:w-16">{<img src={settings.logo_url || "https://bxmfykzckjoecvpoqlag.supabase.co/storage/v1/object/public/platform-assets/branding/logo-1792916619080.png"} alt={`${settings.platform_name || "My Car"} logo`} className="h-full w-full object-contain" onError={event => { event.currentTarget.style.display = "none" }} />}</div><div className="mc-brand-lockup text-right"><div className="mc-brand-name">{(settings.platform_name || "My Car عربيتي") === "My Car عربيتي" ? <><span dir="ltr">My Car</span><span className="mc-brand-arabic">عربيتي</span></> : settings.platform_name || "My Car عربيتي"}</div><div className="mc-brand-tagline">المنصة الأولى لتسويق السيارات للشركات في مصر</div></div></div>
           {authUser && <nav aria-label="التنقل الرئيسي" className="order-2 hidden items-center gap-5 text-sm font-bold text-white/90 lg:flex"><a href="/" className="hover:text-[#ffad0a]">الرئيسية</a><a href="/workspace" className="hover:text-[#ffad0a]">مساحة العمل</a>{['company','company_employee','fleet_supplier'].includes(String(authUser.user_metadata?.organization_type || '')) && <a href="/workspace/catalog" className="hover:text-[#ffad0a]">استكشف السيارات</a>}<a href="/services" className="hover:text-[#ffad0a]">خدماتنا</a>{authUser.user_metadata?.organization_type === 'company' ? <a href="/workspace/company/managed-sourcing" className="hover:text-[#ffad0a]">خدمة البحث نيابةً عنك</a> : authUser.user_metadata?.organization_type === 'company_employee' ? <a href="/workspace/company/requests" className="hover:text-[#ffad0a]">طلبات التأجير</a> : <a href="/workspace/advertising-plans" className="hover:text-[#ffad0a]">باقات الإعلانات</a>}</nav>}
           <div className="order-2 flex items-center gap-2 sm:order-3">{authUser ? <><a aria-label={isPlatformAdmin ? 'لوحة الإدارة' : 'مساحة العمل'} href={isPlatformAdmin ? '/workspace/admin' : authUser.user_metadata?.organization_type === 'company_employee' ? '/workspace/company' : authUser.user_metadata?.organization_type === 'employee' ? '/workspace/employee' : authUser.user_metadata?.organization_type === 'company' ? '/workspace/company' : authUser.user_metadata?.organization_type === 'fleet_supplier' ? '/workspace/supplier/vehicles' : '/workspace/owner/vehicles'} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#ffad0a] px-3 text-xs font-black text-[#142b43] shadow-lg hover:bg-amber-300 sm:min-h-12 sm:px-5 sm:text-sm"><UserRound size={17}/><span className="hidden sm:inline">{isPlatformAdmin ? 'لوحة الإدارة' : 'مساحة العمل'}</span></a><AccountNotifications/></> : <><button aria-label="تسجيل الدخول" onClick={()=>openAuth('signin')} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-white/80 bg-[#102c49]/60 px-3 text-xs font-extrabold text-white hover:bg-white/10 sm:min-h-12 sm:px-5 sm:text-sm"><UserRound size={17}/><span className="hidden sm:inline">تسجيل الدخول</span></button>{settings.registration_enabled&&<a aria-label="إنشاء حساب" href="/register" className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#ffad0a] px-3 text-xs font-black text-[#142b43] shadow-lg hover:bg-amber-300 sm:min-h-12 sm:px-5 sm:text-sm"><UserRoundPlus size={17}/><span className="hidden sm:inline">إنشاء حساب</span></a>}</>}</div>
         </header>
@@ -658,17 +658,41 @@ export default function App() {
               <p className="mt-5 max-w-2xl text-sm font-semibold leading-8 text-white/90 sm:text-lg">سواء كنت شركة تبحث عن سيارات تناسب تشغيلك، أو مالكًا يريد الوصول إلى فرص تأجير طويلة الأجل، أو موردًا يدير أسطولًا كاملًا؛ My Car عربيتي تجمع احتياجات سوق تأجير السيارات للشركات في مكان واحد.</p>
             </div>
           </div>
-          <div className="mc-home-vehicle-gallery mx-auto mt-8 grid w-full max-w-6xl grid-cols-3 gap-3 sm:mt-10 sm:gap-5" aria-label="فئات السيارات">
-            {HOME_CAR_IMAGES.map((_, index) => {
-              const src = homeImageUrls[index]
-              return <a key={index} href={authUser ? '/workspace/catalog' : '/register/company'} aria-label={`استكشف ${['سيارات سيدان','سيارات SUV','سيارات نقل وخدمات'][index]}`} className={`mc-home-vehicle-card group relative isolate block h-32 overflow-hidden rounded-2xl border bg-[#102b47] shadow-[0_18px_45px_rgba(0,0,0,.24)] sm:h-52 lg:h-64 ${index === 1 ? 'mc-home-vehicle-card-featured' : ''}`}>
-                {src && <img src={src} alt="" aria-hidden="true" loading="lazy" decoding="async" fetchPriority="low" width="1200" height="800" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" onError={(event) => { event.currentTarget.style.display = 'none' }}/>}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#06172a]/95 via-[#06172a]/15 to-transparent"/>
-                {index === 1 && <span className="mc-home-popular-badge"><Star size={15} fill="currentColor"/> الأكثر طلبًا</span>}
-                <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 px-2 pb-3 text-right text-[11px] font-black text-white sm:px-4 sm:pb-4 sm:text-base"><span>{['سيارات سيدان','سيارات SUV','سيارات نقل وخدمات'][index]}</span><span className="mc-home-card-arrow"><ArrowLeft size={17}/></span></div>
-              </a>
-            })}
-          </div>
+          <section className="mx-auto mt-8 w-full max-w-6xl sm:mt-10" aria-label="إنشاء حساب في My Car عربيتي" dir="rtl">
+            <div className="grid grid-cols-3 items-stretch gap-2.5 sm:gap-5">
+              {[
+                { href: '/register/owner', title: 'مالك سيارة', subtitle: 'اعرض سيارتك بكل سهولة', image: 'https://ymimg1.b8cdn.com/uploads/article/22253/pictures/13772459/______________1.jpg', style: 'owner' },
+                { href: '/register/company', title: 'شركة', subtitle: 'اكتشف حلول السيارات المناسبة لشركتك', image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=90', style: 'company' },
+                { href: '/register/supplier', title: 'مورد أسطول', subtitle: 'نوفر لك أسطول سيارات متكامل', image: 'https://images.unsplash.com/photo-1770319942638-a5989632f2ad?auto=format&fit=crop&fm=jpg&q=85&w=1200', style: 'supplier' }
+              ].map(({ href, title, subtitle, image, style }) => (
+                <a key={style} href={authUser ? (style === 'company' ? '/workspace/company' : style === 'supplier' ? '/workspace/supplier/vehicles' : '/workspace/owner/vehicles') : href}
+                  aria-label={authUser ? 'الانتقال إلى مساحة الحساب' : `إنشاء حساب ${title}`}
+                  className={`mc-account-choice group relative isolate flex min-w-0 flex-col overflow-hidden rounded-[1.35rem] border bg-[#071d3d] text-white no-underline shadow-[0_18px_45px_rgba(0,0,0,.32)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_22px_50px_rgba(245,164,0,.2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300 sm:rounded-[2rem] ${style === 'company' ? 'mc-account-choice-company' : 'border-white/25'}`}>
+                  <span className="relative block aspect-[.92/1] overflow-hidden sm:aspect-[.9/1]">
+                    <img src={image} alt="" aria-hidden="true" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"/>
+                    <span className="absolute inset-0 bg-gradient-to-t from-[#06172a]/35 via-transparent to-[#06172a]/10"/>
+                    {style === 'company' && <span className="absolute right-2 top-2 z-10 inline-flex items-center gap-1 rounded-full border border-amber-100/90 bg-gradient-to-l from-amber-300 to-[#ffad0a] px-2.5 py-1.5 text-[9px] font-black leading-none text-[#102b47] shadow-[0_5px_18px_rgba(0,0,0,.35)] sm:right-3 sm:top-3 sm:px-3 sm:py-2 sm:text-xs"><Star size={12} fill="currentColor"/> الأكثر طلبًا</span>}
+                  </span>
+                  <span className="mc-account-choice-copy relative flex min-h-[6.8rem] flex-1 flex-col justify-center px-2.5 pb-3 pt-3 text-right sm:min-h-[9rem] sm:px-5 sm:pb-5 sm:pt-4">
+                    <span className="mc-account-choice-title block text-[11px] font-black leading-5 sm:text-2xl">{title}</span>
+                    <span className="mt-1 block text-[9px] font-semibold leading-4 text-white/85 sm:mt-2 sm:text-sm sm:leading-6">{subtitle}</span>
+                    <span className="mt-2 flex items-center justify-start sm:mt-3"><span className="grid h-8 w-8 place-items-center rounded-full border-2 border-[#ffad0a] text-[#ffad0a] transition group-hover:bg-[#ffad0a] group-hover:text-[#08264a] sm:h-12 sm:w-12"><ArrowLeft size={18}/></span></span>
+                  </span>
+                </a>
+              ))}
+            </div>
+            <a href={authUser ? '/workspace/employee' : '/register/employee'} className="mc-employee-choice group relative isolate mt-4 grid min-h-[150px] grid-cols-[40%_1fr] overflow-hidden rounded-[1.5rem] border border-[#76a9e8]/70 bg-gradient-to-l from-[#041b3a] via-[#092b55] to-[#061d3d] text-white shadow-[0_18px_45px_rgba(0,0,0,.34)] transition duration-300 hover:-translate-y-0.5 hover:border-amber-300/80 hover:shadow-[0_20px_48px_rgba(245,164,0,.2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300 sm:mt-6 sm:min-h-[260px] sm:rounded-[2rem]">
+              <span className="relative min-h-full overflow-hidden">
+                <img src="https://www.esic.edu/sites/default/files/2025-03/international-mba_responsive.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover object-center"/>
+                <span className="absolute inset-0 bg-gradient-to-l from-[#092b55]/5 via-transparent to-[#061d3d]/10"/>
+              </span>
+              <span className="relative flex min-w-0 flex-col justify-center gap-2 px-3 py-4 text-right sm:gap-3 sm:px-8 sm:py-7">
+                <span className="flex items-center gap-2 sm:gap-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-amber-300/50 bg-amber-400/15 text-amber-300 sm:h-14 sm:w-14 sm:rounded-2xl"><UserRound size={22}/></span><span className="text-sm font-black leading-6 sm:text-3xl sm:leading-tight">موظف؟ اطلب عربيتك الشهرية بسهولة</span></span>
+                <span className="text-[10px] font-semibold leading-5 text-white/85 sm:pr-16 sm:text-base sm:leading-7">أنشئ حسابك كموظف، وقدّم طلب سيارة وتابع العروض المناسبة لك</span>
+                <span className="mt-1 flex items-center gap-2 text-xs font-extrabold text-[#ffbd35] sm:pr-16 sm:text-base">إنشاء حساب موظف <span className="grid h-8 w-8 place-items-center rounded-full border-2 border-[#ffad0a] sm:h-11 sm:w-11"><ArrowLeft size={17}/></span></span>
+              </span>
+            </a>
+          </section>
           {authUser?.user_metadata?.organization_type === 'company' && <form onSubmit={(event)=>{event.preventDefault();const data=new FormData(event.currentTarget);const params=new URLSearchParams();['governorate','vehicle_type','duration'].forEach(key=>{const value=String(data.get(key)||'');if(value)params.set(key,value)});window.location.href='/workspace/catalog'+(params.toString()?'?'+params.toString():'')}} className="relative z-20 mx-auto mt-7 max-w-5xl rounded-3xl border border-white/70 bg-white p-3 text-slate-700 shadow-2xl sm:mt-8 sm:p-4">
             <div className="grid gap-2 sm:grid-cols-3">
               <label className="flex min-h-14 items-center gap-3 rounded-xl border border-slate-100 bg-slate-50 px-4"><MapPin className="shrink-0 text-[#173553]" size={21}/><span className="flex-1"><span className="block text-xs text-slate-500">المحافظة</span><select name="governorate" defaultValue="" className="w-full bg-transparent text-sm font-extrabold outline-none"><option value="">كل المحافظات</option>{['القاهرة','الجيزة','الإسكندرية','الشرقية','الغربية','الدقهلية','البحيرة','المنوفية','القليوبية','بورسعيد','السويس','أسيوط'].map(x=><option key={x} value={x}>{x}</option>)}</select></span></label>
