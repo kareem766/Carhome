@@ -32,9 +32,6 @@ function safeReturnTo(raw: string | null) {
 type PaymentBrand = 'instapay' | 'vodafone' | 'orange' | 'etisalat' | 'we'
 
 function PaymentBrandLogo({ brand, className = '' }: { brand: PaymentBrand; className?: string }) {
-  const labels: Record<PaymentBrand, string> = {
-    instapay: 'InstaPay', vodafone: 'Vodafone', orange: 'Orange', etisalat: 'Etisalat', we: 'WE'
-  }
   if (brand === 'instapay') return <svg viewBox="0 0 150 48" role="img" aria-label="شعار InstaPay" className={className}>
     <rect x="1" y="3" width="42" height="42" rx="12" fill="#f58220"/>
     <path d="M12 17h16l-5-5m5 5-5 5M32 31H16l5 5m-5-5 5-5" fill="none" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"/>
