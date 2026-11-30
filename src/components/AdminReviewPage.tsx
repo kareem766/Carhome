@@ -23,6 +23,7 @@ type AdvertisingPlanOption = { id: string; name: string; duration_days: number; 
 type PromotionEditForm = { advertising_plan_id: string; starts_at: string; ends_at: string; admin_notes: string }
 type PromotionRow = { id: string; vehicle_id: string; organization_id: string; advertising_plan_id: string; status: string; payment_status: string; payment_reference: string | null; payment_sender_mobile: string | null; payment_sender_name: string | null; proof_path: string | null; previous_payment_reference: string | null; previous_payment_amount_egp: number | null; coupon_code: string | null; original_amount_egp: number | null; discount_amount_egp: number; final_amount_egp: number | null; payment_due_egp: number | null; previous_payment_credit_egp: number | null; plan_name_snapshot: string; plan_description_snapshot: string; plan_duration_days_snapshot: number; plan_price_egp_snapshot: number; plan_features_snapshot: string[]; plan_display_order_snapshot: number; plan_placement_type_snapshot: string; admin_notes: string | null; created_at: string; starts_at: string | null; ends_at: string | null; vehicles: { make: string; model: string; model_year: number; governorate: string } | { make: string; model: string; model_year: number; governorate: string }[] | null; organizations: { name: string; organization_type: string; contact_name: string | null; contact_email: string | null } | { name: string; organization_type: string; contact_name: string | null; contact_email: string | null }[] | null; advertising_plans: { name: string; duration_days: number; price_egp: number; placement_type: string } | { name: string; duration_days: number; price_egp: number; placement_type: string }[] | null }
 type PaymentRow = { id: string; vehicle_id: string; amount_egp: number; period_months: number; transfer_method: string; transfer_reference: string; review_status: string; admin_notes: string | null; proof_path: string | null; created_at: string; vehicles: { make: string; model: string; model_year?: number; vehicle_type?: string; governorate?: string; monthly_price_egp?: number; review_status?: string } | { make: string; model: string; model_year?: number; vehicle_type?: string; governorate?: string; monthly_price_egp?: number; review_status?: string }[] | null; organizations: { name: string; organization_type?: string } | { name: string; organization_type?: string }[] | null }
+type CompanySubscriptionRow = { id: string; organization_id: string; plan_name: string; billing_cycle: 'monthly' | 'yearly'; amount_egp: number; original_amount_egp: number | null; discount_amount_egp: number | null; coupon_code: string | null; payment_reference: string | null; payment_transfer_date: string | null; payment_method: string | null; payment_sender_mobile: string | null; payment_sender_name: string | null; proof_path: string | null; payment_status: string; status: string; admin_notes: string | null; created_at: string; organizations: { name: string } | { name: string }[] | null }
 
 function promotionTransferKeys(value: string | null | undefined) {
   return String(value || '').split(/\n---\n/).map(reference => reference.split('—')[1] || '')
@@ -52,6 +53,8 @@ export default function AdminReviewPage({ initialSection }: { initialSection?: s
   const [editingOrganizationId, setEditingOrganizationId] = useState<string | null>(null)
   const [savingOrganization, setSavingOrganization] = useState(false)
   const [payments, setPayments] = useState<PaymentRow[]>([])
+  const [companySubscriptions, setCompanySubscriptions] = useState<CompanySubscriptionRow[]>([])
+  const [subscriptionProofUrls, setSubscriptionProofUrls] = useState<Record<string, string>>({})
   const [promotions, setPromotions] = useState<PromotionRow[]>([])
   const [advertisingPlans, setAdvertisingPlans] = useState<AdvertisingPlanOption[]>([])
   const [editingPromotionId, setEditingPromotionId] = useState<string | null>(null)
@@ -73,7 +76,7 @@ export default function AdminReviewPage({ initialSection }: { initialSection?: s
     if (adminError) { setError('تعذر التحقق من صلاحية الإدارة. تأكد من تطبيق Migration صلاحيات المراجعة.'); setLoading(false); return }
     if (!admin) { setError('هذا الحساب غير مفعّل كمسؤول للمنصة. لا يمكن فتح لوحة المراجعة.'); setAuthorized(false); setLoading(false); return }
     setAuthorized(true)
-    const [vehicleResult,paymentResult,organizationResult,profileResult,requestResult,offerResult,promotionResult,advertisingPlanResult] = await Promise.all([
+    const [vehicleResult,paymentResult,organizationResult,profileResult,requestResult,offerResult,promotionResult,advertisingPlanResult,companySubscriptionResult] = await Promise.all([
       supabase.from('vehicles').select('id,organization_id,make,model,model_year,vehicle_type,transmission,seats,governorate,address,monthly_price_egp,yearly_price_egp,with_driver,notes,review_status,payment_status,organizations(name)').order('created_at',{ascending:false}),
       supabase.from('vehicle_payment_submissions').select('id,vehicle_id,amount_egp,period_months,transfer_method,transfer_reference,review_status,admin_notes,proof_path,created_at,vehicles(make,model,model_year,vehicle_type,governorate,monthly_price_egp,review_status),organizations(name,organization_type)').order('created_at',{ascending:false}),
       supabase.from('organizations').select('id,created_by,name,organization_type,approval_status,city,contact_name,contact_email,address,company_type,fleet_vehicle_count,created_at').order('created_at',{ascending:false}),
@@ -81,7 +84,8 @@ export default function AdminReviewPage({ initialSection }: { initialSection?: s
       supabase.from('rental_requests').select('id,organization_id,title,vehicle_type,quantity,duration_type,duration_months,governorate,with_driver,details,status,created_at,organizations(name)').order('created_at',{ascending:false}),
       supabase.from('rental_offers').select('id,organization_id,request_id,monthly_price_egp,yearly_price_egp,vehicle_count,message,status,created_at,organizations(name),rental_requests(title)').order('created_at',{ascending:false}),
       supabase.from('vehicle_promotions').select('id,vehicle_id,organization_id,advertising_plan_id,status,payment_status,payment_reference,payment_sender_mobile,payment_sender_name,proof_path,previous_payment_reference,previous_payment_amount_egp,coupon_code,original_amount_egp,discount_amount_egp,final_amount_egp,payment_due_egp,previous_payment_credit_egp,plan_name_snapshot,plan_description_snapshot,plan_duration_days_snapshot,plan_price_egp_snapshot,plan_features_snapshot,plan_display_order_snapshot,plan_placement_type_snapshot,admin_notes,created_at,starts_at,ends_at,vehicles(make,model,model_year,governorate),organizations(name,organization_type,contact_name,contact_email),advertising_plans(name,duration_days,price_egp,placement_type)').order('created_at',{ascending:false}),
-      supabase.from('advertising_plans').select('id,name,duration_days,price_egp,placement_type,is_active').order('display_order',{ascending:true}).order('created_at',{ascending:true})
+      supabase.from('advertising_plans').select('id,name,duration_days,price_egp,placement_type,is_active').order('display_order',{ascending:true}).order('created_at',{ascending:true}),
+      supabase.from('company_subscriptions').select('id,organization_id,plan_name,billing_cycle,amount_egp,original_amount_egp,discount_amount_egp,coupon_code,payment_reference,payment_transfer_date,payment_method,payment_sender_mobile,payment_sender_name,proof_path,payment_status,status,admin_notes,created_at,organizations(name)').in('payment_status',['submitted','pending']).order('created_at',{ascending:false})
     ])
     if (promotionResult.error) setError('تعذر تحميل طلبات الإعلانات: ' + promotionResult.error.message); else {
       const promotionRows = (promotionResult.data || []) as unknown as PromotionRow[]
@@ -93,6 +97,15 @@ export default function AdminReviewPage({ initialSection }: { initialSection?: s
       setPromotionProofUrls(Object.fromEntries(signedPromotionProofs.filter((entry): entry is readonly [string, string] => Boolean(entry))))
     }
     if (advertisingPlanResult.error) setError('تعذر تحميل باقات الإعلانات: ' + advertisingPlanResult.error.message); else setAdvertisingPlans((advertisingPlanResult.data || []) as AdvertisingPlanOption[])
+    if (companySubscriptionResult.error) setError('تعذر تحميل اشتراكات الشركات: ' + companySubscriptionResult.error.message); else {
+      const subscriptionRows = (companySubscriptionResult.data || []) as unknown as CompanySubscriptionRow[]
+      setCompanySubscriptions(subscriptionRows)
+      const signedSubscriptionProofs = await Promise.all(subscriptionRows.filter(row => row.proof_path).map(async row => {
+        const { data, error: proofError } = await client.storage.from('payment-proofs').createSignedUrl(row.proof_path!, 300)
+        return !proofError && data?.signedUrl ? [row.id, data.signedUrl] as const : null
+      }))
+      setSubscriptionProofUrls(Object.fromEntries(signedSubscriptionProofs.filter((entry): entry is readonly [string, string] => entry !== null)))
+    }
     if (vehicleResult.error) setError(vehicleResult.error.message); else {
       const vehicleRows = (vehicleResult.data || []) as unknown as VehicleRow[]
       const feedbackResult = vehicleRows.length ? await client.from('vehicle_review_feedback').select('vehicle_id,review_note').in('vehicle_id', vehicleRows.map(vehicle => vehicle.id)) : { data: [], error: null }
@@ -371,6 +384,30 @@ export default function AdminReviewPage({ initialSection }: { initialSection?: s
     await load()
   }
 
+  async function reviewCompanySubscription(row: CompanySubscriptionRow, status: 'approved' | 'rejected') {
+    if (!supabase || row.status !== 'pending' || row.payment_status !== 'submitted') return
+    const note = window.prompt(status === 'rejected' ? 'اكتب سبب رفض اشتراك الشركة ليظهر في سجل المراجعة:' : 'ملاحظات الإدارة (اختياري):', '')
+    if (note === null) return
+    if (status === 'rejected' && !note.trim()) { setError('يجب كتابة سبب واضح لرفض اشتراك الشركة.'); return }
+    if (status === 'approved' && !window.confirm(`اعتماد التحويل وتفعيل باقة ${row.plan_name} لمدة ${row.billing_cycle === 'yearly' ? 'سنة' : '30 يومًا'}؟`)) return
+    setBusyId(row.id); setError(''); setNotice('')
+    const { data: auth } = await supabase.auth.getUser()
+    const durationLabel = row.billing_cycle === 'yearly' ? 'سنة كاملة' : '30 يومًا'
+    const adminNote = [status === 'approved' ? `تم اعتماد التحويل وتفعيل الاشتراك لمدة ${durationLabel}.` : 'تم رفض طلب الاشتراك.', note.trim()].filter(Boolean).join('\n')
+    const { data: updated, error: updateError } = await supabase.from('company_subscriptions').update({
+      payment_status: status === 'approved' ? 'verified' : 'rejected',
+      status: status === 'approved' ? 'active' : 'cancelled',
+      reviewed_by: auth.user?.id,
+      reviewed_at: new Date().toISOString(),
+      admin_notes: adminNote
+    }).eq('id', row.id).eq('status', 'pending').eq('payment_status', 'submitted').select('id').maybeSingle()
+    setBusyId('')
+    if (updateError) { setError('تعذر تحديث اشتراك الشركة: ' + updateError.message); return }
+    if (!updated) { setError('لم يتم تحديث الاشتراك؛ ربما تمت مراجعته من مسؤول آخر. حدّث المركز للتحقق.'); return }
+    setNotice(status === 'approved' ? `تم اعتماد الدفع وتفعيل اشتراك الشركة لمدة ${durationLabel}.` : 'تم رفض اشتراك الشركة وتسجيل سبب الرفض.')
+    await load()
+  }
+
   async function reviewPayment(row: PaymentRow, status: 'approved' | 'rejected') {
     if (!supabase || row.review_status !== 'pending') return
     const note = window.prompt(status === 'rejected' ? 'اكتب سبب رفض التحويل ليظهر في سجل المراجعة:' : 'ملاحظات الإدارة (اختياري):', '')
@@ -443,7 +480,7 @@ export default function AdminReviewPage({ initialSection }: { initialSection?: s
   return <main dir="rtl" className="mc-admin-main min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50/60 px-4 py-6 sm:px-6 sm:py-8"><div className="mx-auto max-w-6xl">
     <header className="mc-admin-header flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-white bg-white/95 p-5 shadow-md shadow-slate-200/50"><div><div className="flex items-center gap-2"><PlatformBrand compact /><span className="text-sm font-bold text-slate-500">· الإدارة</span></div><h1 className="mt-2 text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">مركز المراجعات الموحد</h1><p className="mt-2 text-sm text-slate-500">جميع مراجعات المنصة وطلبات الاعتماد في صفحة واحدة، مع الحفاظ على إجراءات كل نوع وصلاحياته.</p></div><div className="mc-admin-actions flex flex-wrap items-center gap-2"><AccountNotifications/><a href="/workspace/admin/platform-settings" className="inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-bold"><Settings size={16}/> إعدادات المنصة</a><a href="/workspace/admin/subscription-plans" className="inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-bold"><Settings size={16}/> أسعار الاشتراكات</a><a href="/workspace/admin/advertising-plans" className="inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-bold"><Settings size={16}/> باقات الإعلانات</a><button onClick={() => void load()} className="rounded-xl border p-3" aria-label="تحديث"><RefreshCw size={17}/></button><button onClick={signOut} className="inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-bold"><LogOut size={16}/> خروج</button></div></header>
     <AdminPageNavigation />
-    <nav aria-label="أقسام مركز المراجعات" className="mc-admin-anchor-nav sticky top-2 z-20 mt-4 flex gap-2 overflow-x-auto rounded-2xl border border-slate-200/80 bg-white/95 p-2 shadow-sm backdrop-blur">{[{href:"#admin-user-review-queue",label:"ملفات مراجعة المستخدمين"},{href:"#admin-published-advertisements",label:"الإعلانات المنشورة"},{href:"#admin-employee-requests",label:"طلبات الموظفين"},{href:"#admin-smart-review",label:"الفحص الذكي"}].map(item=><a key={item.href} href={item.href} className="inline-flex min-h-10 shrink-0 items-center rounded-xl px-3 py-2 text-sm font-bold text-slate-600 hover:bg-blue-50 hover:text-blue-800">{item.label}</a>)}</nav>
+    <nav aria-label="أقسام مركز المراجعات" className="mc-admin-anchor-nav sticky top-2 z-20 mt-4 flex gap-2 overflow-x-auto rounded-2xl border border-slate-200/80 bg-white/95 p-2 shadow-sm backdrop-blur">{[{href:"#admin-user-review-queue",label:"ملفات مراجعة المستخدمين"},{href:"#admin-company-subscriptions",label:"اشتراكات الشركات"},{href:"#admin-published-advertisements",label:"الإعلانات المنشورة"},{href:"#admin-employee-requests",label:"طلبات الموظفين"},{href:"#admin-smart-review",label:"الفحص الذكي"}].map(item=><a key={item.href} href={item.href} className="inline-flex min-h-10 shrink-0 items-center rounded-xl px-3 py-2 text-sm font-bold text-slate-600 hover:bg-blue-50 hover:text-blue-800">{item.label}</a>)}</nav>
     {error && <p role="alert" className="mt-4 rounded-2xl border border-red-100 bg-red-50 p-4 text-sm leading-7 text-red-800">{error}</p>}{notice && <p role="status" className="mt-4 rounded-xl bg-emerald-50 p-4 text-sm leading-7 text-emerald-800">{notice}</p>}
     {loading ? <p className="py-12 text-center text-slate-500">جارٍ تحميل المراجعات...</p> : authorized && <>
       {(() => {
@@ -485,6 +522,35 @@ export default function AdminReviewPage({ initialSection }: { initialSection?: s
           {!queue.length && <div className="rounded-2xl border border-dashed bg-white p-8 text-center text-sm text-slate-500">لا توجد حسابات لديها عناصر معلقة للمراجعة حاليًا.</div>}
         </section>
       })()}
+
+      <section className="hidden" id="admin-company-subscriptions">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div><h2 className="text-xl font-extrabold">مراجعة اشتراكات الشركات ({companySubscriptions.filter(row => row.status === 'pending' && row.payment_status === 'submitted').length} بانتظار المراجعة)</h2><p className="mt-1 text-sm text-slate-500">كل طلب اشتراك ومعلومات الباقة والتحويل وإثبات الدفع وقرار الاعتماد أو الرفض في مركز المراجعات الموحد.</p></div>
+          <button type="button" onClick={() => void load()} className="inline-flex items-center gap-2 rounded-xl border bg-white px-3 py-2 text-sm font-bold"><RefreshCw size={16}/> تحديث الطلبات</button>
+        </div>
+        <div className="mt-4 space-y-3">
+          {companySubscriptions.map(row => {
+            const org = Array.isArray(row.organizations) ? row.organizations[0] : row.organizations
+            const pendingReview = row.status === 'pending' && row.payment_status === 'submitted'
+            return <article key={row.id} className="rounded-3xl border border-white bg-white/95 p-5 shadow-md shadow-slate-200/50">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div><h3 className="font-extrabold">{org?.name || 'شركة غير محددة'}</h3><p className="mt-1 text-sm text-slate-600">{row.plan_name} · {row.billing_cycle === 'yearly' ? 'اشتراك سنوي' : 'اشتراك شهري'} · المستحق: {Number(row.amount_egp || 0).toLocaleString('ar-EG')} جنيه</p>{Number(row.discount_amount_egp || 0) > 0 && <p className="mt-1 text-xs font-bold text-emerald-700">كود الخصم: <bdi>{row.coupon_code || '—'}</bdi> · السعر الأصلي: {Number(row.original_amount_egp || 0).toLocaleString('ar-EG')} جنيه · الخصم: {Number(row.discount_amount_egp || 0).toLocaleString('ar-EG')} جنيه</p>}</div>
+                <span className={'rounded-full px-3 py-1 text-xs font-extrabold ' + (pendingReview ? 'bg-amber-100 text-amber-900' : row.payment_status === 'verified' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700')}>{pendingReview ? 'بانتظار المراجعة' : row.payment_status === 'verified' ? 'تم اعتماد الدفع' : row.payment_status === 'rejected' ? 'مرفوض' : row.payment_status}</span>
+              </div>
+              <div className="mt-4 grid gap-2 rounded-xl bg-slate-50 p-4 text-sm sm:grid-cols-2">
+                <p><strong>رقم العملية:</strong> <bdi>{row.payment_reference || '—'}</bdi></p><p><strong>تاريخ التحويل:</strong> {row.payment_transfer_date || '—'}</p>
+                <p><strong>وسيلة الدفع:</strong> {row.payment_method || '—'}</p><p><strong>تاريخ إرسال الطلب:</strong> {new Date(row.created_at).toLocaleString('ar-EG')}</p>
+                {row.payment_sender_mobile && <p><strong>رقم موبايل التحويل:</strong> <bdi>{row.payment_sender_mobile}</bdi></p>}
+                {row.payment_sender_name && <p><strong>اسم صاحب التحويل:</strong> {row.payment_sender_name}</p>}
+              </div>
+              {row.proof_path ? (subscriptionProofUrls[row.id] ? <a href={subscriptionProofUrls[row.id]} target="_blank" rel="noreferrer" className="mt-3 inline-flex rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-bold text-blue-800">فتح سكرين شوت الدفع (رابط مؤقت)</a> : <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs font-bold text-amber-800">تعذر إنشاء رابط آمن لإثبات الدفع. تحقق من صلاحيات التخزين ومسار الملف.</p>) : <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs font-bold text-amber-800">لا يوجد إثبات دفع مرتبط بهذا الطلب في قاعدة البيانات.</p>}
+              {row.admin_notes && <p className="mt-3 rounded-lg border border-sky-100 bg-sky-50 p-3 text-sm">ملاحظات الإدارة: {row.admin_notes}</p>}
+              {pendingReview && <div className="mt-4 flex flex-wrap gap-2"><button type="button" disabled={busyId === row.id} onClick={() => void reviewCompanySubscription(row, 'approved')} className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2 text-sm font-bold text-white disabled:opacity-50"><CheckCircle2 size={16}/> اعتماد الدفع وتفعيل الاشتراك</button><button type="button" disabled={busyId === row.id} onClick={() => void reviewCompanySubscription(row, 'rejected')} className="inline-flex items-center gap-2 rounded-xl border border-red-200 px-4 py-2 text-sm font-bold text-red-700 disabled:opacity-50"><XCircle size={16}/> رفض الاشتراك</button></div>}
+            </article>
+          })}
+          {companySubscriptions.length === 0 && <p className="rounded-xl border border-dashed bg-white p-6 text-sm text-slate-500">لا توجد طلبات اشتراك شركات مسجلة.</p>}
+        </div>
+      </section>
 
       <section className="hidden" id="admin-accounts">
         <div className="flex items-center gap-2"><UserRound size={21}/><h2 className="text-xl font-extrabold">إدارة بيانات الحسابات ({profiles.length})</h2></div>
