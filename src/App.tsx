@@ -77,23 +77,13 @@ const defaults: PlatformSettings = {
   supplier_registration_enabled: true, maintenance_mode: false
 }
 function pathIsHome(path: string) { return path === '/' || path === '' }
-const HOME_CAR_IMAGES = [
-  [
-    'https://www.mannfleetpartners.com/serviceimages/PHOTO-2026-05-28-11-53-44.jpg',
-    'https://corporate.autovermietung-arndt.de/fileadmin/corporate-page/img/arndt_corporate23.jpg',
-    'https://phoenixrentalcars.com/phoenix-car-rental-vehicle-lineup.webp'
-  ],
-  [
-    'https://bmkltsly13vb.compat.objectstorage.ap-mumbai-1.oraclecloud.com/cdn.ft.lk/assets/uploads/image_e2653488f5.jpg',
-    'https://www.mannfleetpartners.com/serviceimages/PHOTO-2026-05-28-11-53-44.jpg',
-    'https://corporate.autovermietung-arndt.de/fileadmin/corporate-page/img/arndt_corporate23.jpg'
-  ],
-  [
-    'https://ireland.apollo.olxcdn.com/v1/files/bjh0fmv4qbah1-PT/image',
-    'https://phoenixrentalcars.com/phoenix-car-rental-vehicle-lineup.webp',
-    'https://www.mannfleetpartners.com/serviceimages/PHOTO-2026-05-28-11-53-44.jpg'
-  ]
-]
+const HOME_ACCOUNT_CARD_IMAGES = [
+  'https://ymimg1.b8cdn.com/uploads/article/22253/pictures/13772459/______________1.jpg',
+  'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=90',
+  'https://images.unsplash.com/photo-1770319942638-a5989632f2ad?auto=format&fit=crop&fm=jpg&q=85&w=1200',
+  'https://www.esic.edu/sites/default/files/2025-03/international-mba_responsive.jpg'
+] as const
+const HOME_CARD_FALLBACK = '/carhome-icon.svg'
 const HOME_BANNER_IMAGE = 'https://i.ibb.co/LDtVLtkT/3-E4722-EB-3946-4526-80-D0-87-A0-E48133-C7.png'
 function OwnerPersistentBar() {
   const links = [
@@ -199,8 +189,9 @@ export default function App() {
   const [adminLookupError, setAdminLookupError] = useState<string | null>(null)
   const [employeeAccountError, setEmployeeAccountError] = useState<string | null>(null)
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
-  const [, setHomeImageUrls] = useState<string[]>([])
+  const [homeImageUrls, setHomeImageUrls] = useState<string[]>([])
   const [homeImagesReady, setHomeImagesReady] = useState(false)
+  const [homePreloadCount, setHomePreloadCount] = useState(0)
 
   const assistantHomeHref = isPlatformAdmin ? '/workspace/admin' : authUser?.user_metadata?.organization_type === 'company' || authUser?.user_metadata?.organization_type === 'company_employee' ? '/workspace/company' : authUser?.user_metadata?.organization_type === 'fleet_supplier' ? '/workspace/supplier/vehicles' : authUser?.user_metadata?.organization_type === 'employee' ? '/workspace/employee' : '/workspace/owner/vehicles'
 
@@ -445,29 +436,63 @@ export default function App() {
   useEffect(() => {
     if (!pathIsHome(window.location.pathname)) { setHomeImagesReady(true); return }
     let active = true
-    // Render the page shell immediately; photography must never block access to homepage content.
-    setHomeImagesReady(true)
-    const loadImage = (sources: string[]) => new Promise<string>((resolve) => {
-      let index = 0
-      const tryNext = () => {
-        const source = sources[index++]
-        if (!source) {
-          resolve('')
-          return
-        }
-        const image = new Image()
-        image.onload = () => { void image.decode().catch(() => undefined).then(() => resolve(source)) }
-        image.onerror = tryNext
-        image.src = source
+    const preloadImage = (source: string) => new Promise<boolean>((resolve) => {
+      let settled = false
+      let loadTimer = 0
+      let decodeTimer = 0
+      const finish = (loaded: boolean) => {
+        if (settled) return
+        settled = true
+        window.clearTimeout(loadTimer)
+        window.clearTimeout(decodeTimer)
+        resolve(loaded)
       }
-      tryNext()
+      const image = new Image()
+      loadTimer = window.setTimeout(() => finish(false), 4500)
+      image.onload = () => {
+        if (settled) return
+        const decode = typeof image.decode === 'function' ? image.decode().catch(() => undefined) : Promise.resolve()
+        decodeTimer = window.setTimeout(() => finish(true), 1500)
+        void decode.then(() => finish(true))
+      }
+      image.onerror = () => finish(false)
+      image.src = source
     })
-    void loadImage([HOME_BANNER_IMAGE]).catch((error) => console.error('Homepage banner image could not be preloaded:', error))
-    void Promise.all(HOME_CAR_IMAGES.map(loadImage)).then((urls) => {
-      if (active) setHomeImageUrls(urls)
+    // Preload the banner independently; the account-card gate is driven by the exact four card images.
+    void preloadImage(HOME_BANNER_IMAGE)
+    const candidateSources = [...new Set([...HOME_ACCOUNT_CARD_IMAGES, HOME_CARD_FALLBACK])]
+    void Promise.all(candidateSources.map(async source => [source, await preloadImage(source)] as const)).then(results => {
+      if (!active) return
+      const available = new Set(results.filter(([, loaded]) => loaded).map(([source]) => source))
+      const used = new Set<string>()
+      const urls = HOME_ACCOUNT_CARD_IMAGES.map(source => {
+        if (available.has(source) && !used.has(source)) {
+          used.add(source)
+          return source
+        }
+        return HOME_CARD_FALLBACK
+      })
+      setHomeImageUrls(urls)
     })
     return () => { active = false }
   }, [])
+
+  // Do not reveal the homepage until the same four image elements used by the visible cards have loaded.
+  useEffect(() => {
+    if (homeImageUrls.length > 0 && homePreloadCount >= homeImageUrls.length) {
+      setHomeImagesReady(true)
+    }
+  }, [homeImageUrls.length, homePreloadCount])
+
+  // If a visible-card preload stalls after the source check, retry all cards with the bundled local fallback.
+  useEffect(() => {
+    if (!homeImageUrls.length || homeImagesReady || homeImageUrls.every(url => url === HOME_CARD_FALLBACK)) return
+    const timeout = window.setTimeout(() => {
+      setHomePreloadCount(0)
+      setHomeImageUrls(current => current.map(() => HOME_CARD_FALLBACK))
+    }, 2500)
+    return () => window.clearTimeout(timeout)
+  }, [homeImageUrls, homeImagesReady])
 
   const path = window.location.pathname
   useEffect(() => {
@@ -527,8 +552,34 @@ export default function App() {
   }
   // Resolve the persisted login state before showing homepage navigation, preventing auth-button flash.
   if (pathIsHome(window.location.pathname) && !authLoaded) return <PlatformLoading />
-  // Keep the public homepage behind the branded loader until every hero vehicle visual has decoded.
-  if (pathIsHome(window.location.pathname) && !homeImagesReady) return <PlatformLoading />
+  // Keep the public homepage behind the branded loader until all four account-card images are ready.
+  if (pathIsHome(window.location.pathname) && !homeImagesReady) return (
+    <>
+      <PlatformLoading />
+      {homeImageUrls.length > 0 && <div aria-hidden="true" style={{ position: 'fixed', left: '-10000px', top: 0, width: 1, height: 1, overflow: 'hidden', opacity: 0, pointerEvents: 'none' }}>
+        {homeImageUrls.map((src, index) => <img
+          key={src + '-' + index}
+          src={src}
+          alt=""
+          width="1"
+          height="1"
+          loading="eager"
+          decoding="async"
+          fetchPriority="high"
+          onLoad={() => setHomePreloadCount(count => Math.min(homeImageUrls.length, count + 1))}
+          onError={(event) => {
+            const image = event.currentTarget
+            if (image.dataset.fallbackApplied === 'true') {
+              console.error('My Car: bundled homepage card fallback image could not be loaded.')
+              return
+            }
+            image.dataset.fallbackApplied = 'true'
+            setHomeImageUrls(current => current.map((url, itemIndex) => itemIndex === index ? HOME_CARD_FALLBACK : url))
+          }}
+        />)}
+      </div>}
+    </>
+  )
   if (authUser?.app_metadata?.must_change_password === true && path !== '/first-login-password') return <Suspense fallback={<PlatformLoading />}><FirstLoginPasswordPage /></Suspense>
   if (authUser && employeeAccountError) return <main dir="rtl" className="grid min-h-screen place-items-center bg-slate-50 px-5"><section className="w-full max-w-xl rounded-3xl border border-amber-200 bg-white p-8 text-center shadow-xl"><ShieldCheck className="mx-auto mb-4 text-amber-500" size={42}/><h1 className="text-xl font-black text-slate-900">تعذر التحقق من حساب الموظف</h1><p className="mt-3 leading-8 text-slate-600">{employeeAccountError}</p><button type="button" onClick={()=>window.location.reload()} className="mt-6 rounded-xl bg-blue-700 px-6 py-3 font-black text-white">إعادة المحاولة</button><button type="button" onClick={()=>{void supabase?.auth.signOut().then(()=>window.location.replace('/?login=1'))}} className="mr-2 mt-6 rounded-xl border border-slate-200 px-6 py-3 font-bold text-slate-700">تسجيل الخروج</button></section></main>
   if (authUser && adminLookupError) return <main dir="rtl" className="grid min-h-screen place-items-center bg-slate-950 px-5 text-white"><section className="w-full max-w-xl rounded-3xl border border-amber-400/30 bg-slate-900 p-8 text-center shadow-2xl"><ShieldCheck className="mx-auto mb-4 text-amber-400" size={42}/><h1 className="text-xl font-black">تعذر التحقق من صلاحيات لوحة التحكم</h1><p className="mt-3 leading-8 text-slate-300">{adminLookupError}</p><button type="button" onClick={()=>window.location.reload()} className="mt-6 rounded-xl bg-amber-400 px-6 py-3 font-black text-slate-950">إعادة المحاولة</button></section></main>
@@ -664,15 +715,15 @@ export default function App() {
           <section className="mx-auto mt-8 w-full max-w-6xl sm:mt-10" aria-label="إنشاء حساب في My Car عربيتي" dir="rtl">
             <div className="grid grid-cols-3 items-stretch gap-2.5 sm:gap-5">
               {[
-                { href: '/register/owner', title: 'مالك سيارة', subtitle: 'اعرض سيارتك بكل سهولة', image: 'https://ymimg1.b8cdn.com/uploads/article/22253/pictures/13772459/______________1.jpg', style: 'owner' },
-                { href: '/register/company', title: 'شركة', subtitle: 'اكتشف حلول السيارات المناسبة لشركتك', image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=90', style: 'company' },
-                { href: '/register/supplier', title: 'مورد أسطول', subtitle: 'نوفر لك أسطول سيارات متكامل', image: 'https://images.unsplash.com/photo-1770319942638-a5989632f2ad?auto=format&fit=crop&fm=jpg&q=85&w=1200', style: 'supplier' }
+                { href: '/register/owner', title: 'مالك سيارة', subtitle: 'اعرض سيارتك بكل سهولة', image: homeImageUrls[0] || HOME_ACCOUNT_CARD_IMAGES[0], style: 'owner' },
+                { href: '/register/company', title: 'شركة', subtitle: 'اكتشف حلول السيارات المناسبة لشركتك', image: homeImageUrls[1] || HOME_ACCOUNT_CARD_IMAGES[1], style: 'company' },
+                { href: '/register/supplier', title: 'مورد أسطول', subtitle: 'نوفر لك أسطول سيارات متكامل', image: homeImageUrls[2] || HOME_ACCOUNT_CARD_IMAGES[2], style: 'supplier' }
               ].map(({ href, title, subtitle, image, style }) => (
                 <a key={style} href={authUser ? (style === 'company' ? '/workspace/company' : style === 'supplier' ? '/workspace/supplier/vehicles' : '/workspace/owner/vehicles') : href}
                   aria-label={authUser ? 'الانتقال إلى مساحة الحساب' : `إنشاء حساب ${title}`}
                   className={`mc-account-choice group relative isolate flex min-w-0 flex-col overflow-hidden rounded-[1.35rem] border bg-[#071d3d] text-white no-underline shadow-[0_18px_45px_rgba(0,0,0,.32)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_22px_50px_rgba(245,164,0,.2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300 sm:rounded-[2rem] ${style === 'company' ? 'mc-account-choice-company' : 'border-white/25'}`}>
                   <span className="relative block aspect-[.92/1] overflow-hidden sm:aspect-[.9/1]">
-                    <img src={image} alt="" aria-hidden="true" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"/>
+                    <img src={image} alt="" aria-hidden="true" loading="eager" decoding="async" fetchPriority="high" onError={event => { const image = event.currentTarget; if (image.dataset.fallbackApplied === 'true') { console.error('My Car: homepage account-card fallback image failed.'); return } image.dataset.fallbackApplied = 'true'; image.src = HOME_CARD_FALLBACK; image.classList.add('object-contain', 'p-6') }} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"/>
                     <span className="absolute inset-0 bg-gradient-to-t from-[#06172a]/35 via-transparent to-[#06172a]/10"/>
                     {style === 'company' && <span className="absolute right-2 top-2 z-10 inline-flex items-center gap-1 rounded-full border border-amber-100/90 bg-gradient-to-l from-amber-300 to-[#ffad0a] px-2.5 py-1.5 text-[9px] font-black leading-none text-[#102b47] shadow-[0_5px_18px_rgba(0,0,0,.35)] sm:right-3 sm:top-3 sm:px-3 sm:py-2 sm:text-xs"><Star size={12} fill="currentColor"/> الأكثر طلبًا</span>}
                   </span>
@@ -686,7 +737,7 @@ export default function App() {
             </div>
             <a href={authUser ? '/workspace/employee' : '/register/employee'} className="mc-employee-choice group relative isolate mt-4 grid min-h-[150px] grid-cols-[40%_1fr] overflow-hidden rounded-[1.5rem] border border-[#76a9e8]/70 bg-gradient-to-l from-[#041b3a] via-[#092b55] to-[#061d3d] text-white shadow-[0_18px_45px_rgba(0,0,0,.34)] transition duration-300 hover:-translate-y-0.5 hover:border-amber-300/80 hover:shadow-[0_20px_48px_rgba(245,164,0,.2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300 sm:mt-6 sm:min-h-[260px] sm:rounded-[2rem]">
               <span className="relative min-h-full overflow-hidden">
-                <img src="https://www.esic.edu/sites/default/files/2025-03/international-mba_responsive.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover object-center"/>
+                <img src={homeImageUrls[3] || HOME_ACCOUNT_CARD_IMAGES[3]} alt="" aria-hidden="true" loading="eager" decoding="async" fetchPriority="high" onError={event => { const image = event.currentTarget; if (image.dataset.fallbackApplied === 'true') { console.error('My Car: homepage employee-card fallback image failed.'); return } image.dataset.fallbackApplied = 'true'; image.src = HOME_CARD_FALLBACK; image.classList.add('object-contain', 'p-6') }} className="absolute inset-0 h-full w-full object-cover object-center"/>
                 <span className="absolute inset-0 bg-gradient-to-l from-[#092b55]/5 via-transparent to-[#061d3d]/10"/>
               </span>
               <span className="relative flex min-w-0 flex-col justify-center gap-2 px-3 py-4 text-right sm:gap-3 sm:px-8 sm:py-7">
