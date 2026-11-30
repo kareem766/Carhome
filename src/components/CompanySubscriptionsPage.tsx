@@ -150,7 +150,7 @@ export default function CompanySubscriptionsPage(){
    </div>
    {!p.is_popular&&<span className="mt-1 rounded-xl border border-slate-100 bg-slate-50 px-2.5 py-1 text-[10px] font-bold text-slate-500">باقة شركات</span>}
   </div>
-  <div className={`mc-company-plan-price-panel mt-5 rounded-2xl border p-4 ${p.is_popular?'border-blue-100 bg-gradient-to-br from-blue-50 via-white to-cyan-50':'border-slate-100 bg-slate-50/80'}`}>
+  <div className={`mc-company-plan-price-panel ${p.is_popular?'mc-company-plan-price-panel--popular':''} mt-5 rounded-2xl border p-4 ${p.is_popular?'border-blue-100 bg-gradient-to-br from-blue-50 via-white to-cyan-50':'border-slate-100 bg-slate-50/80'}`}>
    <div className="flex items-center justify-between gap-2">
     <span className="text-xs font-bold text-slate-500">{billingCycle==='monthly'?'الاشتراك الشهري':'الاشتراك السنوي'}</span>
     <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700"><BadgeCheck size={14}/> بدون رسوم خفية</span>
