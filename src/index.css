@@ -2129,24 +2129,24 @@ body:has(.mc-company-shared-sidebar) :is(article,.rounded-xl.border,.rounded-2xl
 body:has(.mc-company-shared-sidebar) :is(.rounded-xl,.rounded-2xl,.rounded-3xl).bg-blue-50 {
   color:#243b56;
 }
-body:has(.mc-company-shared-sidebar) :is(article,.rounded-xl.border,.rounded-2xl.border,.rounded-3xl.border,.rounded-xl,.rounded-2xl,.rounded-3xl).bg-white :is(h1,h2,h3,h4),
-body:has(.mc-company-shared-sidebar) :is(article,.rounded-xl.border,.rounded-2xl.border,.rounded-3xl.border,.rounded-xl,.rounded-2xl,.rounded-3xl).bg-slate-50 :is(h1,h2,h3,h4),
-body:has(.mc-company-shared-sidebar) :is(.rounded-xl,.rounded-2xl,.rounded-3xl).bg-blue-50 :is(h1,h2,h3,h4) {
+body:has(.mc-company-shared-sidebar) :is(article,.rounded-xl.border,.rounded-2xl.border,.rounded-3xl.border,.rounded-xl,.rounded-2xl,.rounded-3xl).bg-white :is(h1,h2,h3,h4):not(.mc-company-plan-price-panel *),
+body:has(.mc-company-shared-sidebar) :is(article,.rounded-xl.border,.rounded-2xl.border,.rounded-3xl.border,.rounded-xl,.rounded-2xl,.rounded-3xl).bg-slate-50 :is(h1,h2,h3,h4):not(.mc-company-plan-price-panel *),
+body:has(.mc-company-shared-sidebar) :is(.rounded-xl,.rounded-2xl,.rounded-3xl).bg-blue-50 :is(h1,h2,h3,h4):not(.mc-company-plan-price-panel *) {
   color:#142d49;
 }
-body:has(.mc-company-shared-sidebar) :is(article,.rounded-xl.border,.rounded-2xl.border,.rounded-3xl.border,.rounded-xl,.rounded-2xl,.rounded-3xl).bg-white :is(p,label,small),
-body:has(.mc-company-shared-sidebar) :is(article,.rounded-xl.border,.rounded-2xl.border,.rounded-3xl.border,.rounded-xl,.rounded-2xl,.rounded-3xl).bg-slate-50 :is(p,label,small),
-body:has(.mc-company-shared-sidebar) :is(.rounded-xl,.rounded-2xl,.rounded-3xl).bg-blue-50 :is(p,label,small) {
+body:has(.mc-company-shared-sidebar) :is(article,.rounded-xl.border,.rounded-2xl.border,.rounded-3xl.border,.rounded-xl,.rounded-2xl,.rounded-3xl).bg-white :is(p,label,small):not(.mc-company-plan-price-panel *),
+body:has(.mc-company-shared-sidebar) :is(article,.rounded-xl.border,.rounded-2xl.border,.rounded-3xl.border,.rounded-xl,.rounded-2xl,.rounded-3xl).bg-slate-50 :is(p,label,small):not(.mc-company-plan-price-panel *),
+body:has(.mc-company-shared-sidebar) :is(.rounded-xl,.rounded-2xl,.rounded-3xl).bg-blue-50 :is(p,label,small):not(.mc-company-plan-price-panel *) {
   color:#52657c;
 }
 body:has(.mc-company-shared-sidebar) :is(article,.rounded-xl.border,.rounded-2xl.border,.rounded-3xl.border,.rounded-xl,.rounded-2xl,.rounded-3xl).bg-white :is(input,select,textarea),
 body:has(.mc-company-shared-sidebar) :is(article,.rounded-xl.border,.rounded-2xl.border,.rounded-3xl.border,.rounded-xl,.rounded-2xl,.rounded-3xl).bg-slate-50 :is(input,select,textarea) {
   color:#172f4a; background-color:#fff;
 }
-body:has(.mc-company-shared-sidebar) :is(article,.rounded-xl.border,.rounded-2xl.border,.rounded-3xl.border).bg-white :is(.text-slate-400,.text-gray-400) {
+body:has(.mc-company-shared-sidebar) :is(article,.rounded-xl.border,.rounded-2xl.border,.rounded-3xl.border).bg-white :is(.text-slate-400,.text-gray-400):not(.mc-company-plan-price-panel *) {
   color:#64748b !important;
 }
-body:has(.mc-company-shared-sidebar) :is(article,.rounded-xl.border,.rounded-2xl.border,.rounded-3xl.border).bg-white :is(.text-slate-500,.text-gray-500) {
+body:has(.mc-company-shared-sidebar) :is(article,.rounded-xl.border,.rounded-2xl.border,.rounded-3xl.border).bg-white :is(.text-slate-500,.text-gray-500):not(.mc-company-plan-price-panel *) {
   color:#52657c !important;
 }
 
