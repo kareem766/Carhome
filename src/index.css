@@ -2989,3 +2989,22 @@ main :is(section,article,div)[class*="rounded-"][class*="p-"]:is(
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
 }
+
+
+/* Company subscription price panel: contrast only inside the price area. */
+.mc-company-page-with-sidebar .mc-company-plan-price-panel > div:first-child span {
+  color: #eaf3ff !important;
+  -webkit-text-fill-color: #eaf3ff !important;
+}
+.mc-company-page-with-sidebar .mc-company-plan-price-panel > div:nth-child(2) strong {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+.mc-company-page-with-sidebar .mc-company-plan-price-panel > div:nth-child(2) span {
+  color: #dbeafe !important;
+  -webkit-text-fill-color: #dbeafe !important;
+}
+.mc-company-page-with-sidebar .mc-company-plan-price-panel > p:last-child {
+  color: #dbeafe !important;
+  -webkit-text-fill-color: #dbeafe !important;
+}
