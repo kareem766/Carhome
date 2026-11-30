@@ -59,11 +59,11 @@ begin
     v_is_pending := new.status = 'pending_review' or new.payment_status = 'pending';
     v_title := 'طلب إعلان أو ترويج يحتاج المراجعة';
     v_body := 'تم إرسال طلب ترويج سيارة أو بيانات دفع جديدة وتحتاج إلى مراجعة.';
-    v_url := '/workspace/admin/vehicle-reviews#admin-advertising-reviews';
+    v_url := '/workspace/admin/vehicle-reviews#admin-vehicles';
     v_type := 'promotion';
     v_actor := new.created_by;
   elsif tg_table_name = 'company_subscriptions' then
-    v_is_pending := new.status = 'pending' or new.payment_status = 'pending' or new.payment_status = 'submitted';
+    v_is_pending := new.status = 'pending' or new.payment_status = 'pending';
     v_title := 'اشتراك شركة يحتاج المراجعة';
     v_body := 'تم إرسال اشتراك أو بيانات دفع جديدة من شركة وتحتاج إلى مراجعة.';
     v_url := '/workspace/admin/vehicle-reviews#admin-company-subscriptions';
