@@ -134,3 +134,13 @@ create policy "owners can delete own service payment proofs"
       ((storage.foldername(name))[2] = 'managed-sourcing-subscription' and exists (select 1 from public.managed_sourcing_subscriptions s where s.id::text = (storage.foldername(name))[3] and s.created_by = (select auth.uid()) and s.status = 'pending_review'))
     )
   );
+
+-- Company owners can read their own requests through membership, not only org creator.
+drop policy if exists "company members read own subscription requests" on public.company_subscriptions;
+create policy "company members read own subscription requests"
+  on public.company_subscriptions for select to authenticated
+  using (exists (
+    select 1 from public.organization_memberships m
+    where m.organization_id = company_subscriptions.organization_id
+      and m.user_id = (select auth.uid())
+  ));
