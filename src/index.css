@@ -2983,26 +2983,7 @@ main :is(section,article,div)[class*="rounded-"][class*="p-"]:is(
 }
 
 
-/* Company subscription page: keep the professional plan readable on its dark surface. */
-.mc-company-page-with-sidebar #company-plans article.mc-company-professional-plan-card,
-.mc-company-page-with-sidebar #company-plans article.mc-company-professional-plan-card :is(h2,h3,p,span,strong,small,li) {
-  color: #f8fafc !important;
-  -webkit-text-fill-color: #f8fafc !important;
-}
-.mc-company-page-with-sidebar #company-plans article.mc-company-professional-plan-card .mc-company-plan-price-panel,
-.mc-company-page-with-sidebar #company-plans article.mc-company-professional-plan-card .mc-company-plan-price-panel :is(h2,h3,p,span,strong,small) {
-  color: #17324f !important;
-  -webkit-text-fill-color: #17324f !important;
-}
-.mc-company-page-with-sidebar #company-plans article.mc-company-professional-plan-card .mc-company-plan-price-panel .text-emerald-700,
-.mc-company-page-with-sidebar #company-plans article.mc-company-professional-plan-card .mc-company-plan-price-panel .text-emerald-800 {
-  color: #047857 !important;
-  -webkit-text-fill-color: #047857 !important;
-}
-.mc-company-page-with-sidebar #company-plans article.mc-company-professional-plan-card .bg-blue-50 {
-  color: #1d4ed8 !important;
-  -webkit-text-fill-color: #1d4ed8 !important;
-}
+/* Keep the subscription action readable; do not alter plan-card typography globally. */
 .mc-company-page-with-sidebar #company-payment .mc-company-subscription-submit,
 .mc-company-page-with-sidebar #company-payment .mc-company-subscription-submit :is(span,strong,svg) {
   color: #ffffff !important;
