@@ -152,15 +152,15 @@ export default function CompanySubscriptionsPage(){
   </div>
   <div className={`mc-company-plan-price-panel ${p.is_popular?'mc-company-plan-price-panel--popular':''} mt-5 rounded-2xl border p-4 ${p.is_popular?'border-blue-100 bg-gradient-to-br from-blue-50 via-white to-cyan-50':'border-slate-100 bg-slate-50/80'}`}>
    <div className="flex items-center justify-between gap-2">
-    <span className="text-xs font-bold text-slate-500">{billingCycle==='monthly'?'الاشتراك الشهري':'الاشتراك السنوي'}</span>
-    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700"><BadgeCheck size={14}/> بدون رسوم خفية</span>
+    <span className={`text-xs font-bold ${p.is_popular?'text-white':'text-slate-500'}`}>{billingCycle==='monthly'?'الاشتراك الشهري':'الاشتراك السنوي'}</span>
+    <span className={`inline-flex items-center gap-1 text-[11px] font-bold ${p.is_popular?'text-white':'text-emerald-700'}`}><BadgeCheck size={14}/> بدون رسوم خفية</span>
    </div>
    <div className="mt-2 flex flex-wrap items-end gap-x-2 gap-y-1">
-    <strong className={`text-3xl font-black tracking-tight tabular-nums ${p.is_popular?'text-blue-800':'text-slate-900'}`}>{money(billingCycle==='yearly'?p.yearly_price:p.monthly_price,p.currency)}</strong>
-    <span className="pb-1 text-xs font-semibold text-slate-500">{billingCycle==='yearly'?'للسنة':'للشهر'}</span>
+    <strong className={`text-3xl font-black tracking-tight tabular-nums ${p.is_popular?'text-white':'text-slate-900'}`}>{money(billingCycle==='yearly'?p.yearly_price:p.monthly_price,p.currency)}</strong>
+    <span className={`pb-1 text-xs font-semibold ${p.is_popular?'text-white':'text-slate-500'}`}>{billingCycle==='yearly'?'للسنة':'للشهر'}</span>
    </div>
    {billingCycle==='yearly'&&Number(p.monthly_price)>0&&<p className="mt-2 inline-flex items-center gap-1 rounded-lg bg-emerald-100/80 px-2.5 py-1 text-[11px] font-extrabold text-emerald-800"><Sparkles size={12}/> وفر {money(Math.max(0,Number(p.monthly_price)*12-Number(p.yearly_price)),p.currency)} مقارنة بالدفع الشهري</p>}
-   <p className="mt-2 text-[11px] text-slate-500">{billingCycle==='monthly'?'مرونة في التجديد كل شهر':'قيمة أفضل مع الاشتراك السنوي'}</p>
+   <p className={`mt-2 text-[11px] ${p.is_popular?'text-white':'text-slate-500'}`}>{billingCycle==='monthly'?'مرونة في التجديد كل شهر':'قيمة أفضل مع الاشتراك السنوي'}</p>
   </div>
   <div className="mt-5 flex items-center justify-between border-b border-slate-100 pb-3">
    <h3 className="text-sm font-extrabold text-slate-800">مميزات الباقة</h3>
