@@ -35,8 +35,13 @@ export default function UnifiedManualPaymentMethods({
       </button>
       <button type="button" disabled={disabled || !walletAvailable} aria-pressed={value === 'wallet'} onClick={() => onChange('wallet')} className={'relative flex min-h-[132px] flex-col items-center justify-center gap-3 rounded-2xl border-2 p-4 text-center transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-45 ' + (value === 'wallet' ? selected : 'border-slate-200 bg-white hover:border-[#F2A51A]')}>
         {value === 'wallet' && <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-[#1769B2] px-2 py-1 text-[10px] font-black text-white"><CheckCircle2 size={12}/> مختار</span>}
-        <span className="flex h-12 w-24 items-center justify-center rounded-xl bg-white p-1"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Vodafone_logo_2017.svg" alt="Vodafone Cash" className="h-full w-full object-contain"/></span>
-        <b className="text-sm font-black text-slate-900">المحفظة الإلكترونية</b><span className="text-[11px] font-semibold text-slate-500">{walletAvailable ? 'فودافون كاش' : 'غير متاحة حاليًا'}</span>
+        <span className="grid h-12 w-full grid-cols-4 items-center justify-items-center gap-1 rounded-xl bg-white px-2">
+          <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Vodafone_logo_2017.svg" alt="Vodafone" loading="lazy" className="h-7 w-full object-contain"/>
+          <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Orange_logo.svg" alt="Orange" loading="lazy" className="h-7 w-full object-contain"/>
+          <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Etisalat_EN_Logo.svg" alt="e&" loading="lazy" className="h-7 w-full object-contain"/>
+          <img src="https://commons.wikimedia.org/wiki/Special:FilePath/We_logo.svg" alt="WE" loading="lazy" className="h-8 w-8 object-contain"/>
+        </span>
+        <b className="text-sm font-black text-slate-900">المحافظ الإلكترونية</b><span className="text-[11px] font-semibold text-slate-500">{walletAvailable ? 'فودافون · أورنج · e& · WE' : 'غير متاحة حاليًا'}</span>
       </button>
     </div>
     {value === 'instapay' && <div className="rounded-xl border border-sky-200 bg-white p-4"><div className="flex items-center gap-2 text-sm font-black text-slate-900"><Landmark size={17} className="text-sky-700"/> بيانات InstaPay المعتمدة</div><p dir="ltr" className="mt-2 rounded-lg bg-sky-50 px-3 py-3 text-left text-lg font-black tracking-wide text-slate-900">{instapayNumber || 'غير متاح حاليًا'}</p></div>}
