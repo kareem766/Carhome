@@ -539,7 +539,7 @@ export default function AdminReviewPage({ initialSection }: { initialSection?: s
               </div>
               <div className="mt-4 grid gap-2 rounded-xl bg-slate-50 p-4 text-sm sm:grid-cols-2">
                 <p><strong>رقم العملية:</strong> <bdi>{row.payment_reference || '—'}</bdi></p><p><strong>تاريخ التحويل:</strong> {row.payment_transfer_date || '—'}</p>
-                <p><strong>وسيلة الدفع:</strong> {row.payment_method || '—'}</p><p><strong>تاريخ إرسال الطلب:</strong> {new Date(row.created_at).toLocaleString('ar-EG')}</p>
+                <p><strong>وسيلة الدفع:</strong> {row.payment_method === 'instapay' ? 'InstaPay' : row.payment_method === 'vodafone' ? 'محافظ إلكترونية' : row.payment_method || '—'}</p><p><strong>تاريخ إرسال الطلب:</strong> {new Date(row.created_at).toLocaleString('ar-EG')}</p>
                 {row.payment_sender_mobile && <p><strong>رقم موبايل التحويل:</strong> <bdi>{row.payment_sender_mobile}</bdi></p>}
                 {row.payment_sender_name && <p><strong>اسم صاحب التحويل:</strong> {row.payment_sender_name}</p>}
               </div>
