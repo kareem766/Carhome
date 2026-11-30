@@ -574,7 +574,7 @@ export default function App() {
   if (path === '/payment/checkout' && new URLSearchParams(window.location.search).get('purpose') === 'vehicle_registration' && new URLSearchParams(window.location.search).get('entity_id')) return <Suspense fallback={<PlatformLoading />}><VehiclePaymentFlowPage /></Suspense>
   if (path === '/workspace/admin/payment-information') return <><Suspense fallback={<PlatformLoading />}><PaymentInformationPage /></Suspense></>
   if (path === '/workspace/admin/subscription-plans') return <><Suspense fallback={<PlatformLoading />}><SubscriptionPlansPage /></Suspense></>
-  if (path === '/workspace/admin/company-subscriptions') return <>{window.location.replace('/workspace/admin/vehicle-reviews#admin-company-subscriptions')}<PlatformLoading pageName="مركز المراجعات الموحد" /></>
+  if (path === '/workspace/admin/company-subscriptions') return <>{window.location.replace('/workspace/admin/vehicle-reviews#admin-user-review-queue')}<PlatformLoading pageName="مركز المراجعات الموحد" /></>
   if (path === '/workspace/admin/discount-codes') return <><Suspense fallback={<PlatformLoading />}><AdminDiscountCodesPage /></Suspense></>
   if (path === '/workspace/company/alerts') return authUser?.user_metadata?.organization_type === 'company_employee' ? <>{window.location.replace('/workspace/company')}<PlatformLoading /></> : <><CompanyPersistentBar/><Suspense fallback={<PlatformLoading />}><CompanySmartAlertsPage /></Suspense></>
   if (path === '/workspace/admin/advertising-plans') return <><Suspense fallback={<PlatformLoading />}><AdvertisingPlansAdminPage /></Suspense></>
