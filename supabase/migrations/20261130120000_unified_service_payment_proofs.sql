@@ -157,7 +157,7 @@ declare
   is_company_member boolean;
   is_quote_approval boolean;
 begin
-  if auth.role() = 'service_role' then return new; end if;
+  if coalesce((select auth.jwt()->>'role'), '') = 'service_role' then return new; end if;
 
   select exists (
     select 1 from public.platform_admins a
@@ -331,7 +331,7 @@ declare
   is_company_member boolean;
   is_quote_approval boolean;
 begin
-  if auth.role() = 'service_role' then return new; end if;
+  if coalesce((select auth.jwt()->>'role'), '') = 'service_role' then return new; end if;
 
   select exists (select 1 from public.platform_admins a where a.user_id = (select auth.uid()))
     into is_platform_admin;
