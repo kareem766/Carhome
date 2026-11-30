@@ -34,6 +34,7 @@ export default function ManagedSourcingAdminCenter() {
 
  const loadRequests=useCallback(async()=>{
   if(!supabase){window.location.replace('/?login=1');return}
+  const client=supabase
   setLoading(true);setError('')
   const {data:{user:u},error:authError}=await supabase.auth.getUser()
   if(authError||!u){window.location.replace('/?login=1');return}
@@ -44,7 +45,7 @@ export default function ManagedSourcingAdminCenter() {
   const rows=(data||[]) as Row[]
   setRequests(rows)
   const signedProofs=await Promise.all(rows.filter(row=>row.proof_path).map(async row=>{
-   const {data:signed}=await supabase.storage.from('payment-proofs').createSignedUrl(row.proof_path,300)
+   const {data:signed}=await client.storage.from('payment-proofs').createSignedUrl(row.proof_path,300)
    return signed?.signedUrl?[row.id,signed.signedUrl] as const:null
   }))
   setPaymentProofUrls(Object.fromEntries(signedProofs.filter((entry):entry is readonly [string,string]=>Boolean(entry))))
