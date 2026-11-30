@@ -229,6 +229,7 @@ export default function AdvertisingPlansPage(){
         :'تعذر حفظ طلب الترويج: '+requestError.message)
       return
     }
+    setSending(false)
     setProofFile(null)
     setNoticePlanId(selectedPlan.id)
     setNotice(upgradedExistingRequest
