@@ -66,7 +66,7 @@ begin
     v_is_pending := new.status = 'pending' or new.payment_status = 'pending';
     v_title := 'اشتراك شركة يحتاج المراجعة';
     v_body := 'تم إرسال اشتراك أو بيانات دفع جديدة من شركة وتحتاج إلى مراجعة.';
-    v_url := '/workspace/admin/vehicle-reviews#admin-company-subscriptions';
+    v_url := '/workspace/admin/vehicle-reviews#admin-user-review-queue';
     v_type := 'subscription';
     v_actor := new.created_by;
   end if;
@@ -80,6 +80,6 @@ $function$;
 
 -- Existing company-subscription alerts should open the same unified review section.
 update public.platform_notifications
-set action_url = '/workspace/admin/vehicle-reviews#admin-company-subscriptions'
+set action_url = '/workspace/admin/vehicle-reviews#admin-user-review-queue'
 where notification_type = 'subscription'
   and action_url in ('/workspace/admin/vehicle-reviews', '/workspace/admin/company-subscriptions');
