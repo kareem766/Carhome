@@ -30,6 +30,7 @@ export default function ManagedSourcingAdminCenter() {
  const [saving,setSaving]=useState(false)
  const [error,setError]=useState('')
  const [notice,setNotice]=useState('')
+ const [paymentProofUrls,setPaymentProofUrls]=useState<Record<string,string>>({})
 
  const loadRequests=useCallback(async()=>{
   if(!supabase){window.location.replace('/?login=1');return}
@@ -42,6 +43,11 @@ export default function ManagedSourcingAdminCenter() {
   if(loadError){setError(loadError.message);setLoading(false);return}
   const rows=(data||[]) as Row[]
   setRequests(rows)
+  const signedProofs=await Promise.all(rows.filter(row=>row.proof_path).map(async row=>{
+   const {data:signed}=await supabase.storage.from('payment-proofs').createSignedUrl(row.proof_path,300)
+   return signed?.signedUrl?[row.id,signed.signedUrl] as const:null
+  }))
+  setPaymentProofUrls(Object.fromEntries(signedProofs.filter((entry):entry is readonly [string,string]=>Boolean(entry))))
   if(!selected&&rows[0]?.id)setSelected(rows[0].id)
   setLoading(false)
  },[selected])
@@ -173,7 +179,7 @@ export default function ManagedSourcingAdminCenter() {
        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
         {[{n:eligibility.eligible_users,l:'مستخدمون مؤهلون للإرسال',i:Users},{n:eligibility.eligible_vehicles,l:'سيارات مؤهلة',i:CarFront},{n:invitedUsers,l:'مستخدمون تمت دعوتهم',i:Send},{n:invites.length,l:'دعوات المركبات المرسلة',i:CarFront},{n:responded,l:'ردود مستلمة',i:BellRing},{n:matched,l:'عروض قابلة للفرز',i:ClipboardList}].map(x=><div key={x.l} className="rounded-xl bg-slate-50 p-3"><x.i size={17} className="text-blue-700"/><b className="mt-2 block text-2xl">{x.n.toLocaleString('ar-EG')}</b><span className="text-[11px] text-slate-500">{x.l}</span></div>)}
        </div>
-       <div className="mt-4 grid gap-2 text-sm sm:grid-cols-2"><p><b>المناطق:</b> {(current.governorates||[]).join('، ')||'كل المحافظات'}</p><p><b>المدة:</b> {current.duration_months} شهر</p><p><b>الميزانية للسيارة:</b> {money(current.budget_per_vehicle_egp)}</p><p><b>حالة السداد:</b> {current.payment_status}</p><p><b>مرجع التحويل:</b> {current.payment_reference||'—'}</p><p><b>تاريخ التحويل:</b> {current.payment_transfer_date?new Date(current.payment_transfer_date+'T00:00:00').toLocaleDateString('ar-EG'):'—'}</p></div>
+       <div className="mt-4 grid gap-2 text-sm sm:grid-cols-2"><p><b>المناطق:</b> {(current.governorates||[]).join('، ')||'كل المحافظات'}</p><p><b>المدة:</b> {current.duration_months} شهر</p><p><b>الميزانية للسيارة:</b> {money(current.budget_per_vehicle_egp)}</p><p><b>حالة السداد:</b> {current.payment_status}</p><p><b>مرجع التحويل:</b> {current.payment_reference||'—'}</p><p><b>تاريخ التحويل:</b> {current.payment_transfer_date?new Date(current.payment_transfer_date+'T00:00:00').toLocaleDateString('ar-EG'):'—'}</p>{current.payment_sender_mobile&&<p><b>رقم موبايل التحويل:</b> <bdi>{current.payment_sender_mobile}</bdi></p>}{current.payment_sender_name&&<p><b>اسم صاحب التحويل:</b> {current.payment_sender_name}</p>}</div>{current.proof_path&&(paymentProofUrls[current.id]?<a href={paymentProofUrls[current.id]} target="_blank" rel="noreferrer" className="inline-flex rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-bold text-blue-800">فتح سكرين شوت الدفع (رابط مؤقت)</a>:<p className="text-xs font-bold text-amber-700">تعذر إنشاء رابط آمن لإثبات الدفع.</p>)}
        {current.requirements&&<p className="mt-3 rounded-xl bg-slate-50 p-3 text-sm leading-7 text-slate-600">{current.requirements}</p>}
        <div className="mt-4 flex flex-wrap gap-2">{(canStartSubscription||canVerifyPayment)&&<button disabled={saving} onClick={()=>void startSearch()} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-emerald-600 px-4 font-extrabold text-white hover:bg-emerald-700 disabled:opacity-40"><CheckCircle2 size={16}/>{canStartSubscription?'بدء البحث ضمن الاشتراك':'تأكيد التحويل وبدء البحث'}</button>}<button disabled={saving||!['searching','gathering_offers'].includes(current.status)||!['verified','not_required'].includes(current.payment_status)} onClick={()=>void dispatch()} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-blue-700 px-4 font-extrabold text-white hover:bg-blue-800 disabled:opacity-40"><Send size={16}/> إرسال للمؤهلين بضغطة واحدة</button><button onClick={()=>void loadDetails()} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 px-4 font-bold text-slate-700"><RefreshCw size={15}/> تحديث الردود</button></div>
        <p className="mt-2 text-xs leading-6 text-slate-400">الإرسال متاح بعد اعتماد التفويض وتأكيد رسوم الخدمة. يعيد النظام إرسال الدعوات الجديدة فقط دون تكرار الإشعارات للمستلمين السابقين.</p>
