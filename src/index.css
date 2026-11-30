@@ -2989,25 +2989,3 @@ main :is(section,article,div)[class*="rounded-"][class*="p-"]:is(
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
 }
-
-/* Professional company plan only: improve text contrast inside its light price panel. */
-.mc-company-page-with-sidebar .mc-company-plan-price-panel--popular > div:first-child > span:first-child {
-  color: #334155 !important;
-  -webkit-text-fill-color: #334155 !important;
-}
-.mc-company-page-with-sidebar .mc-company-plan-price-panel--popular > div:first-child > span:last-child {
-  color: #047857 !important;
-  -webkit-text-fill-color: #047857 !important;
-}
-.mc-company-page-with-sidebar .mc-company-plan-price-panel--popular > div:nth-child(2) > strong {
-  color: #174f91 !important;
-  -webkit-text-fill-color: #174f91 !important;
-}
-.mc-company-page-with-sidebar .mc-company-plan-price-panel--popular > div:nth-child(2) > span {
-  color: #475569 !important;
-  -webkit-text-fill-color: #475569 !important;
-}
-.mc-company-page-with-sidebar .mc-company-plan-price-panel--popular > p:last-child {
-  color: #475569 !important;
-  -webkit-text-fill-color: #475569 !important;
-}
