@@ -286,27 +286,36 @@ create policy "owners can read service payment proofs"
   on storage.objects for select to authenticated
   using (
     bucket_id = 'payment-proofs'
-    and (storage.foldername(name))[1] = (select auth.uid())::text
     and (
-      ((storage.foldername(name))[2] = 'company-subscription' and exists (
-        select 1 from public.company_subscriptions s
-        where s.id::text = (storage.foldername(name))[3] and s.created_by = (select auth.uid())
-      ))
+      exists (
+        select 1 from public.platform_admins a
+        where a.user_id = (select auth.uid())
+      )
       or
-      ((storage.foldername(name))[2] = 'vehicle-promotion' and exists (
-        select 1 from public.vehicle_promotions p
-        where p.id::text = (storage.foldername(name))[3] and p.created_by = (select auth.uid())
-      ))
-      or
-      ((storage.foldername(name))[2] = 'managed-sourcing-request' and exists (
-        select 1 from public.managed_sourcing_requests r
-        where r.id::text = (storage.foldername(name))[3] and r.created_by = (select auth.uid())
-      ))
-      or
-      ((storage.foldername(name))[2] = 'managed-sourcing-subscription' and exists (
-        select 1 from public.managed_sourcing_subscriptions s
-        where s.id::text = (storage.foldername(name))[3] and s.created_by = (select auth.uid())
-      ))
+      (
+        (storage.foldername(name))[1] = (select auth.uid())::text
+        and (
+          ((storage.foldername(name))[2] = 'company-subscription' and exists (
+            select 1 from public.company_subscriptions s
+            where s.id::text = (storage.foldername(name))[3] and s.created_by = (select auth.uid())
+          ))
+          or
+          ((storage.foldername(name))[2] = 'vehicle-promotion' and exists (
+            select 1 from public.vehicle_promotions p
+            where p.id::text = (storage.foldername(name))[3] and p.created_by = (select auth.uid())
+          ))
+          or
+          ((storage.foldername(name))[2] = 'managed-sourcing-request' and exists (
+            select 1 from public.managed_sourcing_requests r
+            where r.id::text = (storage.foldername(name))[3] and r.created_by = (select auth.uid())
+          ))
+          or
+          ((storage.foldername(name))[2] = 'managed-sourcing-subscription' and exists (
+            select 1 from public.managed_sourcing_subscriptions s
+            where s.id::text = (storage.foldername(name))[3] and s.created_by = (select auth.uid())
+          ))
+        )
+      )
     )
   );
 
