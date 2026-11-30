@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import CompanyPageTitleCard from './CompanyPageTitleCard'
 import CompanyPageSidebar from './CompanyPageSidebar'
 import UnifiedManualPaymentMethods from './UnifiedManualPaymentMethods'
+import { uploadPaymentProof } from '../lib/paymentProofs'
 import { clearFormDraft, readFormDraft, writeFormDraft } from '../lib/formDrafts'
 
 type Plan = { id:string; name:string; slug:string; description:string|null; monthly_price:number; yearly_price:number; currency:string; features:string[]; limits:Record<string,unknown>; is_popular:boolean }
@@ -27,6 +28,7 @@ export default function CompanySubscriptionsPage(){
  const [method,setMethod]=useState<'instapay'|'vodafone'>('instapay')
  const [senderMobile,setSenderMobile]=useState('')
  const [senderName,setSenderName]=useState('')
+ const [proofFile,setProofFile]=useState<File|null>(null)
  const [loading,setLoading]=useState(true)
  const [saving,setSaving]=useState(false)
  const [error,setError]=useState('')
@@ -93,20 +95,30 @@ export default function CompanySubscriptionsPage(){
   if(clean.length<3||clean.length>100){showFieldError('payment_reference','أدخل رقم عملية تحويل صحيحًا.');return}
   if(!transferDate){showFieldError('transfer_date','حدد تاريخ التحويل.');return}
   if(method==='vodafone'&&(!/^01[0125][0-9]{8}$/.test(senderMobile.trim())||!senderName.trim())){showFieldError('payment_reference','أدخل رقم موبايل مصري صحيح واسم صاحب التحويل للمحفظة.');return}
-  const submittedReference=method==='vodafone'?`${clean} | رقم موبايل التحويل: ${senderMobile.trim()} | اسم صاحب التحويل: ${senderName.trim()}`:clean
+  const submittedReference=clean
   if(couponCode.trim()&&!couponPreview){showFieldError('coupon_code','تحقق من كود الخصم أولًا أو احذف الكود قبل إرسال الطلب.');return}
   if(pending){setError('لديك طلب اشتراك قيد المراجعة بالفعل.');return}
   setSaving(true);setError('');setNotice('')
   const {data:{user}}=await supabase.auth.getUser()
-  const {error:insertError}=await supabase.from('company_subscriptions').insert({
+  const {data:createdSubscription,error:insertError}=await supabase.from('company_subscriptions').insert({
    organization_id:organizationId,plan_id:chosen.id,plan_name:chosen.name,billing_cycle:billingCycle,
    amount_egp:Number(couponPreview?.final_amount_egp??selectedPrice),status:'pending',payment_status:'submitted',
    coupon_code:couponPreview?.code||null,original_amount_egp:selectedPrice,discount_amount_egp:Number(couponPreview?.discount_amount_egp||0),final_amount_egp:Number(couponPreview?.final_amount_egp??selectedPrice),
-   payment_reference:submittedReference,payment_transfer_date:transferDate,payment_method:method,payment_submitted_at:new Date().toISOString(),created_by:user?.id
-  })
+   payment_reference:submittedReference,payment_transfer_date:transferDate,payment_method:method,
+   payment_sender_mobile:method==='vodafone'?senderMobile.trim():null,
+   payment_sender_name:method==='vodafone'?senderName.trim():null,
+   payment_submitted_at:new Date().toISOString(),created_by:user?.id
+  }).select('id').single()
+  if(insertError||!createdSubscription?.id){setSaving(false);setError('تعذر إرسال طلب الاشتراك: '+(insertError?.message||'لم يتم إنشاء رقم الطلب.'));return}
+  if(proofFile&&user?.id){
+   const uploaded=await uploadPaymentProof(supabase,user.id,'company-subscription',createdSubscription.id,proofFile)
+   if(uploaded.error||!uploaded.path){setSaving(false);setError('تم تسجيل طلب الاشتراك، لكن تعذر رفع سكرين شوت الدفع: '+(uploaded.error||'خطأ غير معروف')+' يمكنك التواصل مع الدعم لاستكمال الإثبات.');await load();return}
+   const {error:proofUpdateError}=await supabase.from('company_subscriptions').update({proof_path:uploaded.path}).eq('id',createdSubscription.id)
+   if(proofUpdateError){await supabase.storage.from('payment-proofs').remove([uploaded.path]);setSaving(false);setError('تم تسجيل الطلب لكن تعذر ربط إثبات الدفع به: '+proofUpdateError.message);await load();return}
+  }
   setSaving(false)
-  if(insertError){setError('تعذر إرسال طلب الاشتراك: '+insertError.message);return}
   setNotice(`تم إرسال بيانات التحويل بنجاح. سيبدأ الاشتراك ${billingCycle==='yearly'?'لمدة سنة':'لمدة 30 يومًا'} بعد اعتماد الإدارة للدفع.`)
+  setProofFile(null)
   clearFormDraft('company-subscription:'+organizationId);setDraftReady(false);setReference('');setCouponCode('');setCouponPreview(null);await load()
  }
  return <><CompanyPageSidebar active="subscriptions"/><main dir="rtl" className="mc-company-page-with-sidebar min-h-screen bg-[linear-gradient(180deg,#f4f8ff_0%,#f8fbff_42%,#eef4fc_100%)] px-4 py-6 text-slate-900 sm:px-6"><div className="mx-auto max-w-6xl">
@@ -161,7 +173,7 @@ export default function CompanySubscriptionsPage(){
 </article>)}</section>
    <form id="company-payment" onSubmit={e=>void submit(e)} className="mt-6 scroll-mt-28 overflow-hidden rounded-[1.75rem] border border-blue-100 bg-white shadow-[0_20px_60px_-32px_rgba(30,64,175,.32)]"><p className="mx-5 mt-5 rounded-xl border border-sky-100 bg-sky-50 px-4 py-3 text-xs font-semibold leading-6 text-sky-900 sm:mx-7">يتم حفظ اختيار الباقة وبيانات التحويل وكود الخصم تلقائيًا على هذا الجهاز حتى تتمكن من استكمال الطلب بعد إعادة تحميل الصفحة.</p><div className="mc-company-dark-card bg-gradient-to-l from-slate-950 via-blue-950 to-blue-800 p-5 text-white sm:p-7"><div className="flex items-center gap-3"><span className="grid h-12 w-12 place-items-center rounded-2xl border border-white/15 bg-white/10 text-white"><CreditCard/></span><div><h2 className="text-xl font-black">تأكيد الاشتراك والدفع</h2><p className="mt-1 text-sm text-blue-100">أدخل بيانات التحويل وراجع الخصم قبل إرسال طلبك</p></div></div><div className="mt-5 flex flex-wrap items-end justify-between gap-3 rounded-2xl border border-white/15 bg-white/10 p-4"><div><p className="text-xs font-bold text-blue-100">الباقة المختارة</p><p className="mt-1 text-lg font-black">{chosen?.name||'—'} <span className="text-sm font-semibold text-blue-100">· {billingCycle==='yearly'?'سنوي':'شهري'}</span></p></div><div className="text-left"><p className="text-xs font-bold text-blue-100">المبلغ المستحق</p><p className="mt-1 text-2xl font-black tabular-nums">{chosen?money(couponPreview?.final_amount_egp??selectedPrice,chosen.currency):'—'}</p></div></div></div><div className="space-y-6 p-5 sm:p-7">
     <section className="rounded-2xl border border-violet-100 bg-gradient-to-br from-violet-50 via-white to-blue-50 p-4 sm:p-5"><div className="mb-3 flex items-center gap-2"><span className="grid h-9 w-9 place-items-center rounded-xl bg-violet-100 text-violet-700"><Sparkles size={17}/></span><div><h3 className="text-sm font-black text-slate-900">هل لديك كود خصم؟</h3><p className="text-xs text-slate-500">أدخل الرمز للاستفادة من العرض قبل الدفع</p></div></div><label className="block text-sm font-extrabold text-slate-800">كود الخصم (اختياري)<input aria-invalid={fieldError?.field==='coupon_code'} value={couponCode} onChange={e=>{setCouponCode(e.target.value.toUpperCase());setCouponPreview(null);clearFieldError('coupon_code')}} maxLength={40} dir="ltr" className={`mt-2 min-h-12 w-full rounded-xl border bg-white px-4 text-left ${fieldError?.field==='coupon_code'?'!border-rose-500 !bg-rose-50 ring-2 ring-rose-100':'border-slate-200'}`} placeholder="MYCAR2026"/></label><div className="mt-3 flex flex-wrap items-center gap-2"><button type="button" disabled={couponLoading||!couponCode.trim()||!chosen} onClick={()=>void previewCoupon()} className="min-h-11 rounded-xl bg-blue-700 px-4 text-sm font-extrabold text-white transition focus:outline-none focus:ring-4 focus:ring-blue-100 disabled:opacity-50">{couponLoading?"جارٍ التحقق...":"تطبيق كود الخصم"}</button>{couponPreview&&<span className="text-sm font-bold text-emerald-700">تم تطبيق الكود بنجاح</span>}</div>{fieldError?.field==='coupon_code'&&<p role="alert" className="mt-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold leading-6 text-rose-800">{fieldError.text}</p>}{couponPreview&&<div className="mt-3 grid gap-2 rounded-xl bg-white p-3 text-sm sm:grid-cols-3"><p>السعر الأصلي: <strong>{money(couponPreview.original_amount_egp)}</strong></p><p className="text-emerald-700">الخصم: <strong>{money(couponPreview.discount_amount_egp)}</strong></p><p>المطلوب دفعه: <strong className="text-blue-800">{money(couponPreview.final_amount_egp)}</strong></p></div>}<p className="mt-2 text-xs leading-6 text-slate-500">سيتم التحقق من صلاحية الكود مرة أخرى عند إرسال الطلب، ويُحتسب استخدامه بعد اعتماد الدفع فقط.</p></section>
-    <section className="rounded-2xl border border-slate-200 p-4 sm:p-5"><div className="mb-4"><h3 className="text-sm font-black text-slate-900">بيانات التحويل البنكي / الإلكتروني</h3><p className="mt-1 text-xs text-slate-500">حوّل المبلغ إلى وسيلة الدفع الرسمية ثم أدخل بيانات العملية أدناه.</p></div><div className="grid gap-4 sm:grid-cols-2"><div className="sm:col-span-2"><UnifiedManualPaymentMethods value={method==='instapay'?'instapay':'wallet'} onChange={value=>setMethod(value==='instapay'?'instapay':'vodafone')} instapayNumber={payment.instapay_number} walletNumber={payment.vodafone_cash_number} senderMobile={senderMobile} onSenderMobileChange={setSenderMobile} senderName={senderName} onSenderNameChange={setSenderName} /></div>
+    <section className="rounded-2xl border border-slate-200 p-4 sm:p-5"><div className="mb-4"><h3 className="text-sm font-black text-slate-900">بيانات التحويل البنكي / الإلكتروني</h3><p className="mt-1 text-xs text-slate-500">حوّل المبلغ إلى وسيلة الدفع الرسمية ثم أدخل بيانات العملية أدناه.</p></div><div className="grid gap-4 sm:grid-cols-2"><div className="sm:col-span-2"><UnifiedManualPaymentMethods value={method==='instapay'?'instapay':'wallet'} onChange={value=>setMethod(value==='instapay'?'instapay':'vodafone')} instapayNumber={payment.instapay_number} walletNumber={payment.vodafone_cash_number} senderMobile={senderMobile} onSenderMobileChange={setSenderMobile} senderName={senderName} onSenderNameChange={setSenderName} proofFile={proofFile} onProofFileChange={setProofFile} /></div>
      <label className="text-sm font-bold sm:col-span-2">رقم العملية / مرجع التحويل<input aria-invalid={fieldError?.field==='payment_reference'} required minLength={3} maxLength={100} value={reference} onChange={e=>{setReference(e.target.value);clearFieldError('payment_reference')}} className={`mt-2 min-h-12 w-full rounded-xl border bg-slate-50 px-4 transition ${fieldError?.field==='payment_reference'?'!border-rose-500 !bg-rose-50 ring-2 ring-rose-100':'border-slate-200'} focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-100`} placeholder="أدخل رقم العملية كما يظهر في إيصال التحويل"/>{fieldError?.field==='payment_reference'&&<p role="alert" className="mt-1 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-800">{fieldError.text}</p>}</label>
      <label className="text-sm font-bold">تاريخ التحويل<input aria-invalid={fieldError?.field==='transfer_date'} required type="date" max={new Date().toISOString().slice(0,10)} value={transferDate} onChange={e=>{setTransferDate(e.target.value);clearFieldError('transfer_date')}} className={`mt-2 min-h-12 w-full rounded-xl border bg-slate-50 px-4 transition ${fieldError?.field==='transfer_date'?'!border-rose-500 !bg-rose-50 ring-2 ring-rose-100':'border-slate-200'} focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-100`}/>{fieldError?.field==='transfer_date'&&<p role="alert" className="mt-1 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-800">{fieldError.text}</p>}</label></div></section>
     <div className="flex items-start gap-3 rounded-2xl border border-emerald-100 bg-emerald-50 p-4 text-sm leading-7 text-emerald-900"><ShieldCheck className="mt-1 shrink-0"/><p>لا يتم تفعيل أي ميزة مدفوعة قبل مراجعة التحويل واعتماده. مدة الاشتراك {billingCycle==='yearly'?'سنة كاملة':'30 يومًا'} تبدأ من لحظة الاعتماد، وليست من تاريخ إرسال الطلب.</p></div>
