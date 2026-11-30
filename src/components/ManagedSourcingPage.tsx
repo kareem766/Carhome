@@ -104,7 +104,7 @@ export default function ManagedSourcingPage({admin=false}:{admin?:boolean}) {
   const transferDate=String(f.get('transfer_date')||'').trim()
   if(!ref||!transferDate){setError('يرجى إدخال رقم العملية وتاريخ التحويل.');return}
   if(manualPaymentMethod==='wallet'&&(!/^01[0125][0-9]{8}$/.test(senderMobile.trim())||!senderName.trim())){setError('أدخل رقم موبايل مصري صحيح واسم صاحب التحويل للمحفظة.');return}
-  const submittedReference=manualPaymentMethod==='wallet'?`${ref} | رقم موبايل التحويل: ${senderMobile.trim()} | اسم صاحب التحويل: ${senderName.trim()}`:ref
+  const submittedReference=manualPaymentMethod==='wallet'?`Vodafone Cash — ${ref} | رقم موبايل التحويل: ${senderMobile.trim()} | اسم صاحب التحويل: ${senderName.trim()}`:`InstaPay — ${ref}`
   setSaving(true)
   const {error:up}=await supabase.from('managed_sourcing_requests').update({payment_reference:submittedReference,payment_transfer_date:transferDate,payment_submitted_at:new Date().toISOString()}).eq('id',r.id)
   if(!up)await supabase.from('managed_sourcing_actions').insert({request_id:r.id,created_by:user.id,action_type:'submit_payment_reference',payment_reference:submittedReference,message:'تم إرسال بيانات التحويل من الشركة — تاريخ التحويل: '+transferDate})
@@ -184,7 +184,7 @@ export default function ManagedSourcingPage({admin=false}:{admin?:boolean}) {
   const reference=String(f.get('reference')||'').trim(),transferDate=String(f.get('transfer_date')||'').trim()
   if(!reference||!transferDate){setError('أدخل رقم مرجع التحويل وتاريخه.');return}
   if(manualPaymentMethod==='wallet'&&(!/^01[0125][0-9]{8}$/.test(senderMobile.trim())||!senderName.trim())){setError('أدخل رقم موبايل مصري صحيح واسم صاحب التحويل للمحفظة.');return}
-  const submittedReference=manualPaymentMethod==='wallet'?`${reference} | رقم موبايل التحويل: ${senderMobile.trim()} | اسم صاحب التحويل: ${senderName.trim()}`:reference
+  const submittedReference=manualPaymentMethod==='wallet'?`Vodafone Cash — ${reference} | رقم موبايل التحويل: ${senderMobile.trim()} | اسم صاحب التحويل: ${senderName.trim()}`:`InstaPay — ${reference}`
   const coupon=couponPreview?.packageId===p.id?couponPreview:null
   setSaving(true)
   const {error:e1}=await supabase.from('managed_sourcing_subscriptions').insert({organization_id:org.id,created_by:user.id,package_id:p.id,monthly_price_egp:p.monthly_price_egp,requests_included:p.included_requests,payment_reference:submittedReference,payment_transfer_date:transferDate,coupon_code:coupon?.code||null,original_amount_egp:coupon?.original_amount_egp??p.monthly_price_egp,discount_amount_egp:coupon?.discount_amount_egp??0,final_amount_egp:coupon?.final_amount_egp??p.monthly_price_egp,payment_status:'submitted',status:'pending_review',requests_used:0})
