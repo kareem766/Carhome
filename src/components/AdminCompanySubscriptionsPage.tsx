@@ -14,6 +14,7 @@ export default function AdminCompanySubscriptionsPage(){
  const [notice,setNotice]=useState('')
  async function load(){
   if(!supabase){setError('إعدادات قاعدة البيانات غير مكتملة.');setLoading(false);return}
+  const client=supabase
   setLoading(true);setError('')
   const {data:{user},error:authError}=await supabase.auth.getUser()
   if(authError||!user){window.location.replace('/?login=1');return}
@@ -25,7 +26,7 @@ export default function AdminCompanySubscriptionsPage(){
   else {
    const enriched=await Promise.all((data||[]).map(async (row:any)=>{
     if(!row.proof_path)return {...row,proofUrl:null}
-    const {data:signed}=await supabase.storage.from('payment-proofs').createSignedUrl(row.proof_path,300)
+    const {data:signed}=await client.storage.from('payment-proofs').createSignedUrl(row.proof_path,300)
     return {...row,proofUrl:signed?.signedUrl||null}
    }))
    setRows(enriched as Row[])
