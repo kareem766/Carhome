@@ -159,16 +159,92 @@ Deno.serve(async(req:Request)=>{
    if(members.error||vehicles.error||subscriptions.error||payments.error)return send({error:"تعذر إكمال فحص سجلات إحدى المؤسسات. لم يتم تنفيذ أي تعديل."},500);
    organizations.push({id:org.id,name:org.name,type:org.organization_type,approval_status:org.approval_status,other_members:members.count||0,vehicles:vehicles.count||0,subscriptions:subscriptions.count||0,payment_submissions:payments.count||0,ownership_action:(org.created_by===userId?(members.count||0)>0?"transfer_to_remaining_member":"preserve_org_and_archive_contact":"no_creator_change")});
   }
-  const {count:employeeRequests,error:requestsError}=await db.from("employee_rental_requests").select("id",{count:"exact",head:true}).eq("employee_user_id",userId);
-  const {count:managedRequests,error:managedRequestsError}=await db.from("managed_sourcing_requests").select("id",{count:"exact",head:true}).eq("created_by",userId);
-  if(requestsError||managedRequestsError)return send({error:"تعذر فحص الطلبات المرتبطة بالحساب."},500);
+  const referenceSpecs:Array<{table:string;column:string;delete_rule:string}>=[
+   {table:"admin_managed_account_passwords",column:"user_id",delete_rule:"CASCADE"},
+   {table:"admin_review_audit_log",column:"actor_id",delete_rule:"SET NULL"},
+   {table:"admin_review_settings",column:"updated_by",delete_rule:"SET NULL"},
+   {table:"advertising_plans",column:"updated_by",delete_rule:"SET NULL"},
+   {table:"company_subscriptions",column:"created_by",delete_rule:"SET NULL"},
+   {table:"company_subscriptions",column:"reviewed_by",delete_rule:"SET NULL"},
+   {table:"company_vehicle_alerts",column:"created_by",delete_rule:"CASCADE"},
+   {table:"conversations",column:"created_by",delete_rule:"SET NULL"},
+   {table:"discount_code_redemptions",column:"user_id",delete_rule:"SET NULL"},
+   {table:"discount_codes",column:"created_by",delete_rule:"SET NULL"},
+   {table:"employee_accounts",column:"user_id",delete_rule:"CASCADE"},
+   {table:"employee_rental_offer_messages",column:"sender_user_id",delete_rule:"CASCADE"},
+   {table:"employee_rental_offers",column:"created_by",delete_rule:"SET NULL"},
+   {table:"employee_rental_requests",column:"employee_user_id",delete_rule:"SET NULL"},
+   {table:"employee_rental_requests",column:"reviewed_by",delete_rule:"SET NULL"},
+   {table:"employee_service_settings",column:"updated_by",delete_rule:"SET NULL"},
+   {table:"legal_consent_audit",column:"user_id",delete_rule:"NO_FK_RETENTION"},
+   {table:"managed_sourcing_actions",column:"created_by",delete_rule:"SET NULL"},
+   {table:"managed_sourcing_internal_notes",column:"created_by",delete_rule:"SET NULL"},
+   {table:"managed_sourcing_invites",column:"user_id",delete_rule:"CASCADE"},
+   {table:"managed_sourcing_offers",column:"created_by",delete_rule:"SET NULL"},
+   {table:"managed_sourcing_requests",column:"assigned_to",delete_rule:"SET NULL"},
+   {table:"managed_sourcing_requests",column:"created_by",delete_rule:"SET NULL"},
+   {table:"managed_sourcing_requests",column:"results_published_by",delete_rule:"NO_ACTION_BLOCKER"},
+   {table:"managed_sourcing_subscriptions",column:"created_by",delete_rule:"SET NULL"},
+   {table:"managed_sourcing_subscriptions",column:"reviewed_by",delete_rule:"SET NULL"},
+   {table:"managed_sourcing_updates",column:"created_by",delete_rule:"SET NULL"},
+   {table:"messages",column:"sender_id",delete_rule:"SET NULL"},
+   {table:"notification_delivery_outbox",column:"user_id",delete_rule:"CASCADE"},
+   {table:"organization_invitations",column:"accepted_by",delete_rule:"SET NULL"},
+   {table:"organization_invitations",column:"invited_by",delete_rule:"SET NULL"},
+   {table:"organization_memberships",column:"user_id",delete_rule:"CASCADE"},
+   {table:"organizations",column:"created_by",delete_rule:"SET NULL"},
+   {table:"platform_banners",column:"created_by",delete_rule:"SET NULL"},
+   {table:"platform_banners",column:"updated_by",delete_rule:"SET NULL"},
+   {table:"platform_homepage_banners",column:"created_by",delete_rule:"SET NULL"},
+   {table:"platform_homepage_banners",column:"updated_by",delete_rule:"SET NULL"},
+   {table:"platform_notification_preferences",column:"user_id",delete_rule:"CASCADE"},
+   {table:"platform_notifications",column:"created_by",delete_rule:"SET NULL"},
+   {table:"platform_notifications",column:"user_id",delete_rule:"CASCADE"},
+   {table:"platform_promo_slides",column:"created_by",delete_rule:"SET NULL"},
+   {table:"platform_promo_slides",column:"updated_by",delete_rule:"SET NULL"},
+   {table:"platform_push_subscriptions",column:"user_id",delete_rule:"CASCADE"},
+   {table:"platform_settings",column:"updated_by",delete_rule:"SET NULL"},
+   {table:"platform_subscription_plans",column:"updated_by",delete_rule:"SET NULL"},
+   {table:"profiles",column:"id",delete_rule:"CASCADE"},
+   {table:"rental_offers",column:"created_by",delete_rule:"SET NULL"},
+   {table:"rental_requests",column:"created_by",delete_rule:"SET NULL"},
+   {table:"service_provider_submissions",column:"reviewed_by",delete_rule:"SET NULL"},
+   {table:"service_provider_submissions",column:"submitted_by",delete_rule:"SET NULL"},
+   {table:"support_ticket_messages",column:"sender_user_id",delete_rule:"CASCADE"},
+   {table:"support_tickets",column:"user_id",delete_rule:"CASCADE"},
+   {table:"vehicle_images",column:"created_by",delete_rule:"SET NULL"},
+   {table:"vehicle_offers",column:"created_by",delete_rule:"SET NULL"},
+   {table:"vehicle_payment_submissions",column:"reviewed_by",delete_rule:"SET NULL"},
+   {table:"vehicle_payment_submissions",column:"submitted_by",delete_rule:"SET NULL"},
+   {table:"vehicle_promotions",column:"created_by",delete_rule:"SET NULL"},
+   {table:"vehicle_promotions",column:"reviewed_by",delete_rule:"SET NULL"},
+   {table:"vehicle_review_events",column:"actor_id",delete_rule:"SET NULL"},
+   {table:"vehicle_review_feedback",column:"reviewed_by",delete_rule:"SET NULL"},
+   {table:"vehicles",column:"created_by",delete_rule:"SET NULL"},
+   {table:"deleted_account_archives",column:"user_id",delete_rule:"NO_FK_RETENTION"}
+  ];
+  const referenceResults=await Promise.all(referenceSpecs.map(async(ref)=>{
+   const {count,error}=await db.from(ref.table).select("*",{count:"exact",head:true}).eq(ref.column,userId);
+   return {table:ref.table,column:ref.column,delete_rule:ref.delete_rule,count:count||0,error:error?.message||null};
+  }));
+  const storageResults=await Promise.all(["owner","owner_id"].map(async(column)=>{
+   const {count,error}=await db.schema("storage").from("objects").select("id",{count:"exact",head:true}).eq(column,userId);
+   return {table:"storage.objects",column,delete_rule:"STORAGE_REVIEW_REQUIRED",count:count||0,error:error?.message||null};
+  }));
+  const failedReferences=[...referenceResults,...storageResults].filter((r)=>r.error);
+  if(failedReferences.length)return send({error:"تعذر فحص جميع مراجع الحساب. لم يتم تنفيذ أي تعديل.",failed_reference_checks:failedReferences.map(({table,column,error})=>({table,column,error}))},500);
+  const blockerReferences=referenceResults.filter((r)=>r.delete_rule==="NO_ACTION_BLOCKER"&&r.count>0);
+  const cascadeReferences=referenceResults.filter((r)=>r.delete_rule==="CASCADE"&&r.count>0);
+  const retentionReferences=referenceResults.filter((r)=>r.delete_rule==="NO_FK_RETENTION"&&r.count>0);
+  const storageObjectCount=storageResults.reduce((n,r)=>n+r.count,0);
   return send({
    success:true,preview_only:true,can_execute:false,scope_complete:false,
-   coverage_warning:"هذه معاينة أولية وليست حصرًا كاملًا لكل السجلات والملفات المرتبطة. لا يجوز استخدامها لاتخاذ قرار تنفيذ الحذف.",
+   coverage_warning:"تم توسيع الفحص ليشمل مراجع المفاتيح الخارجية وسجلات الاحتفاظ وملكية ملفات التخزين، لكنه لا يفحص كل JSON أو النصوص الحرة أو سجلات Auth الداخلية أو كل مسارات الملفات؛ لذلك تظل المعاينة غير مكتملة ولا تسمح بتنفيذ الحذف.",
    account:{user_id:userId,email:userResult.user.email||"",display_name:profile?.display_name||userResult.user.user_metadata?.display_name||"",created_at:userResult.user.created_at},
    organizations,
    related:{organization_count:organizations.length,employee_requests:employeeRequests||0,managed_sourcing_requests:managedRequests||0,vehicles:organizations.reduce((n:any,o:any)=>n+o.vehicles,0),subscriptions:organizations.reduce((n:any,o:any)=>n+o.subscriptions,0),payment_submissions:organizations.reduce((n:any,o:any)=>n+o.payment_submissions,0)},
-   safeguards:["لن تُحذف المؤسسات أو الاشتراكات أو إثباتات الدفع أو الطلبات أو المراسلات التاريخية.","إذا كان للحساب مؤسسة بلا أعضاء آخرين، تُحفظ المؤسسة وتُوقف الإعلانات وتُزال بيانات التواصل الشخصية فقط بعد اكتمال الأرشفة.","إذا كان للحساب مؤسسة لها أعضاء آخرون، تُنقل الملكية إلى عضو مؤهل قبل إنهاء العضوية.","يتطلب التنفيذ النهائي معاملة قاعدة بيانات ذرية وسجل عملية قابل للاستكمال؛ التنفيذ متوقف حاليًا."]
+   reference_audit:{checked_reference_columns:referenceResults.length,checked_storage_owner_columns:storageResults.length,matched_reference_columns:referenceResults.filter((r)=>r.count>0),cascade_reference_columns:cascadeReferences,retention_reference_columns:retentionReferences,blocking_references:blockerReferences,storage_object_owner_matches:storageObjectCount},
+   safeguards:["لن تُحذف المؤسسات أو الاشتراكات أو إثباتات الدفع أو الطلبات أو المراسلات التاريخية.","أي سجل يحمل مرجعًا غير قابل للإزالة أو FK من نوع NO ACTION يمنع التنفيذ حتى تتم معالجته بخطة احتفاظ صريحة.","ملفات التخزين تحتاج قرارًا مستقلًا لكل حاوية ومسار؛ لا تحذف المعاينة أي ملف.","إذا كان للحساب مؤسسة بلا أعضاء آخرين، تُحفظ المؤسسة وتُوقف الإعلانات وتُزال بيانات التواصل الشخصية فقط بعد اكتمال الأرشفة.","إذا كان للحساب مؤسسة لها أعضاء آخرون، تُنقل الملكية إلى عضو مؤهل قبل إنهاء العضوية.","يتطلب التنفيذ النهائي معاملة قاعدة بيانات ذرية وسجل عملية قابل للاستكمال؛ التنفيذ متوقف حاليًا."]
   });
  }
 
