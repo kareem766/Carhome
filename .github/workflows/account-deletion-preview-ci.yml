@@ -30,4 +30,4 @@ jobs:
       - name: Check Edge Function types
         run: cd supabase/functions/admin-managed-accounts && deno check index.ts
       - name: Test deletion fail-closed guard
-        run: cd supabase/functions/admin-managed-accounts && deno test guard_test.ts
+        run: cd supabase/functions/admin-managed-accounts && deno test --allow-read=index.ts guard_test.ts
