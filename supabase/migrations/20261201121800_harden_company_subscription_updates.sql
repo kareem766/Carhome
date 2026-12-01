@@ -19,6 +19,12 @@ begin
     return new;
   end if;
 
+  if old.status is distinct from 'pending'
+     or old.payment_status is distinct from 'submitted' then
+    raise exception 'لا يمكن تعديل اشتراك الشركة بعد خروجه من حالة انتظار المراجعة.'
+      using errcode = '42501';
+  end if;
+
   if (to_jsonb(new) - array['proof_path', 'updated_at'])
      is distinct from
      (to_jsonb(old) - array['proof_path', 'updated_at']) then
