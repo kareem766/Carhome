@@ -46,6 +46,11 @@ Deno.serve(async (req: Request) => {
     if (targetAdminError) return send({ error: "تعذر التحقق من صلاحيات الحساب المطلوب." }, 500);
     if (targetAdmin) return send({ error: "حمايةً للمنصة، لا يمكن حذف حساب مدير منصة من إدارة الحسابات." }, 403);
 
+    // Fail closed until deletion is implemented as an atomic database transaction with durable recovery.
+    // The legacy workflow below performs independent redactions and deletes; its rollback does not
+    // restore all affected rows when any later operation fails.
+    return send({ error: "تم إيقاف حذف الحسابات مؤقتًا لحماية السجلات. سيعود بعد اكتمال مسار الحذف الآمن." }, 503);
+
     const { data: targetResult, error: targetError } = await db.auth.admin.getUserById(userId);
     const target = targetResult?.user;
     if (targetError || !target) return send({ error: "الحساب المطلوب غير موجود." }, 404);
