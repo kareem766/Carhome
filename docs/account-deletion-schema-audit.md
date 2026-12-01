@@ -48,6 +48,28 @@ Deleting a vehicle is also unsafe: it cascades to conversations, payment submiss
 
 The existing preview currently counts organizations, vehicles, company subscriptions, vehicle payment submissions, employee rental requests, and managed-sourcing requests. It does NOT yet enumerate all direct user-linked rows above, support history, notification rows, legal-consent records, or all organization/vehicle descendants. It must not be presented as a complete impact assessment until those counts and dependency paths are included.
 
+## Migration history reconciliation findings
+
+The current branch directory contains 108 SQL migration files; the live Supabase migration ledger contains 184 versions. Comparing names after normalizing timestamp prefixes gives:
+
+- 98 normalized-name matches.
+- 73 of those 98 matches have different local versus remote version timestamps.
+- 10 local-only migration names.
+- 86 remote-only migration names.
+
+The local directory also has four duplicated version timestamps, each assigned to two different SQL files:
+
+- `20261024000200`: `account_details` and `allow_org_creator_to_read_before_membership`.
+- `20261024000300`: `company_logo` and `vehicles_requests_offers`.
+- `20261024000400`: `open_requests_policy` and `supplier_fleet_vehicle_count`.
+- `20261024000500`: `grant_platform_owner_admin` and `vehicle_payment_review`.
+
+Two local migration files use 12-digit prefixes rather than the standard 14-digit timestamp:
+`202611200001_public_suspended_account_support.sql` and
+`202611200002_prevent_duplicate_suspended_account_reviews.sql`.
+
+These collisions and timestamp discrepancies mean a simple rename or `migration repair` would be unsafe. Some remote-only migration names may reflect renamed/embedded-timestamp files or changes made outside the current branch; matching names do not prove matching SQL. Each discrepancy must be reconciled by retrieving the exact local SQL, checking Git history for the deployed SQL where possible, and comparing its effects with the live schema/catalog. Keep all migrations unapplied until that ledger is reconstructed. Do not run `db push`, `migration repair`, or apply the subscription guard migration during reconciliation.
+
 ## Required deletion architecture before enabling execution
 
 1. **Preflight / preview (read-only):** enumerate every direct user reference and all organization/vehicle descendants; report counts, FK delete actions, storage objects, ownership roles, and blockers. Fail closed if any table cannot be inspected.
@@ -62,7 +84,7 @@ The existing preview currently counts organizations, vehicles, company subscript
 
 ## Release blockers
 
-- Migration history reconciliation remains unresolved (remote has 184 migration versions; branch has 108 files; 73 normalized-name matches have different version timestamps). Do not run `db push`, `migration repair`, or apply the subscription guard migration until each mismatch is reconciled against actual SQL contents and live schema.
+- Migration history reconciliation above is unresolved. Do not run `db push`, `migration repair`, or apply the subscription guard migration until every mismatch is reconciled against actual SQL contents and live schema.
 - The preview action has not been deployed or interactively tested.
 - The subscription trigger migration has not been validated on an isolated database.
 - The final deletion engine does not exist yet; keep the production 503 guard active.
