@@ -113,3 +113,55 @@ comment on function public.guard_managed_sourcing_subscription_customer_updates(
 
 comment on function public.guard_vehicle_promotion_customer_updates()
   is 'Allows non-admin customers to attach only their own proof path while a vehicle promotion awaits payment review.';
+
+
+-- Registration expiry is a paid entitlement. Customers may edit vehicle details,
+-- but must never grant themselves or extend the paid registration period.
+create or replace function public.guard_vehicle_registration_expiry_customer_changes()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if auth.uid() is null then
+    return new;
+  end if;
+
+  if exists (
+    select 1
+    from public.platform_admins
+    where user_id = auth.uid()
+  ) then
+    return new;
+  end if;
+
+  if tg_op = 'INSERT' and new.registration_expires_at is not null then
+    raise exception 'لا يمكن تحديد تاريخ انتهاء التسجيل عند إضافة السيارة.'
+      using errcode = '42501';
+  end if;
+
+  if tg_op = 'UPDATE'
+     and new.registration_expires_at is distinct from old.registration_expires_at then
+    raise exception 'يتم تحديث مدة تسجيل السيارة بعد اعتماد الدفع فقط.'
+      using errcode = '42501';
+  end if;
+
+  return new;
+end;
+$$;
+
+revoke all on function public.guard_vehicle_registration_expiry_customer_changes()
+  from public, anon, authenticated;
+
+drop trigger if exists guard_vehicle_registration_expiry_customer_changes
+  on public.vehicles;
+
+create trigger guard_vehicle_registration_expiry_customer_changes
+before insert or update of registration_expires_at
+on public.vehicles
+for each row
+execute function public.guard_vehicle_registration_expiry_customer_changes();
+
+comment on function public.guard_vehicle_registration_expiry_customer_changes()
+  is 'Prevents non-admin clients from setting or extending paid vehicle registration expiry; payment approval is the authorized path.';
