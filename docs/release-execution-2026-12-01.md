@@ -53,3 +53,13 @@ This rollout made schema/policy/function changes only through the 12 named migra
 ## Post-migration trigger smoke tests
 
 A single read-only-in-effect transactional SQL probe exercised real existing test rows under simulated non-admin `auth.uid()` claims. It verified that customer-side tampering is rejected for employee request details, company subscription amount, notification preference ownership, push subscription ownership, vehicle registration expiry, and organization creator identity; allowed employee cancellation, subscription proof-only update, preference toggle, and push user-agent refresh paths were accepted. The probe deliberately raised a rollback sentinel and caught it so every test write and downstream trigger effect was rolled back. The SQL call completed without error. This is database-trigger smoke coverage, not a substitute for authenticated browser end-to-end testing.
+
+
+## Public suspended-account support IP throttling — 2026-12-01
+
+- Applied production migration `20261201202942_add_atomic_ip_rate_limit_for_public_suspended_account_support`.
+- Added a private-by-permissions rate-limit store with RLS enabled and no access for `anon` or `authenticated`; only `service_role` can execute the atomic rate-limit RPC.
+- Deployed `public-suspended-account-support` Edge Function v4. It hashes the Cloudflare-injected `cf-connecting-ip` value with the service-role secret (raw IP is not stored), allows up to 10 requests per IP per hour, and retains the existing per-email limit of 3 per hour.
+- Removed the legacy email-only public status lookup from the deployed intake endpoint. Duplicate pending submissions still return the existing reference and status.
+- A transactional database smoke test verified 10 requests are allowed and the 11th is blocked; the test transaction was rolled back and left zero test rows.
+- CAPTCHA remains a separate outstanding control and was not enabled because no verified CAPTCHA provider secret/configuration was available.
