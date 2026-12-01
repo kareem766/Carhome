@@ -1,13 +1,17 @@
-{
-  "functions": {
-    "mycar-ai-assistant": {
-      "verify_jwt": true
-    },
-    "notification-dispatch": {
-      "verify_jwt": false
-    },
-    "public-suspended-account-support": {
-      "verify_jwt": false
-    }
-  }
-}
+[functions.mycar-ai-assistant]
+verify_jwt = true
+
+[functions.notification-dispatch]
+verify_jwt = false
+
+[functions.public-suspended-account-support]
+verify_jwt = false
+
+[functions.admin-managed-accounts]
+verify_jwt = true
+
+[functions.admin-delete-user]
+verify_jwt = true
+
+[functions.mycar-admin-vision-review]
+verify_jwt = true
