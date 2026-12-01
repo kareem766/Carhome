@@ -73,31 +73,252 @@ The existing preview currently counts organizations, vehicles, company subscript
 
 ## Migration history reconciliation findings
 
-The current branch directory contains 117 SQL migration files; the live Supabase migration ledger contains 184 versions. A fresh comparison performed on 2026-12-01 against the exact branch directory and live ledger, normalizing each local filename by removing its leading timestamp and `.sql`, gives:
+A fresh, normalized comparison was run on 2026-12-01 using the exact Git tree at branch head `da9c7395273ef7fe8df1a73856f70e7cef460b80` and the live Supabase migration ledger. Both sides were normalized by removing a leading 12- or 14-digit timestamp prefix before comparing names. This correction is important because one remote ledger name itself contains an embedded timestamp (`20261106190000_support_center_tickets`), which otherwise produces a false mismatch.
 
-- 98 normalized-name matches.
-- 73 of those 98 matching names have different local versus remote version timestamps.
-- 19 local-only migration names.
-- 86 remote-only migration names.
+| Measure | Count |
+|---|---:|
+| Live remote migration ledger | 184 |
+| Branch SQL migration files | 117 |
+| Names matching after normalization | 98 |
+| Matching names with the same version | 25 |
+| Matching names with different versions | 73 |
+| Local-only names | 19 |
+| Remote-only names | 86 |
 
-The first nine local-only names are: `vehicle_images`, `open_requests_policy`, `private_payment_proofs`, `allow_approved_owners_view_all_employee_requests`, `preview_managed_sourcing_eligibility`, `prevent_duplicate_suspended_account_reviews`, `unify_vehicle_registration_fee_at_150_egp`, `create_homepage_banners`, and `extend_promo_slide_audiences`. The other ten are branch-only hardening migrations: `harden_company_subscription_updates`, `harden_customer_payment_proof_updates`, `harden_employee_request_cancellation`, `harden_notification_customer_updates`, `harden_notification_preferences_and_company_alert_updates`, `remove_direct_customer_rental_request_updates`, `remove_direct_customer_rental_offer_updates`, `harden_push_subscription_identity`, `remove_direct_vehicle_image_updates`, and `harden_organization_record_identity`.
+The arithmetic reconciles: 98 + 86 = 184 remote entries; 98 + 19 = 117 local files.
 
-The 86 remote-only names and all 19 local-only SQL contents still require one-by-one semantic reconciliation. A normalized name match does not prove the SQL content or execution timestamp is equivalent.
+### All 73 name matches with version mismatches
 
-The live catalog confirms that several local-only migration effects appear to exist already under some deployed migration history: the `vehicle_images` table, private `payment-proofs` and `vehicle-images` buckets, the `platform_homepage_banners` table, the `preview_managed_sourcing_eligibility(uuid)` function, the employee-request approved-provider SELECT policy, open-rental-request SELECT policies, and the promo-slide audience constraint. The 150 EGP vehicle-payment period constraint also exists under its current catalog name. These are structural observations only: they do not prove that a particular remote migration is byte-for-byte or semantically equivalent to the local file, nor that all statements in that local file were applied.
+The local source file has the left-hand timestamp; the deployed ledger has the right-hand version. The normalized migration name is identical in both.
 
-The local directory also has four duplicated version timestamps, each assigned to two different SQL files:
+| Local version | Migration name | Remote version |
+|---|---|---|
+| `20261024000200` | `account_details` | `20261023233901` |
+| `20261024000200` | `allow_org_creator_to_read_before_membership` | `20261024003646` |
+| `20261024000300` | `company_logo` | `20261024004106` |
+| `20261024000300` | `vehicles_requests_offers` | `20261023233950` |
+| `20261024000400` | `supplier_fleet_vehicle_count` | `20261024100254` |
+| `20261024000500` | `grant_platform_owner_admin` | `20261024111504` |
+| `20261024000500` | `vehicle_payment_review` | `20261023234006` |
+| `20261024000600` | `internal_messaging` | `20261023234010` |
+| `20261024000700` | `platform_admin_organizations` | `20261024123828` |
+| `20261024000800` | `platform_admin_profiles` | `20261024183353` |
+| `20261024000900` | `platform_admin_rental_workflows` | `20261024183925` |
+| `20261024001100` | `vehicle_image_visibility` | `20261024193754` |
+| `20261024195000` | `platform_owner_settings` | `20261024194433` |
+| `20261024200000` | `platform_subscription_plans` | `20261024195457` |
+| `20261024213000` | `catalog_direct_chat_advertising` | `20261025055159` |
+| `20261025000100` | `vehicle_gps_availability` | `20261025092254` |
+| `20261025000200` | `gps_legacy_unknown` | `20261025092510` |
+| `20261025000300` | `partner_logo_ticker` | `20261025103607` |
+| `20261030000100` | `platform_admin_vehicle_image_delete` | `20261031103335` |
+| `20261030000200` | `automatic_user_notifications_and_expiry_reminders` | `20261030205311` |
+| `20261030000300` | `notify_admin_edits_and_fix_cairo_expiry_dates` | `20261030205512` |
+| `20261031140000` | `managed_sourcing_company_payment_submission` | `20261031115747` |
+| `20261101000100` | `fix_rental_offer_notification_type` | `20261031231404` |
+| `20261103012000` | `scope_company_employee_rpcs` | `20261103142002` |
+| `20261103024000` | `company_respond_to_rental_offer` | `20261103142029` |
+| `20261105000100` | `route_offer_status_notifications` | `20261105065147` |
+| `20261105120000` | `add_vehicle_license_expiry_date` | `20261105081712` |
+| `20261106090000` | `employee_monthly_driver_requests` | `20261105081718` |
+| `20261106140000` | `notify_admin_account_type` | `20261106165449` |
+| `20261106190000` | `support_center_tickets` | `20261106170904` |
+| `20261106200000` | `legal_consent_audit` | `20261106173021` |
+| `20261107090000` | `notification_channel_preferences` | `20261106193213` |
+| `20261107093000` | `notification_delivery_dispatch` | `20261106193227` |
+| `20261107140000` | `show_employee_requests_to_approved_fleet_suppliers` | `20261107161154` |
+| `20261107153000` | `fleet_suppliers_view_all_open_company_requests` | `20261107162233` |
+| `20261107180000` | `preserve_accepted_rental_offer_history` | `20261107172502` |
+| `20261107183000` | `restrict_accepted_offer_history_read_access` | `20261107172729` |
+| `20261108140000` | `premium_advertising_catalog_slot` | `20261108112924` |
+| `20261109100000` | `notify_owner_when_admin_removes_advertisement` | `20261108220615` |
+| `20261109101500` | `enable_yearly_company_subscriptions` | `20261109111145` |
+| `20261109120000` | `prevent_duplicate_pending_vehicle_promotions` | `20261109072657` |
+| `20261109150000` | `ad_upgrade_credit_and_queued_activation` | `20261109072703` |
+| `20261109180000` | `track_previous_vehicle_ad_payments` | `20261109074441` |
+| `20261109190000` | `allow_internal_vehicle_status_workflow_updates` | `20261109075232` |
+| `20261109200000` | `fix_admin_published_advertisement_actions` | `20261109081748` |
+| `20261110090000` | `snapshot_advertising_plan_terms` | `20261109083851` |
+| `20261110180000` | `enforce_free_company_tier_limits` | `20261110205132` |
+| `20261110180001` | `revoke_company_quota_trigger_rpc_access` | `20261110205303` |
+| `20261111082140` | `supplier_catalog_impression_metrics` | `20261111082019` |
+| `20261111110000` | `vehicle_review_feedback` | `20261111083506` |
+| `20261111120000` | `vehicle_review_timeline` | `20261111084501` |
+| `20261111200000` | `vehicle_catalog_impression_metrics` | `20261111065327` |
+| `20261114193000` | `managed_sourcing_invitation_dispatch_results` | `20261114194717` |
+| `20261114195500` | `managed_sourcing_subscription_start_search` | `20261114195206` |
+| `20261114233000` | `managed_sourcing_company_fee_notifications` | `20261114213437` |
+| `20261115000000` | `fix_managed_sourcing_arabic_model_matching` | `20261114224347` |
+| `20261115090000` | `managed_sourcing_notification_deep_links` | `20261114214601` |
+| `20261115191000` | `fix_managed_sourcing_company_result_notifications` | `20261115071140` |
+| `20261115191100` | `allow_managed_sourcing_results_notification_type` | `20261115071153` |
+| `20261115192000` | `notify_vehicle_owner_when_company_sends_message` | `20261115071826` |
+| `20261115194500` | `realtime_employee_offer_messages_and_notifications` | `20261115075222` |
+| `20261115200000` | `restrict_employee_offer_message_trigger_execute` | `20261115075238` |
+| `20261120000100` | `fleet_supplier_catalog_vehicle_conversations` | `20261120203817` |
+| `202611200001` | `public_suspended_account_support` | `20261120190253` |
+| `20261120000200` | `fleet_supplier_single_owner_notification` | `20261120204251` |
+| `20261120160000` | `platform_promo_slides` | `20261120132452` |
+| `20261122030500` | `fix_company_rental_request_rls_recursion` | `20261122012715` |
+| `20261122031500` | `fix_company_yearly_subscription_insert_policy` | `20261122012717` |
+| `20261122033000` | `fix_company_rental_award_quantity_and_notifications` | `20261122012719` |
+| `20261123150000` | `align_vehicle_offer_eligibility_with_catalog` | `20261123091007` |
+| `20261124020000` | `harden_managed_sourcing_subscription_usage` | `20261124001045` |
+| `20261130120000` | `unified_service_payment_proofs` | `20261130214049` |
+| `20261201090000` | `unified_company_subscription_review_routing` | `20261130222425` |
 
-- `20261024000200`: `account_details` and `allow_org_creator_to_read_before_membership`.
-- `20261024000300`: `company_logo` and `vehicles_requests_offers`.
-- `20261024000400`: `open_requests_policy` and `supplier_fleet_vehicle_count`.
-- `20261024000500`: `grant_platform_owner_admin` and `vehicle_payment_review`.
+The remaining 25 normalized-name matches have the same local and remote version. They require content/effect validation, but do not have a filename-version mismatch.
 
-Two local migration files use 12-digit prefixes rather than the standard 14-digit timestamp:
-`202611200001_public_suspended_account_support.sql` and
-`202611200002_prevent_duplicate_suspended_account_reviews.sql`.
+### All 19 local-only files
 
-These collisions and timestamp discrepancies mean a simple rename or `migration repair` would be unsafe. Some remote-only migration names may reflect renamed/embedded-timestamp files or changes made outside the current branch; matching names do not prove matching SQL. Each discrepancy must be reconciled by retrieving the exact local SQL, checking Git history for the deployed SQL where possible, and comparing its effects with the live schema/catalog. Keep all migrations unapplied until that ledger is reconstructed. Do not run `db push`, `migration repair`, or apply the subscription guard migration during reconciliation.
+- `20261024000100_vehicle_images.sql`
+- `20261024000400_open_requests_policy.sql`
+- `20261024001000_private_payment_proofs.sql`
+- `20261108190000_allow_approved_owners_view_all_employee_requests.sql`
+- `20261115010000_preview_managed_sourcing_eligibility.sql`
+- `202611200002_prevent_duplicate_suspended_account_reviews.sql`
+- `20261120215400_unify_vehicle_registration_fee_at_150_egp.sql`
+- `20261123010000_create_homepage_banners.sql`
+- `20261123120000_extend_promo_slide_audiences.sql`
+- `20261201121800_harden_company_subscription_updates.sql`
+- `20261201143000_harden_customer_payment_proof_updates.sql`
+- `20261201160000_harden_employee_request_cancellation.sql`
+- `20261201163000_harden_notification_customer_updates.sql`
+- `20261201170000_harden_notification_preferences_and_company_alert_updates.sql`
+- `20261201173000_remove_direct_customer_rental_request_updates.sql`
+- `20261201180000_remove_direct_customer_rental_offer_updates.sql`
+- `20261201181000_harden_push_subscription_identity.sql`
+- `20261201182000_remove_direct_vehicle_image_updates.sql`
+- `20261201183000_harden_organization_record_identity.sql`
+
+The first nine are legacy/non-hardening migrations. The final ten are the newly added branch-only security migrations. None of these ten security migrations has been applied to production.
+
+### All 86 remote-only ledger entries
+
+- `20261023224524` — `identity_organizations`
+- `20261023234027` — `vehicle_admin_function_execute_hardening`
+- `20261023235545` — `fix_organizations_rls_recursion`
+- `20261023235904` — `vehicle_images_storage`
+- `20261024184427` — `create_private_payment_proofs_bucket_and_policies`
+- `20261026062042` — `organization_approval_workflow`
+- `20261026064102` — `add_vehicle_registration_fee_settings`
+- `20261026065006` — `20261026120000_create_company_subscriptions`
+- `20261026101113` — `20261026133000_create_platform_banners`
+- `20261026101422` — `20261026143000_create_platform_notifications`
+- `20261026132201` — `commercial_readiness_security_expiry_gates`
+- `20261026132230` — `fix_vehicle_visibility_for_owner_renewals`
+- `20261026132318` — `enforce_pending_organization_creation`
+- `20261026132411` — `company_subscription_purchase_and_payment_settings`
+- `20261026132631` — `protect_expired_vehicle_images_and_conversations`
+- `20261026133355` — `make_company_subscription_gate_configurable`
+- `20261027025640` — `realtime_workflow_notifications`
+- `20261027070705` — `managed_sourcing_service`
+- `20261027071402` — `managed_sourcing_subscriptions_and_private_notes`
+- `20261027071743` — `managed_sourcing_action_notifications`
+- `20261027071839` — `managed_sourcing_foreign_key_indexes`
+- `20261030102451` — `add_missing_foreign_key_indexes_commercial_readiness`
+- `20261030103147` — `restrict_platform_settings_and_add_public_view`
+- `20261030103229` — `make_public_settings_view_security_invoker`
+- `20261030103248` — `include_maintenance_flag_in_public_settings_view`
+- `20261030103458` — `enforce_rental_offer_update_roles`
+- `20261030103512` — `restrict_rental_offer_trigger_function_execution`
+- `20261030183217` — `secure_admin_notification_broadcast_rpc`
+- `20261030183328` — `make_admin_broadcast_rpc_invoker_safe`
+- `20261030183419` — `optimize_auth_rls_policy_initplans`
+- `20261030191925` — `allow_pending_provider_orgs_to_register_vehicles`
+- `20261030195702` — `expose_platform_payment_details`
+- `20261030201304` — `admin_managed_account_password_guard`
+- `20261031213608` — `expose_public_managed_sourcing_payment_details`
+- `20261031214532` — `add_managed_sourcing_transfer_date`
+- `20261031214828` — `notify_admin_for_all_review_required_submissions`
+- `20261031214858` — `fix_admin_review_notification_actor_mapping`
+- `20261031214951` — `align_admin_notification_types_with_allowed_values`
+- `20261031220931` — `fix_company_catalog_vehicle_visibility_rls`
+- `20261031225435` — `add_company_vehicle_offer_submission`
+- `20261031230212` — `notify_vehicle_provider_when_company_submits_offer`
+- `20261031230238` — `fix_vehicle_offer_notification_label_year_column`
+- `20261031230521` — `notify_company_when_vehicle_owner_replies`
+- `20261102015203` — `service_provider_submissions`
+- `20261102164027` — `discount_codes_and_redemptions`
+- `20261102164047` — `discount_code_preview_rpc`
+- `20261102164313` — `fix_discount_trigger_user_resolution`
+- `20261102170318` — `allow_discounted_vehicle_payment_amounts`
+- `20261102170843` — `fix_discount_redemption_trigger_field_resolution`
+- `20261102224318` — `restrict_trigger_function_execution`
+- `20261102232142` — `secure_managed_sourcing_lifecycle`
+- `20261102232226` — `harden_managed_sourcing_payment_and_transitions`
+- `20261103003944` — `company_employee_membership_management`
+- `20261103004038` — `secure_company_invitation_preview`
+- `20261103142107` — `notify_offer_provider_on_company_response`
+- `20261103142155` — `avoid_duplicate_rental_offer_notifications`
+- `20261103154310` — `fix_company_invitation_email_validation`
+- `20261105191031` — `preserve_history_when_deleting_accounts`
+- `20261105205006` — `employee_republish_cancelled_requests`
+- `20261108075412` — `enforce_company_subscription_30_day_term`
+- `20261108075421` — `secure_company_subscription_entitlement_lookup`
+- `20261108075657` — `add_company_subscription_transfer_date`
+- `20261108075827` — `enforce_company_monthly_request_plan_limits`
+- `20261108075836` — `fix_monthly_request_limit_policy_jsonb_lookup`
+- `20261108080053` — `add_company_subscription_payment_method`
+- `20261108205346` — `allow_approved_individual_owners_view_all_employee_requests`
+- `20261108211741` — `allow_public_settings_view_to_read_safe_payment_fields`
+- `20261109193408` — `allow_read_access_to_active_company_subscription_plans`
+- `20261109212524` — `harden_public_platform_settings_cache_view`
+- `20261109212609` — `harden_public_payment_rpc_and_add_fk_indexes`
+- `20261109212659` — `optimize_discount_code_rls_initplans`
+- `20261109212818` — `publish_approved_service_providers_to_directory`
+- `20261114182026` — `add_missing_foreign_key_indexes`
+- `20261114182308` — `remove_redundant_permissive_select_policies`
+- `20261114184810` — `add_managed_sourcing_subscription_transfer_date`
+- `20261114214914` — `allow_managed_sourcing_action_notification_types`
+- `20261114220354` — `allow_managed_sourcing_company_quote_approval`
+- `20261119095022` — `record_catalog_impressions_for_explicit_viewer_org`
+- `20261120222656` — `unify_vehicle_registration_fee_default_150_egp`
+- `20261121113553` — `allow_platform_admin_service_role_company_member_creation`
+- `20261122002441` — `add_support_phone_and_set_owner_fee_150_egp`
+- `20261122002452` — `expose_support_phone_in_public_platform_settings`
+- `20261122002517` — `secure_public_platform_settings_view`
+- `20261123000209` — `create_platform_homepage_banners`
+- `20261123013112` — `allow_company_promo_audience`
+- `20261123013453` — `allow_company_employee_promo_audience`
+
+The Supabase migration-list API exposes only each remote migration's version and name, not its original SQL body. The connected Supabase tools do not provide a migration-source download/export operation. Therefore, the 86 remote-only entries cannot be content-compared byte-for-byte from the available remote source. Their deployed effects can be inspected in the live catalog, but catalog state alone cannot reconstruct the original migration SQL or prove which historical migration introduced an object. This is the remaining hard limit on a truly complete source-to-source reconciliation.
+
+### Semantic review of the nine legacy local-only files
+
+| Local file | Candidate remote history | Live catalog evidence | Reconciliation status |
+|---|---|---|---|
+| `vehicle_images` | `20261023235904 vehicle_images_storage` | Table, RLS, private bucket, and SELECT/INSERT/UPDATE/DELETE metadata/storage policies exist. Customer UPDATE policy still exists in production. | Strong structural match; current state includes later changes, not proof of identical SQL. Branch-only migration removes direct customer UPDATE. |
+| `open_requests_policy` | No single remote name confidently maps to it | The exact policy name is absent. Production has separate fleet-wide-open and approved-provider matching SELECT policies; the latter is more restrictive than the old all-open policy. | Superseded/evolved behavior likely; do not reapply the old broad policy. |
+| `private_payment_proofs` | `20261024184427 create_private_payment_proofs_bucket_and_policies` | Bucket is private with the expected 5 MB and MIME settings; upload policy and owner/admin read policy are present (read policy is also used by newer service-payment flows). | Strong structural match; not proof of identical SQL. |
+| `allow_approved_owners_view_all_employee_requests` | `20261108205346 allow_approved_individual_owners_view_all_employee_requests` | The approved-provider SELECT policy is present with the expected owner/fleet/admin/employee branches. | Strong semantic match; names differ. |
+| `preview_managed_sourcing_eligibility` | Possibly bundled into `20261027070705 managed_sourcing_service`; no exact remote name | Function exists; its current `pg_get_functiondef` matches the local function body, including admin authorization and eligibility filtering. | Function body confirmed in live catalog; original migration provenance remains unproven. |
+| `prevent_duplicate_suspended_account_reviews` | No candidate remote ledger entry found | Expected unique partial index is absent. There are currently zero active support-review accounts and zero duplicate active accounts, so there is no existing conflicting data, but the uniqueness guard is not active. | Not applied / not equivalent in current catalog. |
+| `unify_vehicle_registration_fee_at_150_egp` | `20261120222656 unify_vehicle_registration_fee_default_150_egp` | `amount_egp` default is 150. The local migration's period-matching check constraint is absent; current generic positive-amount constraint remains. Seven payment rows were checked; none violates the 150/300-per-period historical allowance. | Partial match only; do not recreate the old check without reviewing later discount/period migrations. |
+| `create_homepage_banners` | `20261123000209 create_platform_homepage_banners` | Table, RLS, and matching-account/admin policies exist. Default audience remains individual owner + fleet supplier, matching this local migration. | Strong structural match; source identity not proven. |
+| `extend_promo_slide_audiences` | `20261123013112 allow_company_promo_audience` and `20261123013453 allow_company_employee_promo_audience` | Check constraint permits all five roles. Current column default remains only individual owner, fleet supplier, and employee; company/company_employee are not in the default. | Constraint effect present, default effect absent/overridden; inspect later changes before any correction. |
+
+### Filename defects and version collisions
+
+Four local version prefixes are duplicated:
+
+- `20261024000200`: `account_details`, `allow_org_creator_to_read_before_membership`.
+- `20261024000300`: `company_logo`, `vehicles_requests_offers`.
+- `20261024000400`: `open_requests_policy`, `supplier_fleet_vehicle_count`.
+- `20261024000500`: `grant_platform_owner_admin`, `vehicle_payment_review`.
+
+Two files have 12-digit rather than 14-digit prefixes:
+
+- `202611200001_public_suspended_account_support.sql`.
+- `202611200002_prevent_duplicate_suspended_account_reviews.sql`.
+
+### Reconciliation decision
+
+- Do not rename or renumber the 73 mismatched files yet. A same-name match is not proof that the SQL body in Git is the same body that ran remotely; changing the timestamp can falsely mark changed SQL as already applied.
+- Do not apply the 19 local-only files. The nine legacy files have mixed outcomes documented above; the ten hardening files are intentionally branch-only and require isolated validation.
+- Do not run `db push`, `migration repair`, or manually insert/update migration ledger rows.
+- To close the remaining source-to-source gap, the exact original SQL for the 86 remote-only migrations and the 73 version-mismatched migrations must be recovered from the deployment source/history or the original migration repository. That SQL is not exposed by the available Supabase migration-list API. Without it, any claim of byte-for-byte full reconciliation would be false.
+- The live schema has been inspected read-only. No production migration, policy, row, payment, or account was changed during this reconciliation.
 
 ## Required deletion architecture before enabling execution
 
