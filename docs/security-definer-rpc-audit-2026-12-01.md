@@ -4,8 +4,8 @@
 
 Read-only inspection of the live Supabase catalog for project `bxmfykzckjoecvpoqlag`. Queried `pg_proc`, function definitions, ACL-derived EXECUTE privileges, schema USAGE, search_path settings, and relevant uniqueness indexes. No SQL writes, DDL, function replacement, migration application, or data mutation was performed.
 
-The live catalog returned **42 SECURITY DEFINER functions executable by authenticated**:
-- **31 in `public`** (the API/RPC-facing set)
+The live catalog returned **46 SECURITY DEFINER functions executable by authenticated**:
+- **35 in `public`** (the API/RPC-facing set)
 - **2 in `private`** (internal helper predicates)
 - **9 in `app_private`** (trigger functions)
 
@@ -13,8 +13,8 @@ This is a catalog count, not an assertion that every function is directly reacha
 
 ## Positive findings
 
-- All 31 `public` SECURITY DEFINER functions checked have EXECUTE for authenticated and **no EXECUTE for anon**.
-- All 31 public functions explicitly reference `auth.uid()` in their authorization logic or derive the signed-in identity before acting. Admin-only operations check `public.platform_admins`.
+- All 35 `public` SECURITY DEFINER functions checked have EXECUTE for authenticated and **no EXECUTE for anon**.
+- All 35 public functions explicitly reference `auth.uid()` in their authorization logic or derive the signed-in identity before acting. Admin-only operations check `public.platform_admins`.
 - No dynamic SQL execution was found in the public set. The apparent `format()` use in dispatch is for a notification/audit message, not SQL execution.
 - No use of `raw_user_meta_data` was found in the public RPC set.
 - Private helper functions `private.can_view_catalog_vehicle` and `private.can_view_organization` are granted to authenticated but not anon; both have ownership/visibility predicates. The latter checks organization creator, membership, offer/conversation participation, or platform admin.
@@ -86,7 +86,7 @@ The 9 `app_private` trigger functions have default PUBLIC EXECUTE ACLs. API role
 
 ## Final status
 
-- Read-only catalog review completed for all 42 functions returned by the live authenticated SECURITY DEFINER catalog query.
+- Read-only catalog review completed for all 46 functions returned by the live authenticated SECURITY DEFINER catalog query.
 - No production changes made.
 - No migration applied and no function replaced.
 - Findings F1–F9 are recorded as hardening/business-integrity follow-ups; F2 already has a branch-side correction awaiting the existing migration review.
