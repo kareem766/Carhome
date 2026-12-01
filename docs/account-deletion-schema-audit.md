@@ -84,6 +84,8 @@ The first nine local-only names are: `vehicle_images`, `open_requests_policy`, `
 
 The 86 remote-only names and all 19 local-only SQL contents still require one-by-one semantic reconciliation. A normalized name match does not prove the SQL content or execution timestamp is equivalent.
 
+The live catalog confirms that several local-only migration effects appear to exist already under some deployed migration history: the `vehicle_images` table, private `payment-proofs` and `vehicle-images` buckets, the `platform_homepage_banners` table, the `preview_managed_sourcing_eligibility(uuid)` function, the employee-request approved-provider SELECT policy, open-rental-request SELECT policies, and the promo-slide audience constraint. The 150 EGP vehicle-payment period constraint also exists under its current catalog name. These are structural observations only: they do not prove that a particular remote migration is byte-for-byte or semantically equivalent to the local file, nor that all statements in that local file were applied.
+
 The local directory also has four duplicated version timestamps, each assigned to two different SQL files:
 
 - `20261024000200`: `account_details` and `allow_org_creator_to_read_before_membership`.
