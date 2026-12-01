@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const enc=(v:Uint8Array)=>btoa(String.fromCharCode(...v));
 const dec=(v:string)=>Uint8Array.from(atob(v),c=>c.charCodeAt(0));
-async function hashPassword(password:string,salt:Uint8Array){const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:120000,hash:"SHA-256"},key,256);return enc(new Uint8Array(bits));}
+async function hashPassword(password:string,salt:Uint8Array){const saltBuffer=new ArrayBuffer(salt.byteLength);new Uint8Array(saltBuffer).set(salt);const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:saltBuffer,iterations:120000,hash:"SHA-256"},key,256);return enc(new Uint8Array(bits));}
 const randomPassword=()=>{const bytes=crypto.getRandomValues(new Uint8Array(18));return btoa(String.fromCharCode(...bytes)).replace(/[+/=]/g,"").slice(0,20)+"aA7!"};
 Deno.serve(async(req:Request)=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
