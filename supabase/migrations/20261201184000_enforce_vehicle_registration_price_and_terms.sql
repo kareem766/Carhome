@@ -80,7 +80,7 @@ begin
   insert into public.discount_code_redemptions(discount_code_id,code,user_id,service,reference_id,original_amount_egp,discount_amount_egp,final_amount_egp,status)
     values(v_code.id,v_code.code,v_user,v_service,v_reference,v_original,v_discount,v_original-v_discount,'pending');
   return new;
-end $function$
+end $function$;
 
 CREATE OR REPLACE FUNCTION public.preview_discount_code(p_code text, p_service text, p_reference_id uuid, p_period text DEFAULT 'monthly'::text, p_period_months integer DEFAULT 1)
  RETURNS jsonb
@@ -130,7 +130,7 @@ begin
  v_discount:=least(v_discount,v_original-0.01);
  if v_discount<=0 then raise exception 'قيمة الخصم غير صالحة'; end if;
  return jsonb_build_object('code',v_code.code,'name',v_code.name,'service',p_service,'original_amount_egp',v_original,'discount_amount_egp',v_discount,'final_amount_egp',v_original-v_discount);
-end $function$
+end $function$;
 
 comment on constraint vehicle_payment_submissions_allowed_period_months_check
   on public.vehicle_payment_submissions is
