@@ -14,6 +14,7 @@ export default function VehiclePaymentFlowPage() {
   const [vehicle,setVehicle] = useState<Vehicle|null>(null)
   const [role,setRole] = useState<'owner'|'supplier'>('owner')
   const [method,setMethod] = useState<Method|null>(null)
+  const [showPaymentDetails,setShowPaymentDetails] = useState(false)
   const [details,setDetails] = useState({instapay_number:'',vodafone_cash_number:''})
   const cardEnabled = false
   const [registrationFees,setRegistrationFees] = useState({ownerMonthly:150,supplierMonthly:150})
@@ -38,10 +39,10 @@ export default function VehiclePaymentFlowPage() {
   const target = role === 'supplier' ? '/workspace/supplier/vehicles' : '/workspace/owner/vehicles'
 
   useEffect(() => {
-    if (!method || loading) return
+    if (!method || !showPaymentDetails || loading) return
     const frame = window.requestAnimationFrame(() => transferSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
     return () => window.cancelAnimationFrame(frame)
-  }, [method, loading])
+  }, [method, showPaymentDetails, loading])
 
   useEffect(() => {
     let active = true
@@ -135,9 +136,16 @@ export default function VehiclePaymentFlowPage() {
   }
 
   const buttonClass='min-h-12 rounded-xl px-4 py-3 text-sm font-extrabold transition disabled:cursor-not-allowed disabled:opacity-50'
-  return <main dir="rtl" className="flex min-h-screen items-start justify-center overflow-y-auto bg-[radial-gradient(ellipse_at_top_right,rgba(242,165,26,.18),transparent_28%),radial-gradient(ellipse_at_bottom_left,rgba(23,105,178,.14),transparent_38%),linear-gradient(145deg,#edf5fd 0%,#f8fafc 55%,#fff8eb 100%)] px-4 py-8 sm:items-center">
+  return <main dir="rtl" className="min-h-screen bg-[#eef3ff] px-0 py-0">
     <section className="w-full max-w-4xl overflow-hidden rounded-[2rem] border border-white/70 bg-white shadow-[0_35px_100px_-38px_rgba(2,18,38,.55)] ring-1 ring-slate-900/5">
-      <header className="relative isolate overflow-hidden bg-[radial-gradient(circle_at_8%_15%,rgba(242,165,26,.28),transparent_25%),radial-gradient(circle_at_88%_0%,rgba(56,189,248,.22),transparent_28%),linear-gradient(125deg,#082B4F_0%,#12558C_58%,#1769B2_100%)] p-6 text-white sm:p-10"><div className="pointer-events-none absolute -left-16 -top-20 h-64 w-64 rounded-full border-[30px] border-white/[0.06]"/><div className="pointer-events-none absolute -bottom-24 right-1/3 h-52 w-52 rounded-full border border-white/10"/><div className="relative"><div className="flex items-center justify-between gap-4"><div className="flex items-center gap-3"><img src="https://bxmfykzckjoecvpoqlag.supabase.co/storage/v1/object/public/platform-assets/branding/logo-1792916619080.png" alt="" className="h-12 w-12 rounded-xl border border-white/15 bg-white/10 p-1 object-contain shadow-lg"/><div><div className="text-xl font-black tracking-tight"><span className="text-white">My Car</span><span className="mr-2 text-orange-400">عربيتي</span></div><p className="mt-1 text-xs font-semibold text-white/90">منصة السيارات للشركات والأساطيل في مصر</p></div></div><span className="hidden items-center gap-2 rounded-full border border-emerald-300/25 bg-emerald-300/10 px-3 py-2 text-xs font-bold text-emerald-100 sm:inline-flex"><LockKeyhole size={14}/> بيئة دفع آمنة</span></div><p className="mt-7 inline-flex items-center rounded-full border border-orange-300/30 bg-white/[0.08] px-4 py-2 text-xs font-extrabold text-orange-100"><ShieldCheck size={14} className="ml-2"/> MY CAR · مركز الدفع الموحد</p><h1 className="mt-4 text-3xl font-black tracking-tight sm:text-4xl">خطوة واحدة تفصلك عن <span className="text-orange-300">إكمال التسجيل.</span></h1><p className="mt-3 max-w-2xl text-sm leading-7 text-blue-100">اتبع الخطوات الموضحة، واختر طريقة الدفع المناسبة. التحويل اليدوي يُرسل للإدارة للمراجعة قبل اعتماد السيارة.</p><div className="mt-6 flex flex-wrap items-center gap-2 text-xs font-bold text-white/85"><span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-2"><ShieldCheck size={14} className="text-emerald-300"/> حماية بياناتك</span><span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-2"><CreditCard size={14} className="text-sky-200"/> خيارات دفع واضحة</span><span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-2"><ClipboardCheck size={14} className="text-orange-200"/> متابعة حالة الطلب</span></div></div></header>
+      <header className="relative isolate overflow-hidden bg-[linear-gradient(118deg,#002c63_0%,#063d7b_48%,#002653_100%)] px-5 pb-7 pt-5 text-white">
+        <div className="pointer-events-none absolute -left-12 -top-20 h-52 w-52 rounded-full border-[18px] border-orange-400/90"/>
+        <div className="relative flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3"><img src="https://bxmfykzckjoecvpoqlag.supabase.co/storage/v1/object/public/platform-assets/branding/logo-1792916619080.png" alt="My Car عربيتي" className="h-12 w-12 rounded-xl border border-white/20 bg-white/10 p-1 object-contain"/><div><p className="text-xl font-black"><span className="text-cyan-300">عربيتي</span> My Car</p><p className="mt-1 text-xs font-semibold text-blue-100">منصة مالك السيارة</p></div></div>
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-white/35 bg-white/10 text-white"><CreditCard size={26}/></span>
+        </div>
+        <div className="pointer-events-none absolute -bottom-5 -right-8 h-10 w-[110%] rounded-[50%] bg-[#eef3ff]"/>
+      </header>
       <div className="space-y-6 bg-[linear-gradient(180deg,#ffffff_0%,#f8fafd_100%)] p-5 sm:p-9">
         <div className="grid grid-cols-4 gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-2 shadow-inner" aria-label="مراحل تسجيل السيارة">
           <div className="rounded-xl bg-white px-2 py-3 text-center shadow-sm"><span className="mx-auto grid h-7 w-7 place-items-center rounded-full bg-emerald-600 text-xs font-black text-white">✓</span><span className="mt-2 block text-[10px] font-extrabold leading-4 text-slate-800 sm:text-xs">بيانات السيارة</span></div>
