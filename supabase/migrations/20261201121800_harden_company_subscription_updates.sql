@@ -4,7 +4,7 @@ create or replace function public.guard_company_subscription_customer_updates()
 returns trigger
 language plpgsql
 security definer
-set search_path = pg_catalog, public, auth
+set search_path = ''
 as $$
 begin
   if auth.uid() is null then
