@@ -15,7 +15,7 @@ export default function VehiclePaymentFlowPage() {
   const [role,setRole] = useState<'owner'|'supplier'>('owner')
   const [method,setMethod] = useState<Method|null>(null)
   const [details,setDetails] = useState({instapay_number:'',vodafone_cash_number:''})
-  const [cardEnabled,setCardEnabled] = useState(false)
+  const cardEnabled = false
   const [registrationFees,setRegistrationFees] = useState({ownerMonthly:150,supplierMonthly:150})
   const [months,setMonths] = useState(1)
   const [reference,setReference] = useState('')
@@ -47,11 +47,10 @@ export default function VehiclePaymentFlowPage() {
     let active = true
     async function load() {
       if (!supabase || !vehicleId) { setError('بيانات السيارة غير مكتملة.'); setLoading(false); return }
-      const [{data:{user},error:authError},{data:vehicleData,error:vehicleError},{data:paymentData},{data:gatewayData,error:gatewayError},{data:feeData}] = await Promise.all([
+      const [{data:{user},error:authError},{data:vehicleData,error:vehicleError},{data:paymentData},{data:feeData}] = await Promise.all([
         supabase.auth.getUser(),
         supabase.from('vehicles').select('id,organization_id,make,model,model_year,vehicle_type,governorate,address,license_expiry_date,seats,transmission,with_driver,has_gps,monthly_price_egp,yearly_price_egp').eq('id',vehicleId).maybeSingle(),
         supabase.rpc('get_public_payment_details'),
-        supabase.functions.invoke('payment-gateway-status'),
         supabase.from('public_platform_settings').select('owner_vehicle_monthly_fee_egp,supplier_vehicle_registration_fee_egp').eq('id',true).maybeSingle()
       ])
       if (!active) return
@@ -65,10 +64,7 @@ export default function VehiclePaymentFlowPage() {
       const paymentDetails = (Array.isArray(paymentData) ? paymentData[0] : paymentData) as Details|null
       const nextDetails = {instapay_number:String(paymentDetails?.instapay_number||'').trim(),vodafone_cash_number:String(paymentDetails?.vodafone_cash_number||'').trim()}
       setDetails(nextDetails)
-      const providers = Array.isArray(gatewayData?.enabled_providers) ? gatewayData.enabled_providers as Array<{provider_code?:string}> : []
-      setCardEnabled(!gatewayError && providers.some(item => item.provider_code === 'paymob'))
       if (!nextDetails.instapay_number && nextDetails.vodafone_cash_number) setMethod('vodafone_cash')
-      else if (!nextDetails.instapay_number && !nextDetails.vodafone_cash_number && !gatewayError && providers.some(item=>item.provider_code==='paymob')) setMethod('card')
       setLoading(false)
     }
     void load().catch(()=>{if(active){setError('تعذر تحميل بيانات الدفع. حاول تحديث الصفحة.');setLoading(false)}})
