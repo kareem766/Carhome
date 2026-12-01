@@ -73,12 +73,16 @@ The existing preview currently counts organizations, vehicles, company subscript
 
 ## Migration history reconciliation findings
 
-The current branch directory contains 108 SQL migration files; the live Supabase migration ledger contains 184 versions. Comparing names after normalizing timestamp prefixes gives:
+The current branch directory contains 117 SQL migration files; the live Supabase migration ledger contains 184 versions. A fresh comparison performed on 2026-12-01 against the exact branch directory and live ledger, normalizing each local filename by removing its leading timestamp and `.sql`, gives:
 
 - 98 normalized-name matches.
-- 73 of those 98 matches have different local versus remote version timestamps.
-- 10 local-only migration names.
+- 73 of those 98 matching names have different local versus remote version timestamps.
+- 19 local-only migration names.
 - 86 remote-only migration names.
+
+The 19 local-only names are: `vehicle_images`, `open_requests_policy`, `private_payment_proofs`, `allow_approved_owners_view_all_employee_requests`, `preview_managed_sourcing_eligibility`, `prevent_duplicate_suspended_account_reviews`, `unify_vehicle_registration_fee_at_150_egp`, `create_homepage_banners`, `extend_promo_slide_audiences`, and the ten? No: the remaining ten are branch-only hardening migrations: `harden_company_subscription_updates`, `harden_customer_payment_proof_updates`, `harden_employee_request_cancellation`, `harden_notification_customer_updates`, `harden_notification_preferences_and_company_alert_updates`, `remove_direct_customer_rental_request_updates`, `remove_direct_customer_rental_offer_updates`, `harden_push_subscription_identity`, `remove_direct_vehicle_image_updates`, and `harden_organization_record_identity`.
+
+The 86 remote-only names and all 19 local-only SQL contents still require one-by-one semantic reconciliation. A normalized name match does not prove the SQL content or execution timestamp is equivalent.
 
 The local directory also has four duplicated version timestamps, each assigned to two different SQL files:
 
@@ -155,3 +159,18 @@ A complete read-only pass over public UPDATE/ALL policies and relevant triggers 
 - Existing guards on company subscriptions, managed-sourcing subscriptions, vehicle promotions, vehicles, employee rental requests, notifications, notification preferences, company vehicle alerts, and push subscriptions are represented in branch-only migrations described above. None should be treated as active production protection until validated and released.
 
 No write-path, payment, account deletion, or destructive operation was executed during this catalog review.
+
+
+## Latest production UPDATE-policy confirmation (2026-12-01)
+
+A fresh read-only query of the live `pg_policies` catalog confirms that these broad customer UPDATE policies are still present in production:
+
+- `rental_requests`: `company members can update own requests`.
+- `rental_offers`: `offer creators can update their offers`.
+- `vehicle_images`: `vehicle_images_update_owner`.
+
+The branch contains migrations that remove these three direct customer UPDATE policies after reviewing the current UI/RPC flows. They remain production-active until a reconciled and separately approved release. Do not describe these controls as already active on production.
+
+The same live policy review confirms that customer proof-update policies on `managed_sourcing_requests`, `managed_sourcing_subscriptions`, and `vehicle_promotions` are distinct from platform-admin UPDATE policies. The latter two customer proof paths need the branch-only column guards already documented; the former has an existing lifecycle/proof guard.
+
+No production policy or row was changed during this review.
