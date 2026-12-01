@@ -4,13 +4,25 @@ const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Vary": "Origin",
 };
 
 function reply(body: Record<string, unknown>, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
+    headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8" },
   });
+}
+
+function isValidIp(value: string) {
+  if (!value || value.length > 64 || !/^[0-9a-fA-F:.]+$/.test(value)) return false;
+  return value.includes(".") || value.includes(":");
+}
+
+async function hashIp(ip: string, pepper: string) {
+  const bytes = new TextEncoder().encode(pepper + ":" + ip);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
 Deno.serve(async (req: Request) => {
@@ -19,29 +31,6 @@ Deno.serve(async (req: Request) => {
 
   try {
     const payload = await req.json();
-    const action = String(payload.action || "submit");
-    if (action === "status") {
-      const accountEmail = String(payload.accountEmail || "").trim().toLowerCase();
-      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(accountEmail) || accountEmail.length > 254) {
-        return reply({ success: false, error: "Invalid account email" }, 400);
-      }
-      const supabaseUrl = Deno.env.get("SUPABASE_URL");
-      const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-      if (!supabaseUrl || !serviceRoleKey) return reply({ success: false, error: "Support service is unavailable" }, 503);
-      const admin = createClient(supabaseUrl, serviceRoleKey, { auth: { autoRefreshToken: false, persistSession: false } });
-      const { data: existing, error: lookupError } = await admin
-        .from("public_support_requests")
-        .select("request_code,status")
-        .eq("account_email", accountEmail)
-        .in("status", ["open", "in_progress"])
-        .order("created_at", { ascending: false })
-        .limit(1)
-        .maybeSingle();
-      if (lookupError) throw lookupError;
-      return reply({ success: true, pending: Boolean(existing), reference: existing?.request_code || null, status: existing?.status || null });
-    }
-    if (action !== "submit") return reply({ success: false, error: "Unsupported action" }, 400);
-    // Quietly accept honeypot submissions without storing them.
     if (typeof payload.website === "string" && payload.website.trim()) {
       return reply({ success: true, reference: "MC-RECEIVED" });
     }
@@ -66,21 +55,29 @@ Deno.serve(async (req: Request) => {
       return reply({ success: false, error: "خدمة استقبال طلبات الدعم غير مهيأة حاليًا." }, 503);
     }
 
+    // Trust only Cloudflare's edge-injected client IP header. Never fall back
+    // to client-controlled forwarding headers.
+    const clientIp = req.headers.get("cf-connecting-ip")?.trim() ?? "";
+    if (!isValidIp(clientIp)) {
+      return reply({ success: false, error: "تعذر التحقق من مصدر الطلب. حاول مرة أخرى لاحقًا." }, 503);
+    }
+
     const admin = createClient(supabaseUrl, serviceRoleKey, {
       auth: { autoRefreshToken: false, persistSession: false },
     });
 
-    const { data: existingRequest, error: existingError } = await admin
-      .from("public_support_requests")
-      .select("request_code,status")
-      .eq("account_email", accountEmail)
-      .in("status", ["open", "in_progress"])
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    if (existingError) throw existingError;
-    if (existingRequest) {
-      return reply({ success: true, pending: true, reference: existingRequest.request_code, status: existingRequest.status });
+    const ipHash = await hashIp(clientIp, serviceRoleKey);
+    const { data: ipAllowed, error: ipRateError } = await admin.rpc("consume_public_support_ip_limit", {
+      p_ip_hash: ipHash,
+      p_window_seconds: 3600,
+      p_max_attempts: 10,
+    });
+    if (ipRateError) {
+      console.error("public support IP rate limit unavailable", ipRateError);
+      return reply({ success: false, error: "تعذر التحقق من معدل الطلبات حاليًا. حاول مرة أخرى لاحقًا." }, 503);
+    }
+    if (ipAllowed !== true) {
+      return reply({ success: false, error: "تم استلام عدد كبير من الطلبات من هذا الاتصال مؤخرًا. حاول مرة أخرى بعد ساعة." }, 429);
     }
 
     const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
@@ -111,10 +108,11 @@ Deno.serve(async (req: Request) => {
       await admin.from("public_support_requests").delete().eq("id", savedRequest.id);
       throw adminsError || new Error("No platform administrators are configured");
     }
+
     const notifications = admins.map(({ user_id }) => ({
       user_id,
       title: "طلب جديد لمراجعة حساب موقوف",
-      body: `وصل طلب مراجعة جديد برقم ${requestCode} للحساب ${accountEmail}.`,
+      body: "وصل طلب مراجعة جديد برقم " + requestCode + " للحساب " + accountEmail + ".",
       notification_type: "account",
       action_url: "/workspace/admin/support",
       created_by: null,
