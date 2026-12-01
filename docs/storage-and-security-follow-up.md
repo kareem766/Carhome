@@ -91,7 +91,7 @@ The existing branch migration 20261201184000 already corrects both:
 - the discount preview and payment trigger fallback use 150 for owners
 - allowed registration periods are constrained to 1, 3, 6, or 12 months
 
-This migration remains branch-only and is not applied to production. The migration was further hardened in the branch: both apply_discount_code_to_payment() and preview_discount_code() now use an empty search_path. Their relation and auth references are explicitly schema-qualified, and built-in functions resolve through pg_catalog. This reduces object-shadowing risk without changing their intended RPC grants. It must still be applied and functionally tested in an isolated database before release.
+Migration 20261201172723 was applied to production on 2026-12-01 after live preflight confirmed all seven existing vehicle payment rows use period_months=1, the owner fee setting is 150 EGP, and the required relations/columns exist. It changes the owner fee column default to 150, constrains registration terms to 1/3/6/12 months, and replaces apply_discount_code_to_payment() and preview_discount_code() with schema-qualified implementations using an empty search_path. No existing payment rows were rewritten.
 
 ### View and internal-table findings
 
@@ -105,3 +105,10 @@ This migration remains branch-only and is not applied to production. The migrati
 - Branch migration 20261201184000 was updated to pin two SECURITY DEFINER functions to an empty search_path; the change is not deployed.
 - No account, payment, Storage object, row, production function, grant, extension, policy, or schema was changed.
 - No migration was applied, no Edge Function was deployed, and no PR was merged.
+
+
+## Production application — 2026-12-01
+
+The 12 platform-hardening migrations were applied individually through the Supabase migration API after read-only preflight. The production migration ledger assigned versions 20261201172652 through 20261201172727; repository filenames were subsequently aligned to those exact versions to avoid reapplying them through the CLI. Preflight confirmed all referenced columns exist, all seven vehicle-payment rows use a permitted one-month term, there are no duplicate active suspended-account review emails, and the three targeted broad UPDATE policies existed before removal. The production post-check is recorded in `docs/release-execution-2026-12-01.md`.
+
+The historical migration archive mismatch remains: 86 remote-only ledger entries and 73 same-name version mismatches are not fully source-reconciled. No `migration repair` or `db push` was run. This is a repository-history maintenance issue and does not reverse the 12 individually applied production migrations.
