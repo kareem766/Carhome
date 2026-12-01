@@ -52,18 +52,8 @@ Deno.serve(async (req: Request) => {
       auth: { autoRefreshToken: false, persistSession: false },
     });
 
-    const { data: existingRequest, error: existingError } = await admin
-      .from("public_support_requests")
-      .select("request_code,status")
-      .eq("account_email", accountEmail)
-      .in("status", ["open", "in_progress"])
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    if (existingError) throw existingError;
-    if (existingRequest) {
-      return reply({ success: true, pending: true, reference: existingRequest.request_code, status: existingRequest.status });
-    }
+    // Never reveal whether this account email already has an open request.
+    // The intake response must not become an email-based status/identifier oracle.
 
     const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
     const [contactLimit, accountLimit] = await Promise.all([
