@@ -320,6 +320,52 @@ Two files have 12-digit rather than 14-digit prefixes:
 - To close the remaining source-to-source gap, the exact original SQL for the 86 remote-only migrations and the 73 version-mismatched migrations must be recovered from the deployment source/history or the original migration repository. That SQL is not exposed by the available Supabase migration-list API. Without it, any claim of byte-for-byte full reconciliation would be false.
 - The live schema has been inspected read-only. No production migration, policy, row, payment, or account was changed during this reconciliation.
 
+## Additional live security and payment review (2026-12-01)
+
+### Customer UPDATE policy and storage review
+
+A fresh read-only inventory of production `pg_policies` confirms the branch-only changes have not altered production. The following broad customer UPDATE policies are still active in production and are addressed by branch migrations:
+
+- `rental_requests`: `company members can update own requests` — removed in branch because the UI creates requests and the supported company decision path is the validated `company_respond_to_rental_offer` RPC.
+- `rental_offers`: `offer creators can update their offers` — removed in branch because supplier offers are submitted by INSERT and company accept/reject runs through the validated RPC.
+- `vehicle_images`: `vehicle_images_update_owner` — removed in branch because the UI does not update image metadata rows directly.
+
+Other customer UPDATE paths have been reviewed against their current UI/workflow and are covered by branch triggers already listed above: company subscription proof attachment; managed-sourcing request/subscription proof and payment submission; vehicle promotion proof; employee request cancellation; notification read state/preferences; company vehicle alert filters; push subscription refresh; and organization record identity. The profile self-update policy exposes only profile columns (`display_name`, `avatar_path`, `locale`, `phone`, `contact_email`, `address`) and the table has no role, admin, payment, or entitlement columns. Payment proof objects have no customer UPDATE policy; customer deletion is restricted to their own still-pending proof paths. Organization-logo object updates are restricted to the authenticated user's own first-level storage folder.
+
+### Server-authoritative vehicle registration price and duration
+
+The live platform settings row currently has owner and fleet-supplier monthly registration fees both set to 150 EGP. However, the owner fee column's database default is still 300 EGP, and both live server-side pricing functions (`apply_discount_code_to_payment` and `preview_discount_code`) still use 300 as the owner fallback if the setting is NULL. The current UI offers only 1, 3, 6, and 12 months, while the live database constraint allows any integer from 1 through 24.
+
+Two branch-only migrations were added/confirmed to close these gaps:
+
+- `20261201184000_enforce_vehicle_registration_price_and_terms.sql`: changes the owner fee column default and both server-side owner fee fallbacks to 150 EGP; restricts `vehicle_payment_submissions.period_months` to 1, 3, 6, or 12. The function definitions were sourced from the live catalog and changed only at the owner-fee fallback. The live settings row already equals 150, and all seven existing vehicle-payment rows use period 1, so the new check has no existing-row conflicts.
+- `20261201185000_enforce_unique_active_suspended_account_reviews.sql`: adds a unique partial index on normalized account email for `open`/`in_progress` public suspended-account review requests. The live table currently has two closed requests for one email and no active duplicate; the partial index does not block the closed history.
+
+Read-only payment data check: `vehicle_payment_submissions` has 7 rows, all positive amounts, 3 non-pending reviews, and all current periods equal 1; `company_subscriptions` has 1 row with a positive amount; `managed_sourcing_subscriptions` currently has 0 rows. The live vehicle-payment INSERT policy binds the submitter to the vehicle creator and organization membership, forces pending review state, and leaves reviewer fields NULL. A BEFORE INSERT pricing trigger recomputes the original/final amount from the server-side plan/settings and discount code, so the submitted amount is not trusted as the price source.
+
+### SECURITY DEFINER RPC review
+
+The latest live catalog contains 35 public SECURITY DEFINER functions executable by `authenticated`. None is executable by `anon`, and all 35 function definitions contain an `auth.uid()`-based authentication check. The exposed RPCs were reviewed by category: company invitation/team RPCs bind to the caller's company membership or invitation email; plan/feature functions constrain results to platform admins or members of the supplied organization; managed-sourcing admin RPCs check platform-admin identity; customer managed-sourcing RPCs bind to the caller's company/request; vehicle catalog metrics/impression RPCs require authenticated organization membership; and the review-file audit RPC checks platform-admin identity. These are intentionally callable authenticated RPCs, so revoking all authenticated EXECUTE grants would break platform workflows. The Supabase linter warning remains recorded for continued function-by-function authorization review.
+
+The live database also confirms `authenticated` and `anon` cannot CREATE objects in `public`, `auth`, or `storage`, reducing search-path object-shadowing risk for the existing exposed functions that use a fixed `public, auth, pg_temp` search path. Do not mass-rewrite their search paths without reviewing each function's unqualified references.
+
+### Supabase advisor snapshot
+
+- Security critical findings: 0.
+- Health warning findings: 0.
+- Security warning findings include leaked-password protection disabled and 35 authenticated SECURITY DEFINER RPCs.
+- Performance warning findings include 44 multiple-permissive-policy combinations. Many are intentional combinations of a narrowly scoped customer policy with an admin `ALL` policy; consolidate only after proving access equivalence.
+
+Leaked-password protection is still disabled. The connected Supabase tools do not expose the Auth security-settings mutation needed to enable it, so it has not been changed. This remains a dashboard configuration task before launch.
+
+### Suspended-account support intake status
+
+The production Edge Function `public-suspended-account-support` is version 2. Its deployed code rate-limits by `contact_email` only. The branch source adds an additional `account_email` limit and keeps email-based status lookup disabled, but that branch code is not deployed. No trusted IP-based throttling or CAPTCHA is present yet; do not claim abuse protection is complete. The unique active-review index is also branch-only and has not been applied to production.
+
+### Release boundary
+
+All new SQL migrations above remain branch-only. No production SQL, policy, data, payment, Auth setting, or Edge Function was changed during this review. The live checks were read-only. The migrations have not been executed against an isolated disposable database; because no paid Supabase branch/test project is available and the user declined creating one, they must remain unapplied until a safe validation route is available. The Vercel Preview shares the production Supabase project and must not be used for write or destructive testing.
+
 ## Required deletion architecture before enabling execution
 
 1. **Preflight / preview (read-only):** enumerate every direct user reference and all organization/vehicle descendants; report counts, FK delete actions, storage objects, ownership roles, and blockers. Fail closed if any table cannot be inspected.
