@@ -165,3 +165,49 @@ execute function public.guard_vehicle_registration_expiry_customer_changes();
 
 comment on function public.guard_vehicle_registration_expiry_customer_changes()
   is 'Prevents non-admin clients from setting or extending paid vehicle registration expiry; payment approval is the authorized path.';
+
+
+-- Vehicle ownership is established at registration. A member must not be able
+-- to move a vehicle between organizations by directly updating organization_id.
+create or replace function public.guard_vehicle_organization_customer_changes()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if auth.uid() is null then
+    return new;
+  end if;
+
+  if exists (
+    select 1
+    from public.platform_admins
+    where user_id = auth.uid()
+  ) then
+    return new;
+  end if;
+
+  if new.organization_id is distinct from old.organization_id then
+    raise exception 'لا يمكن تغيير المؤسسة المالكة للسيارة بعد تسجيلها.'
+      using errcode = '42501';
+  end if;
+
+  return new;
+end;
+$$;
+
+revoke all on function public.guard_vehicle_organization_customer_changes()
+  from public, anon, authenticated;
+
+drop trigger if exists guard_vehicle_organization_customer_changes
+  on public.vehicles;
+
+create trigger guard_vehicle_organization_customer_changes
+before update of organization_id
+on public.vehicles
+for each row
+execute function public.guard_vehicle_organization_customer_changes();
+
+comment on function public.guard_vehicle_organization_customer_changes()
+  is 'Keeps a vehicle bound to its registered organization unless changed by a platform admin or trusted service role.';
