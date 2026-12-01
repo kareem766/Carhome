@@ -223,10 +223,14 @@ Deno.serve(async(req:Request)=>{
    {table:"vehicles",column:"created_by",delete_rule:"SET NULL"},
    {table:"deleted_account_archives",column:"user_id",delete_rule:"NO_FK_RETENTION"}
   ];
-  const referenceResults=await Promise.all(referenceSpecs.map(async(ref)=>{
-   const {count,error}=await db.from(ref.table).select("*",{count:"exact",head:true}).eq(ref.column,userId);
-   return {table:ref.table,column:ref.column,delete_rule:ref.delete_rule,count:count||0,error:error?.message||null};
-  }));
+  const referenceResults:Array<{table:string;column:string;delete_rule:string;count:number;error:string|null}>=[];
+  for(let offset=0;offset<referenceSpecs.length;offset+=8){
+   const batch=await Promise.all(referenceSpecs.slice(offset,offset+8).map(async(ref)=>{
+    const {count,error}=await db.from(ref.table).select("*",{count:"exact",head:true}).eq(ref.column,userId);
+    return {table:ref.table,column:ref.column,delete_rule:ref.delete_rule,count:count||0,error:error?.message||null};
+   }));
+   referenceResults.push(...batch);
+  }
   const failedReferences=referenceResults.filter((r)=>r.error);
   if(failedReferences.length)return send({error:"تعذر فحص جميع مراجع قاعدة البيانات. لم يتم تنفيذ أي تعديل.",failed_reference_checks:failedReferences.map(({table,column,error})=>({table,column,error}))},500);
   const blockerReferences=referenceResults.filter((r)=>r.delete_rule==="NO_ACTION_BLOCKER"&&r.count>0);
