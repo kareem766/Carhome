@@ -15,7 +15,7 @@ Scope: read-only inspection of the live Supabase catalog for project `bxmfykzckj
 
 ### Direct foreign keys to auth.users with ON DELETE CASCADE
 
-The live catalog currently contains these direct cascade paths:
+The live catalog currently contains 14 direct cascade paths:
 
 - `profiles.id`
 - `platform_admins.user_id` (admin deletion must be rejected before reaching Auth)
@@ -36,7 +36,7 @@ Several of these are business or support history, not merely disposable profile 
 
 ### Other direct account references
 
-The complete live catalog query found 15 direct `auth.users` foreign keys with `ON DELETE CASCADE`, all on NOT NULL columns:
+The complete live catalog query found 14 direct `auth.users` foreign keys with `ON DELETE CASCADE`, all on NOT NULL columns:
 
 - `admin_managed_account_passwords.user_id`
 - `company_vehicle_alerts.created_by`
@@ -53,7 +53,7 @@ The complete live catalog query found 15 direct `auth.users` foreign keys with `
 - `support_ticket_messages.sender_user_id`
 - `support_tickets.user_id`
 
-There are 14 listed relation/column pairs in this text; the catalog count is 15 because `platform_admins.user_id` is also present and the list must be reconciled before using this as an exhaustive enumerated inventory. (The authoritative count is the live query; do not rely on this hand-maintained list for automation.)
+The list above contains all 14 CASCADE constraints returned by the live catalog query. The separate `NO ACTION` constraint is documented below. Do not rely on this hand-maintained list for automation; query the live catalog at execution time.
 
 The live catalog also shows the following direct `auth.users` foreign keys with `ON DELETE SET NULL`: `admin_review_audit_log.actor_id`, `admin_review_settings.updated_by`, `advertising_plans.updated_by`, `company_subscriptions.created_by/reviewed_by`, `conversations.created_by`, `discount_code_redemptions.user_id`, `discount_codes.created_by`, `employee_rental_offers.created_by`, `employee_rental_requests.employee_user_id/reviewed_by`, `employee_service_settings.updated_by`, `managed_sourcing_actions.created_by`, `managed_sourcing_internal_notes.created_by`, `managed_sourcing_offers.created_by`, `managed_sourcing_requests.created_by/assigned_to`, `managed_sourcing_subscriptions.created_by/reviewed_by`, `managed_sourcing_updates.created_by`, `messages.sender_id`, `organization_invitations.invited_by/accepted_by`, `organizations.created_by`, `platform_banners.created_by/updated_by`, `platform_homepage_banners.created_by/updated_by`, `platform_notifications.created_by`, `platform_promo_slides.created_by/updated_by`, `platform_settings.updated_by`, `platform_subscription_plans.updated_by`, `rental_offers.created_by`, `rental_requests.created_by`, `service_provider_submissions.submitted_by/reviewed_by`, `vehicle_images.created_by`, `vehicle_offers.created_by`, `vehicle_payment_submissions.submitted_by/reviewed_by`, `vehicle_promotions.created_by/reviewed_by`, `vehicle_review_events.actor_id`, `vehicle_review_feedback.reviewed_by`, and `vehicles.created_by`. These references preserve the business row but erase the direct actor UUID on Auth deletion; if the UI needs an enduring actor label, store a separately reviewed immutable actor snapshot.
 
