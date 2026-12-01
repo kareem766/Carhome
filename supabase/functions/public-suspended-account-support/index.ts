@@ -20,26 +20,8 @@ Deno.serve(async (req: Request) => {
   try {
     const payload = await req.json();
     const action = String(payload.action || "submit");
-    if (action === "status") {
-      const accountEmail = String(payload.accountEmail || "").trim().toLowerCase();
-      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(accountEmail) || accountEmail.length > 254) {
-        return reply({ success: false, error: "Invalid account email" }, 400);
-      }
-      const supabaseUrl = Deno.env.get("SUPABASE_URL");
-      const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-      if (!supabaseUrl || !serviceRoleKey) return reply({ success: false, error: "Support service is unavailable" }, 503);
-      const admin = createClient(supabaseUrl, serviceRoleKey, { auth: { autoRefreshToken: false, persistSession: false } });
-      const { data: existing, error: lookupError } = await admin
-        .from("public_support_requests")
-        .select("request_code,status")
-        .eq("account_email", accountEmail)
-        .in("status", ["open", "in_progress"])
-        .order("created_at", { ascending: false })
-        .limit(1)
-        .maybeSingle();
-      if (lookupError) throw lookupError;
-      return reply({ success: true, pending: Boolean(existing), reference: existing?.request_code || null, status: existing?.status || null });
-    }
+    // Do not expose support-request existence or status using an email address alone.
+    // Status lookup is intentionally disabled until a private, high-entropy reference flow is implemented.
     if (action !== "submit") return reply({ success: false, error: "Unsupported action" }, 400);
     // Quietly accept honeypot submissions without storing them.
     if (typeof payload.website === "string" && payload.website.trim()) {
