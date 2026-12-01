@@ -163,7 +163,8 @@ Deno.serve(async(req:Request)=>{
   const {count:managedRequests,error:managedRequestsError}=await db.from("managed_sourcing_requests").select("id",{count:"exact",head:true}).eq("created_by",userId);
   if(requestsError||managedRequestsError)return send({error:"تعذر فحص الطلبات المرتبطة بالحساب."},500);
   return send({
-   success:true,preview_only:true,can_execute:false,
+   success:true,preview_only:true,can_execute:false,scope_complete:false,
+   coverage_warning:"هذه معاينة أولية وليست حصرًا كاملًا لكل السجلات والملفات المرتبطة. لا يجوز استخدامها لاتخاذ قرار تنفيذ الحذف.",
    account:{user_id:userId,email:userResult.user.email||"",display_name:profile?.display_name||userResult.user.user_metadata?.display_name||"",created_at:userResult.user.created_at},
    organizations,
    related:{organization_count:organizations.length,employee_requests:employeeRequests||0,managed_sourcing_requests:managedRequests||0,vehicles:organizations.reduce((n:any,o:any)=>n+o.vehicles,0),subscriptions:organizations.reduce((n:any,o:any)=>n+o.subscriptions,0),payment_submissions:organizations.reduce((n:any,o:any)=>n+o.payment_submissions,0)},
