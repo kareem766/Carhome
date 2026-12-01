@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
-import { LoaderCircle, UserPlus, Copy, CheckCircle2, Users, Search, Pencil, Trash2, Ban, KeyRound, RefreshCw, X, Save, Building2, CarFront, BriefcaseBusiness } from "lucide-react";
+import { LoaderCircle, UserPlus, Copy, CheckCircle2, Users, Search, Pencil, Trash2, Ban, KeyRound, RefreshCw, X, Save, Building2, CarFront, BriefcaseBusiness, ShieldCheck, AlertTriangle } from "lucide-react";
 import PlatformBrand from "./PlatformBrand";
 import AdminPageNavigation from "./AdminPageNavigation";
 import { supabase } from "../lib/supabase";
@@ -12,7 +12,6 @@ const roleLabel=(role:Role)=>role==="company"?"شركة طالبة":role==="flee
 const roleIcon=(role:Role)=>role==="company"?Building2:role==="fleet_supplier"?BriefcaseBusiness:role==="employee"?Users:CarFront;
 const field="mt-1 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-normal outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100";
 export default function AdminManagedAccountsPage() {
-  const accountDeletionDisabled = true;
   const [form,setForm]=useState<FormData>(emptyForm);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
@@ -29,8 +28,6 @@ export default function AdminManagedAccountsPage() {
   const [editForm,setEditForm]=useState({display_name:"",organization_name:"",email:"",phone:"",city:"",address:"",organization_type:"company" as Role,status:"active" as "active"|"suspended"});
   const [editBusy,setEditBusy]=useState(false);
   const [deleting,setDeleting]=useState<Account|null>(null);
-  const [deleteConfirm,setDeleteConfirm]=useState("");
-  const [deleteBusy,setDeleteBusy]=useState(false);
   const [deletePreview,setDeletePreview]=useState<any>(null);
   const [previewBusy,setPreviewBusy]=useState(false);
   const [notice,setNotice]=useState("");
@@ -102,21 +99,13 @@ export default function AdminManagedAccountsPage() {
     finally{setActionBusy("");}
   }
   async function openDeletePreview(account:Account){
-    setDeleting(account);setDeleteConfirm("");setDeletePreview(null);setListError("");setNotice("");setPreviewBusy(true);
+    setDeleting(account);setDeletePreview(null);setListError("");setNotice("");setPreviewBusy(true);
     try{
       const data=await invoke({action:"delete_preview",user_id:account.id});
       if(data?.success!==true||data?.preview_only!==true)throw new Error(data?.error||"تعذر إنشاء معاينة الحذف الآمن.");
       setDeletePreview(data);
     }catch(e){setListError(e instanceof Error?e.message:"تعذر فحص ارتباطات الحساب.");}
     finally{setPreviewBusy(false);}
-  }
-  async function confirmDelete(){
-    if(accountDeletionDisabled){setListError("تم إيقاف حذف الحسابات مؤقتًا لحماية السجلات.");return;}
-    if(!deleting||deleteConfirm.trim().toLowerCase()!==deleting.email.toLowerCase())return;
-    setDeleteBusy(true);setListError("");setNotice("");
-    try{if(!supabase)throw new Error("خدمة الحسابات غير متاحة حاليًا.");const {data,error}=await supabase.functions.invoke("admin-delete-user",{body:{user_id:deleting.id}});if(error){let detail=error.message;try{const response=(error as any).context as Response|undefined;if(response){const payload=await response.clone().json();if(typeof payload?.error==="string"&&payload.error.trim())detail=payload.error;}}catch{}throw new Error(detail);}if(data?.error)throw new Error(data.error);if(data?.success!==true)throw new Error("لم تؤكد خدمة الحذف اكتمال العملية؛ لم يتم تحديث القائمة.");setNotice(data.message||"تم حذف حساب الدخول وأرشفة ارتباطاته بنجاح.");setAccounts(old=>old.filter(a=>a.id!==deleting.id));setDeleting(null);setDeleteConfirm("");}
-    catch(e){setListError(e instanceof Error?e.message:"تعذر حذف الحساب.");}
-    finally{setDeleteBusy(false);}
   }
 
   return <main dir="rtl" className="min-h-screen bg-slate-50 px-3 py-5 sm:px-6"><div className="mx-auto max-w-7xl">
@@ -202,7 +191,7 @@ export default function AdminManagedAccountsPage() {
     <div className="flex justify-end gap-2 sm:col-span-2"><button type="button" onClick={()=>setEditing(null)} className="min-h-11 rounded-xl border px-4 text-sm font-bold">إلغاء</button><button disabled={editBusy} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-blue-700 px-5 text-sm font-extrabold text-white">{editBusy?<LoaderCircle size={17} className="animate-spin"/>:<Save size={17}/>}حفظ التعديلات</button></div>
   </form></section></div>}
 
-  {deleting&&<div className="fixed inset-0 z-[110] grid place-items-center overflow-y-auto bg-slate-950/70 p-3 sm:p-6"><section className="my-auto w-full max-w-2xl rounded-3xl border border-amber-100 bg-white p-5 shadow-2xl sm:p-7"><div className="flex items-start justify-between"><div><span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-50 text-amber-700"><ShieldCheck size={24}/></span><h2 className="mt-3 text-xl font-black text-slate-900">معاينة تأثير حذف الحساب</h2><p className="mt-1 text-sm text-slate-500">فحص للقراءة فقط — لم يتم تعديل أو حذف أي بيانات.</p></div><button type="button" onClick={()=>{setDeleting(null);setDeletePreview(null);setDeleteConfirm("");}} className="grid h-10 w-10 place-items-center rounded-xl border"><X size={19}/></button></div>
+  {deleting&&<div className="fixed inset-0 z-[110] grid place-items-center overflow-y-auto bg-slate-950/70 p-3 sm:p-6"><section className="my-auto w-full max-w-2xl rounded-3xl border border-amber-100 bg-white p-5 shadow-2xl sm:p-7"><div className="flex items-start justify-between"><div><span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-50 text-amber-700"><ShieldCheck size={24}/></span><h2 className="mt-3 text-xl font-black text-slate-900">معاينة تأثير حذف الحساب</h2><p className="mt-1 text-sm text-slate-500">فحص للقراءة فقط — لم يتم تعديل أو حذف أي بيانات.</p></div><button type="button" onClick={()=>{setDeleting(null);setDeletePreview(null);}} className="grid h-10 w-10 place-items-center rounded-xl border"><X size={19}/></button></div>
     <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4"><p className="font-extrabold text-slate-900">{deleting.display_name}</p><p className="mt-1 break-all text-sm text-slate-600" dir="ltr">{deleting.email}</p></div>
     {previewBusy?<div className="flex min-h-28 items-center justify-center gap-2 text-sm font-bold text-slate-500"><LoaderCircle className="animate-spin"/>جارٍ فحص السجلات والارتباطات...</div>:deletePreview?<>
       <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">{[["المؤسسات",deletePreview.related.organization_count],["السيارات",deletePreview.related.vehicles],["الاشتراكات",deletePreview.related.subscriptions],["إثباتات الدفع",deletePreview.related.payment_submissions],["طلبات الموظفين",deletePreview.related.employee_requests],["طلبات البحث",deletePreview.related.managed_sourcing_requests]].map(([label,value])=><div key={String(label)} className="rounded-xl border border-slate-200 p-3"><p className="text-xs font-bold text-slate-500">{label}</p><p className="mt-1 text-xl font-black text-slate-900">{value}</p></div>)}</div>
