@@ -20,26 +20,8 @@ Deno.serve(async (req: Request) => {
   try {
     const payload = await req.json();
     const action = String(payload.action || "submit");
-    if (action === "status") {
-      const accountEmail = String(payload.accountEmail || "").trim().toLowerCase();
-      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(accountEmail) || accountEmail.length > 254) {
-        return reply({ success: false, error: "Invalid account email" }, 400);
-      }
-      const supabaseUrl = Deno.env.get("SUPABASE_URL");
-      const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-      if (!supabaseUrl || !serviceRoleKey) return reply({ success: false, error: "Support service is unavailable" }, 503);
-      const admin = createClient(supabaseUrl, serviceRoleKey, { auth: { autoRefreshToken: false, persistSession: false } });
-      const { data: existing, error: lookupError } = await admin
-        .from("public_support_requests")
-        .select("request_code,status")
-        .eq("account_email", accountEmail)
-        .in("status", ["open", "in_progress"])
-        .order("created_at", { ascending: false })
-        .limit(1)
-        .maybeSingle();
-      if (lookupError) throw lookupError;
-      return reply({ success: true, pending: Boolean(existing), reference: existing?.request_code || null, status: existing?.status || null });
-    }
+    // Do not expose support-request existence or status using an email address alone.
+    // Status lookup is intentionally disabled until a private, high-entropy reference flow is implemented.
     if (action !== "submit") return reply({ success: false, error: "Unsupported action" }, 400);
     // Quietly accept honeypot submissions without storing them.
     if (typeof payload.website === "string" && payload.website.trim()) {
@@ -70,28 +52,24 @@ Deno.serve(async (req: Request) => {
       auth: { autoRefreshToken: false, persistSession: false },
     });
 
-    const { data: existingRequest, error: existingError } = await admin
-      .from("public_support_requests")
-      .select("request_code,status")
-      .eq("account_email", accountEmail)
-      .in("status", ["open", "in_progress"])
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    if (existingError) throw existingError;
-    if (existingRequest) {
-      return reply({ success: true, pending: true, reference: existingRequest.request_code, status: existingRequest.status });
-    }
+    // Never reveal whether this account email already has an open request.
+    // The intake response must not become an email-based status/identifier oracle.
 
     const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
-    const { count, error: rateError } = await admin
-      .from("public_support_requests")
-      .select("id", { count: "exact", head: true })
-      .eq("contact_email", contactEmail)
-      .gte("created_at", since);
-    if (rateError) throw rateError;
-    if ((count || 0) >= 3) {
-      return reply({ success: false, error: "تم استلام عدة طلبات من هذا البريد مؤخرًا. حاول مرة أخرى بعد ساعة." }, 429);
+    const [contactLimit, accountLimit] = await Promise.all([
+      admin.from("public_support_requests")
+        .select("id", { count: "exact", head: true })
+        .eq("contact_email", contactEmail)
+        .gte("created_at", since),
+      admin.from("public_support_requests")
+        .select("id", { count: "exact", head: true })
+        .eq("account_email", accountEmail)
+        .gte("created_at", since),
+    ]);
+    if (contactLimit.error) throw contactLimit.error;
+    if (accountLimit.error) throw accountLimit.error;
+    if ((contactLimit.count || 0) >= 3 || (accountLimit.count || 0) >= 3) {
+      return reply({ success: false, error: "تم استلام عدة طلبات مراجعة لهذا البريد مؤخرًا. حاول مرة أخرى بعد ساعة." }, 429);
     }
 
     const requestCode = "MC-" + crypto.randomUUID().replaceAll("-", "").slice(0, 10).toUpperCase();

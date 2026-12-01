@@ -1,0 +1,33 @@
+name: Account deletion preview checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "supabase/functions/admin-managed-accounts/**"
+      - "src/components/AdminManagedAccountsPage.tsx"
+      - ".github/workflows/account-deletion-preview-ci.yml"
+  push:
+    branches: [fix/platform-hardening-dec-2026]
+    paths:
+      - "supabase/functions/admin-managed-accounts/**"
+      - "src/components/AdminManagedAccountsPage.tsx"
+      - ".github/workflows/account-deletion-preview-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  edge-function-typecheck:
+    name: Admin managed accounts Deno typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Check Edge Function types
+        run: cd supabase/functions/admin-managed-accounts && deno check index.ts
+      - name: Test deletion fail-closed guard
+        run: cd supabase/functions/admin-managed-accounts && deno test --allow-read=index.ts guard_test.ts

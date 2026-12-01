@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const enc=(v:Uint8Array)=>btoa(String.fromCharCode(...v));
 const dec=(v:string)=>Uint8Array.from(atob(v),c=>c.charCodeAt(0));
-async function hashPassword(password:string,salt:Uint8Array){const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:120000,hash:"SHA-256"},key,256);return enc(new Uint8Array(bits));}
+async function hashPassword(password:string,salt:Uint8Array){const saltBuffer=new ArrayBuffer(salt.byteLength);new Uint8Array(saltBuffer).set(salt);const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:saltBuffer,iterations:120000,hash:"SHA-256"},key,256);return enc(new Uint8Array(bits));}
 const randomPassword=()=>{const bytes=crypto.getRandomValues(new Uint8Array(18));return btoa(String.fromCharCode(...bytes)).replace(/[+/=]/g,"").slice(0,20)+"aA7!"};
 Deno.serve(async(req:Request)=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
@@ -128,6 +128,124 @@ Deno.serve(async(req:Request)=>{
  }
  const {data:admin}=await db.from("platform_admins").select("user_id").eq("user_id",caller.user.id).maybeSingle();if(!admin)return send({error:"غير مصرح بإدارة الحسابات."},403);
 
+
+ if(body.action==="delete_preview"){
+  stage="delete_preview.target";
+  const userId=String(body.user_id||"").trim();
+  if(!userId)return send({error:"معرّف الحساب مطلوب."},400);
+  if(userId===caller.user.id)return send({error:"لا يمكن حذف حسابك الحالي."},403);
+  const {data:targetAdmin,error:targetAdminError}=await db.from("platform_admins").select("user_id").eq("user_id",userId).maybeSingle();
+  if(targetAdminError)return send({error:"تعذر التحقق من صلاحيات الحساب."},500);
+  if(targetAdmin)return send({error:"حسابات إدارة المنصة محمية ولا يمكن حذفها."},403);
+  const {data:userResult,error:userError}=await db.auth.admin.getUserById(userId);
+  if(userError||!userResult?.user)return send({error:"الحساب المطلوب غير موجود."},404);
+  const [{data:profile,error:profileError},{data:memberships,error:membershipsError},{data:createdOrgs,error:createdOrgsError}]=await Promise.all([
+   db.from("profiles").select("display_name").eq("id",userId).maybeSingle(),
+   db.from("organization_memberships").select("organization_id,role").eq("user_id",userId),
+   db.from("organizations").select("id,name,organization_type,approval_status,created_by").eq("created_by",userId)
+  ]);
+  if(profileError||membershipsError||createdOrgsError)return send({error:"تعذر تحميل ارتباطات الحساب لإعداد معاينة دقيقة."},500);
+  const orgIds=[...new Set([...(memberships||[]).map((m:any)=>m.organization_id),...(createdOrgs||[]).map((o:any)=>o.id)])];
+  const orgRows=orgIds.length?await db.from("organizations").select("id,name,organization_type,approval_status,created_by").in("id",orgIds):{data:[],error:null};
+  if(orgRows.error)return send({error:"تعذر تحميل تفاصيل المؤسسات المرتبطة."},500);
+  const organizations=[];
+  for(const org of orgRows.data||[]){
+   const [members,vehicles,subscriptions,payments]=await Promise.all([
+    db.from("organization_memberships").select("user_id",{count:"exact",head:true}).eq("organization_id",org.id).neq("user_id",userId),
+    db.from("vehicles").select("id",{count:"exact",head:true}).eq("organization_id",org.id),
+    db.from("company_subscriptions").select("id",{count:"exact",head:true}).eq("organization_id",org.id),
+    db.from("vehicle_payment_submissions").select("id",{count:"exact",head:true}).eq("organization_id",org.id)
+   ]);
+   if(members.error||vehicles.error||subscriptions.error||payments.error)return send({error:"تعذر إكمال فحص سجلات إحدى المؤسسات. لم يتم تنفيذ أي تعديل."},500);
+   organizations.push({id:org.id,name:org.name,type:org.organization_type,approval_status:org.approval_status,other_members:members.count||0,vehicles:vehicles.count||0,subscriptions:subscriptions.count||0,payment_submissions:payments.count||0,ownership_action:(org.created_by===userId?(members.count||0)>0?"transfer_to_remaining_member":"preserve_org_and_archive_contact":"no_creator_change")});
+  }
+  const referenceSpecs:Array<{table:string;column:string;delete_rule:string}>=[
+   {table:"admin_managed_account_passwords",column:"user_id",delete_rule:"CASCADE"},
+   {table:"admin_review_audit_log",column:"actor_id",delete_rule:"SET NULL"},
+   {table:"admin_review_settings",column:"updated_by",delete_rule:"SET NULL"},
+   {table:"advertising_plans",column:"updated_by",delete_rule:"SET NULL"},
+   {table:"company_subscriptions",column:"created_by",delete_rule:"SET NULL"},
+   {table:"company_subscriptions",column:"reviewed_by",delete_rule:"SET NULL"},
+   {table:"company_vehicle_alerts",column:"created_by",delete_rule:"CASCADE"},
+   {table:"conversations",column:"created_by",delete_rule:"SET NULL"},
+   {table:"discount_code_redemptions",column:"user_id",delete_rule:"SET NULL"},
+   {table:"discount_codes",column:"created_by",delete_rule:"SET NULL"},
+   {table:"employee_accounts",column:"user_id",delete_rule:"CASCADE"},
+   {table:"employee_rental_offer_messages",column:"sender_user_id",delete_rule:"CASCADE"},
+   {table:"employee_rental_offers",column:"created_by",delete_rule:"SET NULL"},
+   {table:"employee_rental_requests",column:"employee_user_id",delete_rule:"SET NULL"},
+   {table:"employee_rental_requests",column:"reviewed_by",delete_rule:"SET NULL"},
+   {table:"employee_service_settings",column:"updated_by",delete_rule:"SET NULL"},
+   {table:"legal_consent_audit",column:"user_id",delete_rule:"NO_FK_RETENTION"},
+   {table:"managed_sourcing_actions",column:"created_by",delete_rule:"SET NULL"},
+   {table:"managed_sourcing_internal_notes",column:"created_by",delete_rule:"SET NULL"},
+   {table:"managed_sourcing_invites",column:"user_id",delete_rule:"CASCADE"},
+   {table:"managed_sourcing_offers",column:"created_by",delete_rule:"SET NULL"},
+   {table:"managed_sourcing_requests",column:"assigned_to",delete_rule:"SET NULL"},
+   {table:"managed_sourcing_requests",column:"created_by",delete_rule:"SET NULL"},
+   {table:"managed_sourcing_requests",column:"results_published_by",delete_rule:"NO_ACTION_BLOCKER"},
+   {table:"managed_sourcing_subscriptions",column:"created_by",delete_rule:"SET NULL"},
+   {table:"managed_sourcing_subscriptions",column:"reviewed_by",delete_rule:"SET NULL"},
+   {table:"managed_sourcing_updates",column:"created_by",delete_rule:"SET NULL"},
+   {table:"messages",column:"sender_id",delete_rule:"SET NULL"},
+   {table:"notification_delivery_outbox",column:"user_id",delete_rule:"CASCADE"},
+   {table:"organization_invitations",column:"accepted_by",delete_rule:"SET NULL"},
+   {table:"organization_invitations",column:"invited_by",delete_rule:"SET NULL"},
+   {table:"organization_memberships",column:"user_id",delete_rule:"CASCADE"},
+   {table:"organizations",column:"created_by",delete_rule:"SET NULL"},
+   {table:"platform_banners",column:"created_by",delete_rule:"SET NULL"},
+   {table:"platform_banners",column:"updated_by",delete_rule:"SET NULL"},
+   {table:"platform_homepage_banners",column:"created_by",delete_rule:"SET NULL"},
+   {table:"platform_homepage_banners",column:"updated_by",delete_rule:"SET NULL"},
+   {table:"platform_notification_preferences",column:"user_id",delete_rule:"CASCADE"},
+   {table:"platform_notifications",column:"created_by",delete_rule:"SET NULL"},
+   {table:"platform_notifications",column:"user_id",delete_rule:"CASCADE"},
+   {table:"platform_promo_slides",column:"created_by",delete_rule:"SET NULL"},
+   {table:"platform_promo_slides",column:"updated_by",delete_rule:"SET NULL"},
+   {table:"platform_push_subscriptions",column:"user_id",delete_rule:"CASCADE"},
+   {table:"platform_settings",column:"updated_by",delete_rule:"SET NULL"},
+   {table:"platform_subscription_plans",column:"updated_by",delete_rule:"SET NULL"},
+   {table:"profiles",column:"id",delete_rule:"CASCADE"},
+   {table:"rental_offers",column:"created_by",delete_rule:"SET NULL"},
+   {table:"rental_requests",column:"created_by",delete_rule:"SET NULL"},
+   {table:"service_provider_submissions",column:"reviewed_by",delete_rule:"SET NULL"},
+   {table:"service_provider_submissions",column:"submitted_by",delete_rule:"SET NULL"},
+   {table:"support_ticket_messages",column:"sender_user_id",delete_rule:"CASCADE"},
+   {table:"support_tickets",column:"user_id",delete_rule:"CASCADE"},
+   {table:"vehicle_images",column:"created_by",delete_rule:"SET NULL"},
+   {table:"vehicle_offers",column:"created_by",delete_rule:"SET NULL"},
+   {table:"vehicle_payment_submissions",column:"reviewed_by",delete_rule:"SET NULL"},
+   {table:"vehicle_payment_submissions",column:"submitted_by",delete_rule:"SET NULL"},
+   {table:"vehicle_promotions",column:"created_by",delete_rule:"SET NULL"},
+   {table:"vehicle_promotions",column:"reviewed_by",delete_rule:"SET NULL"},
+   {table:"vehicle_review_events",column:"actor_id",delete_rule:"SET NULL"},
+   {table:"vehicle_review_feedback",column:"reviewed_by",delete_rule:"SET NULL"},
+   {table:"vehicles",column:"created_by",delete_rule:"SET NULL"},
+   {table:"deleted_account_archives",column:"user_id",delete_rule:"NO_FK_RETENTION"}
+  ];
+  const referenceResults:Array<{table:string;column:string;delete_rule:string;count:number;error:string|null}>=[];
+  for(let offset=0;offset<referenceSpecs.length;offset+=8){
+   const batch=await Promise.all(referenceSpecs.slice(offset,offset+8).map(async(ref)=>{
+    const {count,error}=await db.from(ref.table).select("*",{count:"exact",head:true}).eq(ref.column,userId);
+    return {table:ref.table,column:ref.column,delete_rule:ref.delete_rule,count:count||0,error:error?.message||null};
+   }));
+   referenceResults.push(...batch);
+  }
+  const failedReferences=referenceResults.filter((r)=>r.error);
+  if(failedReferences.length)return send({error:"تعذر فحص جميع مراجع قاعدة البيانات. لم يتم تنفيذ أي تعديل.",failed_reference_checks:failedReferences.map(({table,column,error})=>({table,column,error}))},500);
+  const blockerReferences=referenceResults.filter((r)=>r.delete_rule==="NO_ACTION_BLOCKER"&&r.count>0);
+  const cascadeReferences=referenceResults.filter((r)=>r.delete_rule==="CASCADE"&&r.count>0);
+  const retentionReferences=referenceResults.filter((r)=>r.delete_rule==="NO_FK_RETENTION"&&r.count>0);
+  return send({
+   success:true,preview_only:true,can_execute:false,scope_complete:false,
+   coverage_warning:"تم توسيع الفحص ليشمل مراجع المفاتيح الخارجية وسجلات الاحتفاظ ومراجع قاعدة البيانات، بينما تتطلب ملكية ملفات التخزين جردًا منفصلًا عبر واجهة التخزين الإدارية؛ كما لا يفحص كل JSON أو النصوص الحرة أو سجلات Auth الداخلية أو كل مسارات الملفات؛ لذلك تظل المعاينة غير مكتملة ولا تسمح بتنفيذ الحذف.",
+   account:{user_id:userId,email:userResult.user.email||"",display_name:profile?.display_name||userResult.user.user_metadata?.display_name||"",created_at:userResult.user.created_at},
+   organizations,
+   related:{organization_count:organizations.length,employee_requests:referenceResults.find((r)=>r.table==="employee_rental_requests"&&r.column==="employee_user_id")?.count||0,managed_sourcing_requests:referenceResults.find((r)=>r.table==="managed_sourcing_requests"&&r.column==="created_by")?.count||0,vehicles:organizations.reduce((n:any,o:any)=>n+o.vehicles,0),subscriptions:organizations.reduce((n:any,o:any)=>n+o.subscriptions,0),payment_submissions:organizations.reduce((n:any,o:any)=>n+o.payment_submissions,0)},
+   reference_audit:{checked_reference_columns:referenceResults.length,checked_storage_owner_columns:0,matched_reference_columns:referenceResults.filter((r)=>r.count>0),cascade_reference_columns:cascadeReferences,retention_reference_columns:retentionReferences,blocking_references:blockerReferences,storage_owner_columns:[],storage_scan_status:"not_scanned_storage_objects_require_a_separate_storage_admin_inventory"},
+   safeguards:["لن تُحذف المؤسسات أو الاشتراكات أو إثباتات الدفع أو الطلبات أو المراسلات التاريخية.","أي سجل يحمل مرجعًا غير قابل للإزالة أو FK من نوع NO ACTION يمنع التنفيذ حتى تتم معالجته بخطة احتفاظ صريحة.","ملفات التخزين تحتاج قرارًا مستقلًا لكل حاوية ومسار؛ لا تحذف المعاينة أي ملف.","إذا كان للحساب مؤسسة بلا أعضاء آخرين، تُحفظ المؤسسة وتُوقف الإعلانات وتُزال بيانات التواصل الشخصية فقط بعد اكتمال الأرشفة.","إذا كان للحساب مؤسسة لها أعضاء آخرون، تُنقل الملكية إلى عضو مؤهل قبل إنهاء العضوية.","يتطلب التنفيذ النهائي معاملة قاعدة بيانات ذرية وسجل عملية قابل للاستكمال؛ التنفيذ متوقف حاليًا."]
+  });
+ }
 
  if(body.action==="list_companies"){
   stage="list_companies";
@@ -318,43 +436,5 @@ Deno.serve(async(req:Request)=>{
  if(body.action==="delete"){
   return send({error:"تم إيقاف الحذف النهائي مؤقتًا لحماية بيانات المستخدمين والمؤسسات. لم يتم حذف أي بيانات. استخدم إيقاف الحساب لحجب الوصول، وسيُتاح الحذف بعد استكمال آلية حذف آمنة تشمل جميع السجلات والملفات المرتبطة."},409);
  }
- if(body.action==="delete"){
-  const {data:memberships}=await db.from("organization_memberships").select("organization_id,role").eq("user_id",userId);
-  const {data:createdOrgs}=await db.from("organizations").select("id").eq("created_by",userId);
-  const orgIds=[...new Set([...(memberships||[]).map(m=>m.organization_id),...(createdOrgs||[]).map(o=>o.id)])];
-  for(const orgId of orgIds){
-   const {data:otherMembers,error:memberError}=await db.from("organization_memberships").select("user_id").eq("organization_id",orgId).neq("user_id",userId);
-   if(memberError)return send({error:"تعذر التحقق من أعضاء المؤسسة قبل الحذف."},500);
-   if((otherMembers||[]).length){
-    const wasOwner=(memberships||[]).some(m=>m.organization_id===orgId&&m.role==="owner");
-    if(wasOwner)await db.from("organization_memberships").update({role:"owner"}).eq("organization_id",orgId).eq("user_id",otherMembers![0].user_id);
-    await db.from("organizations").update({created_by:otherMembers![0].user_id}).eq("id",orgId).eq("created_by",userId);
-    await db.from("organization_memberships").delete().eq("organization_id",orgId).eq("user_id",userId);
-    continue;
-   }
-   const [{data:images},{data:payments},{data:org}]=await Promise.all([
-    db.from("vehicle_images").select("storage_path").eq("organization_id",orgId),
-    db.from("vehicle_payment_submissions").select("proof_path").eq("organization_id",orgId),
-    db.from("organizations").select("logo_path").eq("id",orgId).maybeSingle()
-   ]);
-   const vehiclePaths=(images||[]).map(x=>x.storage_path).filter(Boolean);
-   const proofPaths=(payments||[]).map(x=>x.proof_path).filter(Boolean);
-   if(vehiclePaths.length){const {error}=await db.storage.from("vehicle-images").remove(vehiclePaths);if(error)return send({error:"تعذر حذف صور سيارات المؤسسة، لم يكتمل حذف الحساب."},500);}
-   if(proofPaths.length){const {error}=await db.storage.from("payment-proofs").remove(proofPaths);if(error)return send({error:"تعذر حذف مستندات الدفع، لم يكتمل حذف الحساب."},500);}
-   if(org?.logo_path){const {error}=await db.storage.from("organization-logos").remove([org.logo_path]);if(error)return send({error:"تعذر حذف شعار المؤسسة، لم يكتمل حذف الحساب."},500);}
-   const {error:subsError}=await db.from("company_subscriptions").delete().eq("organization_id",orgId);
-   if(subsError)return send({error:"تعذر حذف سجل اشتراكات المؤسسة، لم يكتمل حذف الحساب."},500);
-   const {error:orgError}=await db.from("organizations").delete().eq("id",orgId);
-   if(orgError)return send({error:"تعذر حذف بيانات المؤسسة المرتبطة بالحساب: "+orgError.message},500);
-  }
-  await db.from("organization_memberships").delete().eq("user_id",userId);
-  await db.from("platform_notifications").delete().eq("user_id",userId);
-  await db.from("admin_managed_account_passwords").delete().eq("user_id",userId);
-  await db.from("profiles").delete().eq("id",userId);
-  const {error:deleteError}=await db.auth.admin.deleteUser(userId);
-  if(deleteError)return send({error:"تعذر حذف حساب الدخول: "+deleteError.message},500);
-  return send({success:true,message:"تم حذف الحساب نهائيًا والبيانات التابعة للمؤسسات التي لا تضم أعضاء آخرين."});
- }
-
  return send({error:"الإجراء المطلوب غير معروف."},400);
 });

@@ -7,6 +7,7 @@ on:
       - "src/**"
       - "public/push-sw.js"
       - "supabase/functions/notification-dispatch/**"
+      - "supabase/functions/admin-managed-accounts/**"
       - "supabase/migrations/*notification*"
       - "supabase/config.toml"
       - "package.json"
@@ -50,3 +51,13 @@ jobs:
         with:
           deno-version: v2.x
       - run: cd supabase/functions/notification-dispatch && deno check index.ts
+
+  admin-managed-accounts-check:
+    name: Admin managed accounts edge function typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - run: cd supabase/functions/admin-managed-accounts && deno check index.ts
