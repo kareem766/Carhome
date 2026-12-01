@@ -1,0 +1,68 @@
+# My Car account-deletion schema audit
+
+Date: 2026-12-01  
+Scope: read-only inspection of the live Supabase catalog for project `bxmfykzckjoecvpoqlag`, plus review of PR #269 at commit `2c18952a684d1273bb56f1adfa487369177c4dd8`.
+
+## Safety status
+
+- The production `admin-delete-user` Edge Function remains fail-closed (deletion returns 503 before any write).
+- The `delete_preview` action exists only in the PR branch and is not deployed.
+- No account, payment, subscription, organization, or vehicle data was changed during this audit.
+- Do not merge/deploy this branch or run migrations against production as part of this review.
+- The current Vercel Preview shares the production Supabase project; use it for build/static review only.
+
+## Verified database hazards
+
+### Direct foreign keys to auth.users with ON DELETE CASCADE
+
+The live catalog currently contains these direct cascade paths:
+
+- `profiles.id`
+- `platform_admins.user_id` (admin deletion must be rejected before reaching Auth)
+- `organization_memberships.user_id`
+- `employee_accounts.user_id`
+- `company_vehicle_alerts.created_by`
+- `employee_rental_offer_messages.sender_user_id`
+- `managed_sourcing_invites.user_id`
+- `notification_delivery_outbox.user_id`
+- `platform_notification_preferences.user_id`
+- `platform_notifications.user_id`
+- `platform_push_subscriptions.user_id`
+- `support_tickets.user_id`
+- `support_ticket_messages.sender_user_id`
+- `admin_managed_account_passwords.user_id`
+
+Several of these are business or support history, not merely disposable profile data. In particular, support tickets and their messages, employee offer messages, and managed-sourcing invitations have NOT NULL user references with CASCADE. A final Auth delete would erase those rows unless the schema and UI first support a retained tombstone/anonymized actor reference. The account-specific profile, memberships, temporary credential row, and notification preferences can be treated separately from durable business history.
+
+### Other direct account references
+
+There are many additional direct user FKs configured as SET NULL (for example subscription creators/reviewers, vehicle creators, payment submitters/reviewers, message senders, and review actors). These should remain as historical rows, with actor references nulled by the FK. One direct FK, `managed_sourcing_requests.results_published_by`, is NO ACTION and may block Auth deletion until explicitly handled.
+
+`legal_consent_audit.user_id` is a NOT NULL UUID with no FK to auth.users. It will not be automatically removed or nulled by Auth deletion; its retention/anonymization treatment must be explicitly decided. `deleted_account_archives` also has no FK and currently stores a required user UUID plus optional email and display name. That archive itself therefore retains personal data and needs a defined minimization/retention policy; it is not proof that all identity data is erased.
+
+### Organization and vehicle cascades
+
+Deleting an organization is unsafe. The live schema has organization-level CASCADE relationships to vehicles, conversations, requests/offers, organization memberships/invitations, managed-sourcing requests/subscriptions/invites, vehicle images, payment submissions, promotions, review events/feedback, and other operational records. `company_subscriptions.organization_id` is RESTRICT. Therefore preserve the organization row; when there are no remaining members, archive/redact its personal contact fields and disable its public/operational visibility rather than deleting it.
+
+Deleting a vehicle is also unsafe: it cascades to conversations, payment submissions, images, offers, promotions, impressions, review events/feedback, invites, and alert matches. Vehicle records must remain if financial or commercial history refers to them.
+
+The existing preview currently counts organizations, vehicles, company subscriptions, vehicle payment submissions, employee rental requests, and managed-sourcing requests. It does NOT yet enumerate all direct user-linked rows above, support history, notification rows, legal-consent records, or all organization/vehicle descendants. It must not be presented as a complete impact assessment until those counts and dependency paths are included.
+
+## Required deletion architecture before enabling execution
+
+1. **Preflight / preview (read-only):** enumerate every direct user reference and all organization/vehicle descendants; report counts, FK delete actions, storage objects, ownership roles, and blockers. Fail closed if any table cannot be inspected.
+2. **Durable job ledger:** create an immutable operation ID, target user ID, requesting admin ID, captured impact snapshot, explicit consent/confirmation, state, stage, attempt count, timestamps, and structured error/recovery details. Enforce one active job per target.
+3. **Atomic database stage:** use a reviewed SECURITY DEFINER RPC with a fixed search_path and strict platform-admin authorization. Lock the target and relevant organizations; re-check the preflight under lock; perform all DB redactions/transfers in one transaction; record an audit event. Never use a sequence of independent REST mutations as a substitute for a transaction.
+4. **Organization handling:** transfer owner membership to an eligible remaining member where appropriate; otherwise retain the organization and all dependent records, remove or anonymize personal contact details, and disable the account's operational/public exposure. Do not delete the organization or its vehicles.
+5. **History handling:** preserve payments, subscriptions, offers, conversations, messages, support tickets, legal-consent evidence, and review history. For currently NOT NULL CASCADE actor columns, design an explicit tombstone strategy (nullable FK with SET NULL plus a stable deleted-actor display, or a separate immutable actor snapshot) before any Auth deletion. Handle the NO ACTION publisher FK explicitly.
+6. **Storage handling:** inventory user-owned storage objects and references. Do not delete files that are shared by an organization, vehicle, payment proof, or audit record. Quarantine or delete only after reference checks and a documented retention rule.
+7. **Final Auth stage:** only after the DB stage commits and all blockers are rechecked, delete the Auth user. Make this stage idempotent: if Auth deletion already succeeded but the worker lost its response, a retry must recognize the missing Auth user and mark completion without repeating destructive DB work.
+8. **Recovery and audit:** retry each stage safely; never roll back by issuing compensating deletes. Keep a durable audit record independent of the deleted Auth identity. Alert an admin on any stuck/failed job.
+9. **Testing:** use a genuinely isolated disposable Supabase project/database. Never test write or deletion paths from the current Vercel Preview because it points at production. Test mid-stage failures, duplicate requests, concurrent jobs, owner transfer, no-other-member retention, CASCADE blockers, storage references, and Auth-delete retry.
+
+## Release blockers
+
+- Migration history reconciliation remains unresolved (remote has 184 migration versions; branch has 108 files; 73 normalized-name matches have different version timestamps). Do not run `db push`, `migration repair`, or apply the subscription guard migration until each mismatch is reconciled against actual SQL contents and live schema.
+- The preview action has not been deployed or interactively tested.
+- The subscription trigger migration has not been validated on an isolated database.
+- The final deletion engine does not exist yet; keep the production 503 guard active.
