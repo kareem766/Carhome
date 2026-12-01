@@ -66,14 +66,20 @@ Deno.serve(async (req: Request) => {
     }
 
     const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
-    const { count, error: rateError } = await admin
-      .from("public_support_requests")
-      .select("id", { count: "exact", head: true })
-      .eq("contact_email", contactEmail)
-      .gte("created_at", since);
-    if (rateError) throw rateError;
-    if ((count || 0) >= 3) {
-      return reply({ success: false, error: "تم استلام عدة طلبات من هذا البريد مؤخرًا. حاول مرة أخرى بعد ساعة." }, 429);
+    const [contactLimit, accountLimit] = await Promise.all([
+      admin.from("public_support_requests")
+        .select("id", { count: "exact", head: true })
+        .eq("contact_email", contactEmail)
+        .gte("created_at", since),
+      admin.from("public_support_requests")
+        .select("id", { count: "exact", head: true })
+        .eq("account_email", accountEmail)
+        .gte("created_at", since),
+    ]);
+    if (contactLimit.error) throw contactLimit.error;
+    if (accountLimit.error) throw accountLimit.error;
+    if ((contactLimit.count || 0) >= 3 || (accountLimit.count || 0) >= 3) {
+      return reply({ success: false, error: "تم استلام عدة طلبات مراجعة لهذا البريد مؤخرًا. حاول مرة أخرى بعد ساعة." }, 429);
     }
 
     const requestCode = "MC-" + crypto.randomUUID().replaceAll("-", "").slice(0, 10).toUpperCase();
