@@ -143,7 +143,6 @@ export default function PaymentCheckoutPage() {
             </div>}
             <div className="rounded-2xl border border-slate-200 bg-[linear-gradient(110deg,#fff8eb,#fff,#edf5fd)] p-4 text-xs leading-6 text-slate-600 shadow-sm"><div className="flex items-center gap-2 text-slate-900"><ShieldCheck size={17} className="text-emerald-600"/><b>حماية ووضوح في كل خطوة</b></div><p className="mt-2">التحويلات عبر InstaPay والمحافظ الإلكترونية تحويلات يدوية وليست دفعًا آليًا؛ أدخل رقم العملية وتاريخ التحويل بعد العودة، ثم تخضع بيانات الدفع لمراجعة الإدارة. لا يتم تفعيل الخدمة بمجرد اختيار الوسيلة.</p></div>
             {error&&<p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm font-bold text-rose-800">{error}</p>}
-            <button type="button" onClick={continueToService} disabled={!returnTo||!available} className="min-h-14 w-full rounded-2xl bg-[linear-gradient(105deg,#0b355d_0%,#1769b2_68%,#f0a51b_145%)] px-6 py-4 text-sm font-black text-white shadow-[0_16px_30px_-14px_rgba(15,59,100,.65)] ring-1 ring-white/20 transition duration-200 hover:-translate-y-0.5 hover:shadow-xl focus:outline-none focus:ring-4 focus:ring-blue-200 disabled:cursor-not-allowed disabled:opacity-50">متابعة واستكمال بيانات الدفع</button>
           </>}
         </div>
       </section>
