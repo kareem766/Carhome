@@ -129,6 +129,48 @@ Deno.serve(async(req:Request)=>{
  const {data:admin}=await db.from("platform_admins").select("user_id").eq("user_id",caller.user.id).maybeSingle();if(!admin)return send({error:"غير مصرح بإدارة الحسابات."},403);
 
 
+ if(body.action==="delete_preview"){
+  stage="delete_preview.target";
+  const userId=String(body.user_id||"").trim();
+  if(!userId)return send({error:"معرّف الحساب مطلوب."},400);
+  if(userId===caller.user.id)return send({error:"لا يمكن حذف حسابك الحالي."},403);
+  const {data:targetAdmin,error:targetAdminError}=await db.from("platform_admins").select("user_id").eq("user_id",userId).maybeSingle();
+  if(targetAdminError)return send({error:"تعذر التحقق من صلاحيات الحساب."},500);
+  if(targetAdmin)return send({error:"حسابات إدارة المنصة محمية ولا يمكن حذفها."},403);
+  const {data:userResult,error:userError}=await db.auth.admin.getUserById(userId);
+  if(userError||!userResult?.user)return send({error:"الحساب المطلوب غير موجود."},404);
+  const [{data:profile,error:profileError},{data:memberships,error:membershipsError},{data:createdOrgs,error:createdOrgsError}]=await Promise.all([
+   db.from("profiles").select("display_name").eq("id",userId).maybeSingle(),
+   db.from("organization_memberships").select("organization_id,role").eq("user_id",userId),
+   db.from("organizations").select("id,name,organization_type,approval_status,created_by").eq("created_by",userId)
+  ]);
+  if(profileError||membershipsError||createdOrgsError)return send({error:"تعذر تحميل ارتباطات الحساب لإعداد معاينة دقيقة."},500);
+  const orgIds=[...new Set([...(memberships||[]).map((m:any)=>m.organization_id),...(createdOrgs||[]).map((o:any)=>o.id)])];
+  const orgRows=orgIds.length?await db.from("organizations").select("id,name,organization_type,approval_status,created_by").in("id",orgIds):{data:[],error:null};
+  if(orgRows.error)return send({error:"تعذر تحميل تفاصيل المؤسسات المرتبطة."},500);
+  const organizations=[];
+  for(const org of orgRows.data||[]){
+   const [members,vehicles,subscriptions,payments]=await Promise.all([
+    db.from("organization_memberships").select("user_id",{count:"exact",head:true}).eq("organization_id",org.id).neq("user_id",userId),
+    db.from("vehicles").select("id",{count:"exact",head:true}).eq("organization_id",org.id),
+    db.from("company_subscriptions").select("id",{count:"exact",head:true}).eq("organization_id",org.id),
+    db.from("vehicle_payment_submissions").select("id",{count:"exact",head:true}).eq("organization_id",org.id)
+   ]);
+   if(members.error||vehicles.error||subscriptions.error||payments.error)return send({error:"تعذر إكمال فحص سجلات إحدى المؤسسات. لم يتم تنفيذ أي تعديل."},500);
+   organizations.push({id:org.id,name:org.name,type:org.organization_type,approval_status:org.approval_status,other_members:members.count||0,vehicles:vehicles.count||0,subscriptions:subscriptions.count||0,payment_submissions:payments.count||0,ownership_action:(org.created_by===userId?(members.count||0)>0?"transfer_to_remaining_member":"preserve_org_and_archive_contact":"no_creator_change")});
+  }
+  const {count:employeeRequests,error:requestsError}=await db.from("employee_rental_requests").select("id",{count:"exact",head:true}).eq("employee_user_id",userId);
+  const {count:managedRequests,error:managedRequestsError}=await db.from("managed_sourcing_requests").select("id",{count:"exact",head:true}).eq("created_by",userId);
+  if(requestsError||managedRequestsError)return send({error:"تعذر فحص الطلبات المرتبطة بالحساب."},500);
+  return send({
+   success:true,preview_only:true,can_execute:false,
+   account:{user_id:userId,email:userResult.user.email||"",display_name:profile?.display_name||userResult.user.user_metadata?.display_name||"",created_at:userResult.user.created_at},
+   organizations,
+   related:{organization_count:organizations.length,employee_requests:employeeRequests||0,managed_sourcing_requests:managedRequests||0,vehicles:organizations.reduce((n:any,o:any)=>n+o.vehicles,0),subscriptions:organizations.reduce((n:any,o:any)=>n+o.subscriptions,0),payment_submissions:organizations.reduce((n:any,o:any)=>n+o.payment_submissions,0)},
+   safeguards:["لن تُحذف المؤسسات أو الاشتراكات أو إثباتات الدفع أو الطلبات أو المراسلات التاريخية.","إذا كان للحساب مؤسسة بلا أعضاء آخرين، تُحفظ المؤسسة وتُوقف الإعلانات وتُزال بيانات التواصل الشخصية فقط بعد اكتمال الأرشفة.","إذا كان للحساب مؤسسة لها أعضاء آخرون، تُنقل الملكية إلى عضو مؤهل قبل إنهاء العضوية.","يتطلب التنفيذ النهائي معاملة قاعدة بيانات ذرية وسجل عملية قابل للاستكمال؛ التنفيذ متوقف حاليًا."]
+  });
+ }
+
  if(body.action==="list_companies"){
   stage="list_companies";
   const {data:companies,error:companiesError}=await db.from("organizations").select("id,name").eq("organization_type","company").eq("approval_status","approved").order("name");
