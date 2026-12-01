@@ -73,19 +73,19 @@ The existing preview currently counts organizations, vehicles, company subscript
 
 ## Migration history reconciliation findings
 
-A fresh, normalized comparison was run on 2026-12-01 using the exact Git tree at branch head `da9c7395273ef7fe8df1a73856f70e7cef460b80` and the live Supabase migration ledger. Both sides were normalized by removing a leading 12- or 14-digit timestamp prefix before comparing names. This correction is important because one remote ledger name itself contains an embedded timestamp (`20261106190000_support_center_tickets`), which otherwise produces a false mismatch.
+A fresh, normalized comparison was run on 2026-12-01 using the exact Git tree at commit `4b5d6315cd35709267b0731300bf9a873dd2044c` and the live Supabase migration ledger. Both sides were normalized by removing a leading 12- or 14-digit timestamp prefix before comparing names. This correction is important because one remote ledger name itself contains an embedded timestamp (`20261106190000_support_center_tickets`), which otherwise produces a false mismatch.
 
 | Measure | Count |
 |---|---:|
 | Live remote migration ledger | 184 |
-| Branch SQL migration files | 117 |
+| Branch SQL migration files | 119 |
 | Names matching after normalization | 98 |
 | Matching names with the same version | 25 |
 | Matching names with different versions | 73 |
-| Local-only names | 19 |
+| Local-only names | 21 |
 | Remote-only names | 86 |
 
-The arithmetic reconciles: 98 + 86 = 184 remote entries; 98 + 19 = 117 local files.
+The arithmetic reconciles: 98 + 86 = 184 remote entries; 98 + 21 = 119 local files.
 
 ### All 73 name matches with version mismatches
 
@@ -190,8 +190,10 @@ The remaining 25 normalized-name matches have the same local and remote version.
 - `20261201181000_harden_push_subscription_identity.sql`
 - `20261201182000_remove_direct_vehicle_image_updates.sql`
 - `20261201183000_harden_organization_record_identity.sql`
+- `20261201184000_enforce_vehicle_registration_price_and_terms.sql`
+- `20261201185000_enforce_unique_active_suspended_account_reviews.sql`
 
-The first nine are legacy/non-hardening migrations. The final ten are the newly added branch-only security migrations. None of these ten security migrations has been applied to production.
+The first nine are legacy/non-hardening migrations. The final twelve are branch-only security/payment hardening migrations. None of these twelve hardening migrations has been applied to production.
 
 ### All 86 remote-only ledger entries
 
@@ -315,7 +317,7 @@ Two files have 12-digit rather than 14-digit prefixes:
 ### Reconciliation decision
 
 - Do not rename or renumber the 73 mismatched files yet. A same-name match is not proof that the SQL body in Git is the same body that ran remotely; changing the timestamp can falsely mark changed SQL as already applied.
-- Do not apply the 19 local-only files. The nine legacy files have mixed outcomes documented above; the ten hardening files are intentionally branch-only and require isolated validation.
+- Do not apply the 21 local-only files as a batch. The nine legacy files have mixed outcomes documented above; the twelve hardening files are intentionally branch-only and require isolated validation.
 - Do not run `db push`, `migration repair`, or manually insert/update migration ledger rows.
 - To close the remaining source-to-source gap, the exact original SQL for the 86 remote-only migrations and the 73 version-mismatched migrations must be recovered from the deployment source/history or the original migration repository. That SQL is not exposed by the available Supabase migration-list API. Without it, any claim of byte-for-byte full reconciliation would be false.
 - The live schema has been inspected read-only. No production migration, policy, row, payment, or account was changed during this reconciliation.
