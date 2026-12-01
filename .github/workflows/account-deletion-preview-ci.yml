@@ -29,3 +29,5 @@ jobs:
           deno-version: v2.x
       - name: Check Edge Function types
         run: cd supabase/functions/admin-managed-accounts && deno check index.ts
+      - name: Test deletion fail-closed guard
+        run: cd supabase/functions/admin-managed-accounts && deno test guard_test.ts
