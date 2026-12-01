@@ -445,3 +445,18 @@ The branch contains migrations that remove these three direct customer UPDATE po
 The same live policy review confirms that customer proof-update policies on `managed_sourcing_requests`, `managed_sourcing_subscriptions`, and `vehicle_promotions` are distinct from platform-admin UPDATE policies. The latter two customer proof paths need the branch-only column guards already documented; the former has an existing lifecycle/proof guard.
 
 No production policy or row was changed during this review.
+
+
+## Expanded account-deletion preview audit (2026-12-01)
+
+The branch-only `delete_preview` action was expanded after another live read-only catalog pass:
+
+- It now checks 62 public reference columns across account, organization, employee, notification, support, payment, vehicle, review, and sourcing tables. All 62 table/column pairs were checked against live `information_schema.columns`; no missing column was found.
+- It classifies references by their live foreign-key action: `CASCADE`, `SET NULL`, the `managed_sourcing_requests.results_published_by` `NO ACTION` blocker, and two non-FK retention references (`legal_consent_audit.user_id` and `deleted_account_archives.user_id`).
+- It reports nonzero reference counts and the exact blocking-reference counts in the admin preview UI. It batches the read-only count requests in groups of eight rather than issuing all checks concurrently.
+- It deliberately does not query `storage.objects` through PostgREST because the Storage schema is not guaranteed to be exposed through the normal client API. The preview explicitly states that storage ownership/path inventory is not included and must be performed separately through an authorized Storage Admin route. This avoids making the preview fail because of an unsupported schema REST request.
+- The live `managed_sourcing_requests.results_published_by` NO ACTION FK currently has zero non-null rows. The live `legal_consent_audit` table contains 7 rows and `deleted_account_archives` contains 4 rows; both are retained UUID references without an Auth FK and must be included in any eventual privacy/retention plan.
+
+The preview remains explicitly `preview_only=true`, `can_execute=false`, and `scope_complete=false`. It is still not a complete deletion preflight: Auth-internal records, storage objects and path variants, free-text/JSON references, organization/vehicle dependent data, and a durable archive/job ledger still require separate inventory and a tested atomic deletion design. No account was deleted and no Edge Function was deployed.
+
+A CI job was added to run `deno check index.ts` for `supabase/functions/admin-managed-accounts` on the PR. The new workflow run had not yet appeared at the time of this audit; do not treat the new Edge Function code as typechecked until that job completes successfully.
