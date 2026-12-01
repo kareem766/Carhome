@@ -360,43 +360,5 @@ Deno.serve(async(req:Request)=>{
  if(body.action==="delete"){
   return send({error:"تم إيقاف الحذف النهائي مؤقتًا لحماية بيانات المستخدمين والمؤسسات. لم يتم حذف أي بيانات. استخدم إيقاف الحساب لحجب الوصول، وسيُتاح الحذف بعد استكمال آلية حذف آمنة تشمل جميع السجلات والملفات المرتبطة."},409);
  }
- if(body.action==="delete"){
-  const {data:memberships}=await db.from("organization_memberships").select("organization_id,role").eq("user_id",userId);
-  const {data:createdOrgs}=await db.from("organizations").select("id").eq("created_by",userId);
-  const orgIds=[...new Set([...(memberships||[]).map(m=>m.organization_id),...(createdOrgs||[]).map(o=>o.id)])];
-  for(const orgId of orgIds){
-   const {data:otherMembers,error:memberError}=await db.from("organization_memberships").select("user_id").eq("organization_id",orgId).neq("user_id",userId);
-   if(memberError)return send({error:"تعذر التحقق من أعضاء المؤسسة قبل الحذف."},500);
-   if((otherMembers||[]).length){
-    const wasOwner=(memberships||[]).some(m=>m.organization_id===orgId&&m.role==="owner");
-    if(wasOwner)await db.from("organization_memberships").update({role:"owner"}).eq("organization_id",orgId).eq("user_id",otherMembers![0].user_id);
-    await db.from("organizations").update({created_by:otherMembers![0].user_id}).eq("id",orgId).eq("created_by",userId);
-    await db.from("organization_memberships").delete().eq("organization_id",orgId).eq("user_id",userId);
-    continue;
-   }
-   const [{data:images},{data:payments},{data:org}]=await Promise.all([
-    db.from("vehicle_images").select("storage_path").eq("organization_id",orgId),
-    db.from("vehicle_payment_submissions").select("proof_path").eq("organization_id",orgId),
-    db.from("organizations").select("logo_path").eq("id",orgId).maybeSingle()
-   ]);
-   const vehiclePaths=(images||[]).map(x=>x.storage_path).filter(Boolean);
-   const proofPaths=(payments||[]).map(x=>x.proof_path).filter(Boolean);
-   if(vehiclePaths.length){const {error}=await db.storage.from("vehicle-images").remove(vehiclePaths);if(error)return send({error:"تعذر حذف صور سيارات المؤسسة، لم يكتمل حذف الحساب."},500);}
-   if(proofPaths.length){const {error}=await db.storage.from("payment-proofs").remove(proofPaths);if(error)return send({error:"تعذر حذف مستندات الدفع، لم يكتمل حذف الحساب."},500);}
-   if(org?.logo_path){const {error}=await db.storage.from("organization-logos").remove([org.logo_path]);if(error)return send({error:"تعذر حذف شعار المؤسسة، لم يكتمل حذف الحساب."},500);}
-   const {error:subsError}=await db.from("company_subscriptions").delete().eq("organization_id",orgId);
-   if(subsError)return send({error:"تعذر حذف سجل اشتراكات المؤسسة، لم يكتمل حذف الحساب."},500);
-   const {error:orgError}=await db.from("organizations").delete().eq("id",orgId);
-   if(orgError)return send({error:"تعذر حذف بيانات المؤسسة المرتبطة بالحساب: "+orgError.message},500);
-  }
-  await db.from("organization_memberships").delete().eq("user_id",userId);
-  await db.from("platform_notifications").delete().eq("user_id",userId);
-  await db.from("admin_managed_account_passwords").delete().eq("user_id",userId);
-  await db.from("profiles").delete().eq("id",userId);
-  const {error:deleteError}=await db.auth.admin.deleteUser(userId);
-  if(deleteError)return send({error:"تعذر حذف حساب الدخول: "+deleteError.message},500);
-  return send({success:true,message:"تم حذف الحساب نهائيًا والبيانات التابعة للمؤسسات التي لا تضم أعضاء آخرين."});
- }
-
  return send({error:"الإجراء المطلوب غير معروف."},400);
 });
