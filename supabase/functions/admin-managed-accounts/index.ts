@@ -236,7 +236,6 @@ Deno.serve(async(req:Request)=>{
   const blockerReferences=referenceResults.filter((r)=>r.delete_rule==="NO_ACTION_BLOCKER"&&r.count>0);
   const cascadeReferences=referenceResults.filter((r)=>r.delete_rule==="CASCADE"&&r.count>0);
   const retentionReferences=referenceResults.filter((r)=>r.delete_rule==="NO_FK_RETENTION"&&r.count>0);
-  const storageObjectCount=storageResults.reduce((n,r)=>n+r.count,0);
   return send({
    success:true,preview_only:true,can_execute:false,scope_complete:false,
    coverage_warning:"تم توسيع الفحص ليشمل مراجع المفاتيح الخارجية وسجلات الاحتفاظ وملكية ملفات التخزين، لكنه لا يفحص كل JSON أو النصوص الحرة أو سجلات Auth الداخلية أو كل مسارات الملفات؛ لذلك تظل المعاينة غير مكتملة ولا تسمح بتنفيذ الحذف.",
