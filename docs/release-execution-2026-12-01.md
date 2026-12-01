@@ -49,3 +49,7 @@ The source files in this branch were renamed to match the exact version and name
 ## Change safety
 
 This rollout made schema/policy/function changes only through the 12 named migrations. It did not deploy new Edge Function versions, execute account deletion, change payment gateway credentials, or mutate user/payment business records.
+
+## Post-migration trigger smoke tests
+
+A single read-only-in-effect transactional SQL probe exercised real existing test rows under simulated non-admin `auth.uid()` claims. It verified that customer-side tampering is rejected for employee request details, company subscription amount, notification preference ownership, push subscription ownership, vehicle registration expiry, and organization creator identity; allowed employee cancellation, subscription proof-only update, preference toggle, and push user-agent refresh paths were accepted. The probe deliberately raised a rollback sentinel and caught it so every test write and downstream trigger effect was rolled back. The SQL call completed without error. This is database-trigger smoke coverage, not a substitute for authenticated browser end-to-end testing.
