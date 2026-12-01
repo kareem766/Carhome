@@ -66,19 +66,6 @@ Deno.serve(async (req: Request) => {
       auth: { autoRefreshToken: false, persistSession: false },
     });
 
-    const { data: existingRequest, error: existingError } = await admin
-      .from("public_support_requests")
-      .select("request_code,status")
-      .eq("account_email", accountEmail)
-      .in("status", ["open", "in_progress"])
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    if (existingError) throw existingError;
-    if (existingRequest) {
-      return reply({ success: true, pending: true, reference: existingRequest.request_code, status: existingRequest.status });
-    }
-
     const ipHash = await hashIp(clientIp, serviceRoleKey);
     const { data: ipAllowed, error: ipRateError } = await admin.rpc("consume_public_support_ip_limit", {
       p_ip_hash: ipHash,
