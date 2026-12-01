@@ -60,3 +60,48 @@ A targeted GitHub commit search for the known account-history migration subject 
 - No Edge Function was deployed.
 - No PR merge or production deployment was performed.
 - The account-deletion preview remains preview-only and incomplete; do not expose an executable delete action until Storage, durable history, free-text/JSON references, and an atomic retention-aware deletion design have been tested in an isolated environment.
+
+
+## Security Advisor and function review (live, read-only)
+
+The Supabase Security Advisor snapshot returned:
+- 35 SECURITY DEFINER functions callable by authenticated users; none of the scanned SECURITY DEFINER functions was executable by anon.
+- 5 RLS-enabled tables with no user policies. Live grants show anon/authenticated have no SELECT privilege on these tables; service_role has SELECT. They are internal tables (password-management metadata, alert-match cache, deletion archive, notification outbox, catalog impressions). This is not a user-facing RLS bypass; retain the restricted grants and verify write grants separately when changing them.
+- 1 extension warning: pg_net is installed in public. Do not move it blindly; extension relocation can break dependencies and scheduled/network jobs. Inspect extension support and dependent objects before any migration.
+
+The only public view found is public_platform_settings, and it has reloption security_invoker=true. It is SELECT-granted to anon and authenticated; review its selected columns and underlying RLS/grants whenever its schema changes.
+
+### SECURITY DEFINER callable by authenticated
+
+The advisor reports 35 functions exposed as authenticated RPC endpoints. The scan found zero anon execution grants. Many are intentional application RPCs and include auth.uid()/organization membership or platform-admin checks in the function body. They must not be blanket-revoked because the UI depends on them. The following classes are particularly sensitive and remain subject to per-function review:
+- company invitations and membership administration
+- rental-offer and vehicle-offer transitions
+- managed-sourcing dispatch, payment verification, and result publication
+- vehicle update and catalog metrics/impression endpoints
+- admin review-file audit and discount-code preview
+
+A read-only source review confirmed explicit identity/role checks in representative high-impact functions (managed-sourcing dispatch/result publication, company invitation/membership functions, and company vehicle offers). Continue reviewing every remaining RPC, including boundary cases, membership ambiguity, argument ownership, and concurrency. No live function grants were changed.
+
+### Registration fee consistency finding
+
+Live values in platform_settings are currently 150 EGP for both owner and fleet-supplier vehicle registration. However, the live owner-fee column default remains 300, and the currently deployed preview_discount_code function still has a COALESCE fallback of 300. That is a latent regression if the setting is absent or a row is recreated.
+
+The existing branch migration 20261201184000 already corrects both:
+- owner_vehicle_monthly_fee_egp default becomes 150
+- the discount preview and payment trigger fallback use 150 for owners
+- allowed registration periods are constrained to 1, 3, 6, or 12 months
+
+This migration remains branch-only and is not applied to production. The migration was further hardened in the branch: both apply_discount_code_to_payment() and preview_discount_code() now use an empty search_path. Their relation and auth references are explicitly schema-qualified, and built-in functions resolve through pg_catalog. This reduces object-shadowing risk without changing their intended RPC grants. It must still be applied and functionally tested in an isolated database before release.
+
+### View and internal-table findings
+
+- public_platform_settings is already security_invoker=true.
+- The five RLS-enabled/no-policy tables are not granted to anon or authenticated; service_role has SELECT. Their policy-free status is intentional for internal server-side use unless application grants change.
+- pg_net in public remains an advisor warning requiring dependency-aware review.
+
+## Verification and safety boundary
+
+- The live inspection was read-only.
+- Branch migration 20261201184000 was updated to pin two SECURITY DEFINER functions to an empty search_path; the change is not deployed.
+- No account, payment, Storage object, row, production function, grant, extension, policy, or schema was changed.
+- No migration was applied, no Edge Function was deployed, and no PR was merged.
