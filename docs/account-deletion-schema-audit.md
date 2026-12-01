@@ -126,3 +126,8 @@ A second read-only catalog pass was performed after the original audit. It confi
 Important limitation: the heuristic only covers UUID columns whose names match those patterns. It is not proof that no other opaque UUID, JSON, text, storage path, or external-system reference can identify or point to the account. The deletion preflight must combine live FK introspection with application-schema review, storage inventory, and explicit handling of non-FK identifiers.
 
 The current Supabase linter also reports warning-level findings for authenticated-executable SECURITY DEFINER functions and multiple permissive RLS policies. The function catalog inspection found the listed authenticated-executable SECURITY DEFINER routines include textual auth.uid() checks; this is only a coarse static signal, not a proof of correct authorization or safe search_path for each routine. Review each routine's complete definition, grants, search_path, and authorization branches before changing any grants or policies. No broad revocation or RLS rewrite should be made from linter warnings alone.
+
+
+## Public support intake privacy follow-up
+
+The public suspended-account support intake no longer performs a pre-insert lookup that returned an existing request's reference and status solely from the submitted account email. That lookup could act as an email-based request-existence oracle even after the dedicated status action was removed. Intake now proceeds through the existing per-contact-email and per-account-email rate limits and does not disclose prior request state. CAPTCHA and trusted IP-based throttling remain outstanding launch protections.
