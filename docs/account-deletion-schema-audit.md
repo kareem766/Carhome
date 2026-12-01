@@ -111,3 +111,18 @@ These collisions and timestamp discrepancies mean a simple rename or `migration 
 - The preview action has not been deployed or interactively tested.
 - The subscription trigger migration has not been validated on an isolated database.
 - The final deletion engine does not exist yet; keep the production 503 guard active.
+
+
+## Follow-up live catalog verification (2026-12-01)
+
+A second read-only catalog pass was performed after the original audit. It confirms the distinction between the 14 public NOT NULL CASCADE constraints and the wider set of nullable actor/reference FKs:
+
+- The 14 public CASCADE constraints listed above remain present and are all NOT NULL.
+- The wider FK inventory also includes nullable SET NULL actor columns across administrative audit/settings, plans, company subscriptions, conversations, discounts, employee requests/offers, managed-sourcing actions/notes/offers/requests/subscriptions/updates, messages, organization invitations, organizations, banners, platform settings/notifications, rental records, provider submissions, vehicle images/offers/payments/promotions/review events/feedback, and vehicles.
+- managed_sourcing_requests.results_published_by remains the nullable NO ACTION blocker.
+- The catalog also reports Auth-owned internal CASCADE references in auth.identities, MFA factors/recovery sets, OAuth consents, one-time tokens, sessions, and WebAuthn credentials/challenges. These are Auth-internal cleanup relationships; they do not replace the required review of application-owned public rows.
+- A heuristic inventory of public UUID columns with user/actor/owner/creator/reviewer/publisher-style names and no FK found: deleted_account_archives.deleted_by, deleted_account_archives.user_id, and legal_consent_audit.user_id. The latter two are NOT NULL. These fields require explicit retention/anonymization treatment; the archive's deleted_by value is not referentially protected either.
+
+Important limitation: the heuristic only covers UUID columns whose names match those patterns. It is not proof that no other opaque UUID, JSON, text, storage path, or external-system reference can identify or point to the account. The deletion preflight must combine live FK introspection with application-schema review, storage inventory, and explicit handling of non-FK identifiers.
+
+The current Supabase linter also reports warning-level findings for authenticated-executable SECURITY DEFINER functions and multiple permissive RLS policies. The function catalog inspection found the listed authenticated-executable SECURITY DEFINER routines include textual auth.uid() checks; this is only a coarse static signal, not a proof of correct authorization or safe search_path for each routine. Review each routine's complete definition, grants, search_path, and authorization branches before changing any grants or policies. No broad revocation or RLS rewrite should be made from linter warnings alone.
