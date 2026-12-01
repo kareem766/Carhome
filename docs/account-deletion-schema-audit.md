@@ -355,7 +355,7 @@ The live database also confirms `authenticated` and `anon` cannot CREATE objects
 
 - Security critical findings: 0.
 - Health warning findings: 0.
-- Security warning findings include leaked-password protection disabled and 35 authenticated SECURITY DEFINER RPCs.
+- Security warning findings include leaked-password protection disabled, 35 authenticated SECURITY DEFINER RPCs, and the `pg_net` extension installed in the `public` schema. The extension was not moved because changing its schema without tracing all dependent functions/triggers could disrupt runtime behavior.
 - Performance warning findings include 44 multiple-permissive-policy combinations. Many are intentional combinations of a narrowly scoped customer policy with an admin `ALL` policy; consolidate only after proving access equivalence.
 
 Leaked-password protection is still disabled. The connected Supabase tools do not expose the Auth security-settings mutation needed to enable it, so it has not been changed. This remains a dashboard configuration task before launch.
