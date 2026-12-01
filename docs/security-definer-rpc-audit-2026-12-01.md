@@ -87,7 +87,7 @@ The 9 `app_private` trigger functions have default PUBLIC EXECUTE ACLs. API role
 ## Final status
 
 - Read-only catalog review completed for all 46 functions returned by the live authenticated SECURITY DEFINER catalog query.
-- No production changes made.
-- No migration applied and no function replaced.
-- Findings F1–F9 are recorded as hardening/business-integrity follow-ups; F2 already has a branch-side correction awaiting the existing migration review.
+- The registration-fee/search-path correction in finding F2 was applied to production by migration version `20261201172723` on 2026-12-01.
+- The other findings F1 and F3–F9 remain documented follow-ups; no blanket EXECUTE revocation or broad function rewrite was performed.
+- Twelve platform-hardening migrations were applied individually; see `docs/release-execution-2026-12-01.md`.
 - Static inspection only: no adversarial runtime tests were run because the live app uses production Supabase and no isolated test database is available.
