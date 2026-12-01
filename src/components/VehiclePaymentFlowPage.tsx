@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
-import { CalendarDays, CheckCircle2, ClipboardCheck, CreditCard, Landmark, LockKeyhole, LoaderCircle, ShieldCheck, Smartphone, UploadCloud, WalletCards } from 'lucide-react'
+import { CalendarDays, CheckCircle2, ClipboardCheck, CreditCard, Landmark, LockKeyhole, LoaderCircle, ShieldCheck, Smartphone, UploadCloud, CarFront } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { createMyCarCheckout } from './PaymentMethodChoice'
 
@@ -139,7 +139,7 @@ export default function VehiclePaymentFlowPage() {
   return <main dir="rtl" className="min-h-screen bg-[#eef3ff] px-0 py-0">
     <section className="mx-auto min-h-screen w-full max-w-2xl overflow-hidden rounded-none border border-white/70 bg-white shadow-[0_25px_90px_-35px_rgba(4,29,67,.35)] ring-1 ring-slate-900/5 sm:rounded-[2rem]">
       <header className="relative isolate overflow-hidden bg-[linear-gradient(118deg,#002c63_0%,#063d7b_48%,#002653_100%)] px-5 pb-7 pt-5 text-white">
-        <div className="pointer-events-none absolute -left-12 -top-20 h-52 w-52 rounded-full border-[18px] border-orange-400/90"/>
+        <div className="pointer-events-none absolute -left-12 -top-20 h-52 w-52 rounded-full border-[18px] border-orange-400/90"/><CarFront size={132} className="pointer-events-none absolute bottom-1 left-8 text-white opacity-[.08]"/>
         <div className="relative flex items-center justify-between gap-3">
           <div className="flex items-center gap-3"><img src="https://bxmfykzckjoecvpoqlag.supabase.co/storage/v1/object/public/platform-assets/branding/logo-1792916619080.png" alt="My Car عربيتي" className="h-12 w-12 rounded-xl border border-white/20 bg-white/10 p-1 object-contain"/><div><p className="text-xl font-black"><span className="text-cyan-300">عربيتي</span> My Car</p><p className="mt-1 text-xs font-semibold text-blue-100">منصة مالك السيارة</p></div></div>
           <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-white/35 bg-white/10 text-white"><CreditCard size={26}/></span>
