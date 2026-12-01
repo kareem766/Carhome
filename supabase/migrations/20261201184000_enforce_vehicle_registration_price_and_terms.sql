@@ -18,7 +18,7 @@ CREATE OR REPLACE FUNCTION public.apply_discount_code_to_payment()
  RETURNS trigger
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public', 'auth', 'pg_temp'
+ SET search_path TO ''
 AS $function$
 declare
   v_code public.discount_codes%rowtype;
@@ -86,7 +86,7 @@ CREATE OR REPLACE FUNCTION public.preview_discount_code(p_code text, p_service t
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public', 'auth', 'pg_temp'
+ SET search_path TO ''
 AS $function$
 declare
  v_code public.discount_codes%rowtype;
