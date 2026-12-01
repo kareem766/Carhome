@@ -1,7 +1,7 @@
 # My Car account-deletion schema audit
 
 Date: 2026-12-01  
-Scope: read-only inspection of the live Supabase catalog for project `bxmfykzckjoecvpoqlag`, plus review of PR #269 at commit `2c18952a684d1273bb56f1adfa487369177c4dd8`.
+Scope: read-only inspection of the live Supabase catalog for project `bxmfykzckjoecvpoqlag`, plus review of PR #269 at the current hardening branch head.
 
 ## Safety status
 
@@ -141,3 +141,17 @@ Branch-only migration `20261201143000_harden_customer_payment_proof_updates.sql`
 
 
 The same follow-up migration also adds two vehicle integrity guards after the live `vehicles` policies/triggers review: non-admin clients cannot set or extend `registration_expires_at` (a paid entitlement) on insert/update, and cannot reassign `organization_id` after registration. The existing insert policy already requires new vehicles to start with `payment_status='pending'` and a pending review state; the existing vehicle trigger also protects review/payment status changes. These new guards leave vehicle descriptive-field editing available while preserving paid expiry and organization ownership. They are branch-only and still require isolated database validation before release.
+
+
+## Further UPDATE-policy review (2026-12-01)
+
+A complete read-only pass over public UPDATE/ALL policies and relevant triggers identified the following status:
+
+- `vehicle_payment_submissions` has no customer UPDATE policy; the live UPDATE path is restricted to platform administrators. This is intentional for the current manual review flow.
+- `organizations_update_creator` allows the creator to update their organization row. Existing triggers already protect `organization_type` and `approval_status`, but did not explicitly protect the primary key and creator/creation metadata.
+- Branch-only migration `20261201183000_harden_organization_record_identity.sql` adds a SECURITY DEFINER BEFORE UPDATE trigger with an empty search_path. It blocks customer-side changes to `id`, `created_by`, and `created_at`, while preserving the current admin workflow and normal organization detail edits. This migration has not been applied to production or validated on an isolated database.
+- The live production catalog still shows the existing broad customer UPDATE policies for `rental_offers` and `vehicle_images`. The PR branch removes the customer UPDATE policies after confirming the current UI does not depend on direct row updates. Those branch changes are not active in production until a separately reviewed/reconciled release.
+- `managed_sourcing_requests` has a live BEFORE UPDATE guard that limits company members to the quote-approval transition or payment-reference/proof fields, while admin/service-role paths remain separate. The row lifecycle guard separately prevents starting the search before payment/subscription requirements are met.
+- Existing guards on company subscriptions, managed-sourcing subscriptions, vehicle promotions, vehicles, employee rental requests, notifications, notification preferences, company vehicle alerts, and push subscriptions are represented in branch-only migrations described above. None should be treated as active production protection until validated and released.
+
+No write-path, payment, account deletion, or destructive operation was executed during this catalog review.
