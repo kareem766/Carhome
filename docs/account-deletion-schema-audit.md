@@ -459,4 +459,9 @@ The branch-only `delete_preview` action was expanded after another live read-onl
 
 The preview remains explicitly `preview_only=true`, `can_execute=false`, and `scope_complete=false`. It is still not a complete deletion preflight: Auth-internal records, storage objects and path variants, free-text/JSON references, organization/vehicle dependent data, and a durable archive/job ledger still require separate inventory and a tested atomic deletion design. No account was deleted and no Edge Function was deployed.
 
-A CI job was added to run `deno check index.ts` for `supabase/functions/admin-managed-accounts` on the PR. The new workflow run had not yet appeared at the time of this audit; do not treat the new Edge Function code as typechecked until that job completes successfully.
+A dedicated CI workflow now runs `deno check index.ts` and a static Deno test for the deletion guard. Both passed on the latest checked run. The test verifies exactly one `delete` action branch exists, returns HTTP 409 before any write, and contains no database/Auth deletion calls. The frontend production build was still running at the time of this documentation update.
+
+
+### Production delete-action guard confirmation
+
+The deployed `admin-managed-accounts` Edge Function is version 35. Its live source contains an explicit `delete` action guard that immediately returns HTTP 409 before the legacy deletion block. The legacy block remains in the deployed source after that unconditional return, so it is unreachable through this action as currently deployed. The branch version keeps the same fail-closed HTTP 409 response and removes the unreachable legacy delete block entirely. The new static test protects that invariant. No Edge Function was deployed during this work.
