@@ -131,3 +131,10 @@ The current Supabase linter also reports warning-level findings for authenticate
 ## Public support intake privacy follow-up
 
 The public suspended-account support intake no longer performs a pre-insert lookup that returned an existing request's reference and status solely from the submitted account email. That lookup could act as an email-based request-existence oracle even after the dedicated status action was removed. Intake now proceeds through the existing per-contact-email and per-account-email rate limits and does not disclose prior request state. CAPTCHA and trusted IP-based throttling remain outstanding launch protections.
+
+
+## Additional payment-update authorization review
+
+A read-only review of the live UPDATE policies found that the policies for `managed_sourcing_subscriptions` and `vehicle_promotions` constrained the row's review/payment state and proof-path prefix, but did not by themselves restrict which other columns the submitting customer could change. Unlike `managed_sourcing_requests`, these two tables had no BEFORE UPDATE trigger enforcing proof-only customer edits. This is a real defense-in-depth gap: a customer could attempt to change other fields while keeping the row inside the policy's WITH CHECK conditions.
+
+Branch-only migration `20261201143000_harden_customer_payment_proof_updates.sql` adds SECURITY DEFINER BEFORE UPDATE guards with an empty search_path. For non-admin authenticated users, it permits only `proof_path` and `updated_at` changes while the row remains in the expected pending/submitted state, and enforces the user/id-specific storage path. Platform admins and trusted service-role operations retain their intended update path. The migration has NOT been applied to production or tested on an isolated database; it must remain a release blocker until validated in an isolated disposable environment and reconciled with migration history.
