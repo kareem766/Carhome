@@ -101,7 +101,7 @@ export default function AdminDashboardPage() {
  const toneClasses: Record<string, string> = { blue: 'bg-blue-50 text-blue-700 ring-blue-100', cyan: 'bg-cyan-50 text-cyan-700 ring-cyan-100', violet: 'bg-violet-50 text-violet-700 ring-violet-100', amber: 'bg-amber-50 text-amber-700 ring-amber-100', emerald: 'bg-emerald-50 text-emerald-700 ring-emerald-100', rose: 'bg-rose-50 text-rose-700 ring-rose-100' }
  return <main dir="rtl" className="min-h-screen bg-[#f3f7fc] text-slate-900">
   <div className="mx-auto max-w-[1680px] px-3 py-4 sm:px-6 lg:px-8">
-   <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-4 py-3 shadow-sm sm:px-5">
+   <header className="mc-unified-platform-header mc-admin-workspace-header flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-4 py-3 shadow-sm sm:px-5">
     <PlatformBrand />
     <div className="flex items-center gap-2"><span className="hidden rounded-full bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700 sm:inline-flex sm:items-center sm:gap-2"><span className="h-2 w-2 rounded-full bg-emerald-500"/>مركز الإدارة</span><button onClick={() => void load()} disabled={loading} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 px-3 text-sm font-bold hover:bg-slate-50 disabled:opacity-50"><RefreshCw size={16} className={loading ? 'animate-spin' : ''}/> تحديث</button><AccountNotifications /></div>
    </header>
