@@ -7,6 +7,7 @@ import PlatformErrorBoundary from './components/PlatformErrorBoundary'
 import PlatformGlobalFooter from './components/PlatformGlobalFooter'
 import './index.css'
 import './company-cards.css'
+import './premium-workspace-chrome.css'
 
 registerSW({ immediate: true })
 
