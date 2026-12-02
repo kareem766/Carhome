@@ -570,7 +570,6 @@ export default function App() {
               return
             }
             image.dataset.fallbackApplied = 'true'
-            setHomePreloadCount(0)
             setHomeImageUrls(current => current.map((url, itemIndex) => itemIndex === index ? HOME_CARD_FALLBACK : url))
           }}
         />)}
