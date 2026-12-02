@@ -768,7 +768,9 @@ main :is(div, section, article)[class*="bg-blue-800"][class*="rounded-"],
 main :is(div, section, article)[class*="bg-blue-900"][class*="rounded-"],
 main :is(div, section, article)[class*="bg-indigo-700"][class*="rounded-"],
 main :is(div, section, article)[class*="bg-[#102b47]"][class*="rounded-"],
-main :is(div, section, article)[class*="from-[#102b47]"][class*="rounded-"] {
+main :is(div, section, article)[class*="from-[#102b47]"][class*="rounded-"],
+main :is(div, section, article)[class*="bg-[#071d3d]"][class*="rounded-"],
+main :is(div, section, article)[class*="from-[#071d3d]"][class*="rounded-"] {
   background-color: var(--mc-brand-blue) !important;
   background-image:
     radial-gradient(circle at 100% 0%, rgba(249,115,22,.20), transparent 36%),
@@ -784,7 +786,10 @@ main :is(div, section, article)[class*="bg-blue-700"][class*="rounded-"] :is(.te
 main :is(div, section, article)[class*="bg-blue-800"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
 main :is(div, section, article)[class*="bg-blue-900"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
 main :is(div, section, article)[class*="bg-indigo-700"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
-main :is(div, section, article)[class*="bg-[#102b47]"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800) {
+main :is(div, section, article)[class*="bg-[#102b47]"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+main :is(div, section, article)[class*="from-[#102b47]"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+main :is(div, section, article)[class*="bg-[#071d3d]"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+main :is(div, section, article)[class*="from-[#071d3d]"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800) {
   color: #f8fbff !important;
   -webkit-text-fill-color: #f8fbff !important;
 }
