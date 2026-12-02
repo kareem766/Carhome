@@ -3072,3 +3072,39 @@ main button.mc-payment-confirm-button:disabled {
   -webkit-text-fill-color: #ffffff !important;
   opacity: .58;
 }
+
+
+/* Consistent payment submit state across every package and manual-payment flow. */
+main button.mc-payment-submit-button {
+  background: linear-gradient(105deg, #f97316 0%, #fb923c 52%, #f59e0b 100%) !important;
+  background-color: #f97316 !important;
+  background-image: linear-gradient(105deg, #f97316 0%, #fb923c 52%, #f59e0b 100%) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  opacity: 1 !important;
+  filter: none;
+  transition: opacity 180ms ease, filter 180ms ease, box-shadow 180ms ease, background 180ms ease;
+}
+main button.mc-payment-submit-button :is(span, strong, svg) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+main button.mc-payment-submit-button:disabled {
+  background: linear-gradient(105deg, #fdba74 0%, #fed7aa 52%, #fcd34d 100%) !important;
+  background-color: #fdba74 !important;
+  background-image: linear-gradient(105deg, #fdba74 0%, #fed7aa 52%, #fcd34d 100%) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  opacity: .52 !important;
+  filter: saturate(.78);
+  box-shadow: none !important;
+}
+main button.mc-payment-submit-button:disabled :is(span, strong, svg) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+main button.mc-payment-submit-button:hover:not(:disabled) {
+  background: linear-gradient(105deg, #ea580c 0%, #f97316 52%, #d97706 100%) !important;
+  background-color: #ea580c !important;
+  background-image: linear-gradient(105deg, #ea580c 0%, #f97316 52%, #d97706 100%) !important;
+}
