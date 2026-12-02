@@ -3362,3 +3362,88 @@ header.mc-supplier-topbar > * > * {
 }
 
 /* Deployment refresh: keep this branch's latest premium chrome build in sync with Vercel. */
+
+
+/* Navigation clarity repair: stronger tab contrast on premium dark workspace chrome.
+   Scoped to authenticated workspace navigation; the public homepage remains untouched. */
+.mc-owner-main-links {
+  background: transparent !important;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.mc-owner-main-link,
+.mc-platform-page-nav a,
+.mc-platform-page-nav--supplier a,
+.mc-platform-page-nav--employee a,
+.mc-supplier-navigation-link {
+  color: #f8fbff !important;
+  background: rgba(255,255,255,.14) !important;
+  border: 1px solid rgba(255,255,255,.30) !important;
+  text-shadow: 0 1px 1px rgba(0,0,0,.18);
+  opacity: 1 !important;
+  font-weight: 900 !important;
+}
+.mc-owner-main-link:hover,
+.mc-platform-page-nav a:hover,
+.mc-platform-page-nav--supplier a:hover,
+.mc-platform-page-nav--employee a:hover,
+.mc-supplier-navigation-link:hover {
+  color: #ffffff !important;
+  background: rgba(255,255,255,.23) !important;
+  border-color: rgba(255,190,75,.9) !important;
+}
+.mc-owner-main-link.is-active,
+.mc-owner-main-link[aria-current="page"],
+.mc-platform-page-nav a.is-active,
+.mc-platform-page-nav--supplier a.is-active,
+.mc-platform-page-nav--employee a.is-active,
+.mc-supplier-navigation-link.is-active {
+  color: #172b42 !important;
+  -webkit-text-fill-color: #172b42 !important;
+  background: linear-gradient(135deg,#ffd477 0%,#f5a623 100%) !important;
+  border: 1px solid #ffe1a3 !important;
+  box-shadow: inset 0 -2px 0 rgba(111,65,0,.18), 0 4px 12px rgba(0,0,0,.18) !important;
+  text-shadow: none !important;
+}
+.mc-owner-main-link.is-active svg,
+.mc-owner-main-link[aria-current="page"] svg {
+  color: #172b42 !important;
+  opacity: 1 !important;
+}
+.mc-platform-page-nav::before {
+  color: #ffe0a1 !important;
+  background: rgba(255,173,10,.18) !important;
+  border-color: rgba(255,196,96,.62) !important;
+  text-shadow: none !important;
+}
+.mc-employee-nav-cta {
+  color: #172b42 !important;
+  -webkit-text-fill-color: #172b42 !important;
+  background: linear-gradient(135deg,#ffe0a1,#f5a623) !important;
+  border: 1px solid #ffe1a3 !important;
+  font-weight: 950 !important;
+}
+.mc-employee-nav-cta svg { color: #172b42 !important; }
+.mc-supplier-navigation {
+  background: linear-gradient(180deg,#0b2b49 0%,#071c33 100%) !important;
+}
+@media (max-width: 760px) {
+  .mc-owner-main-links,
+  .mc-platform-page-nav,
+  .mc-platform-page-nav--supplier,
+  .mc-platform-page-nav--employee,
+  .mc-supplier-navigation-inner {
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .mc-owner-main-link,
+  .mc-platform-page-nav a,
+  .mc-platform-page-nav--supplier a,
+  .mc-platform-page-nav--employee a,
+  .mc-supplier-navigation-link,
+  .mc-employee-nav-cta {
+    min-height: 44px !important;
+    padding-inline: .82rem !important;
+    font-size: .78rem !important;
+  }
+}
