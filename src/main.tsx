@@ -4,6 +4,7 @@ import { registerSW } from 'virtual:pwa-register'
 import App from './App'
 import NotificationOnboardingPrompt from './components/NotificationOnboardingPrompt'
 import PlatformErrorBoundary from './components/PlatformErrorBoundary'
+import PlatformGlobalFooter from './components/PlatformGlobalFooter'
 import './index.css'
 import './company-cards.css'
 
@@ -14,6 +15,7 @@ createRoot(document.getElementById('root')!).render(
     <PlatformErrorBoundary>
       <>
         <App />
+        <PlatformGlobalFooter />
         <NotificationOnboardingPrompt />
       </>
     </PlatformErrorBoundary>
