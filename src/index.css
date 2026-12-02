@@ -3144,3 +3144,26 @@ main button.mc-payment-submit-button:hover:not(:disabled) {
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
 }
+
+
+/* Final ad vehicle-card contrast contract: applies to standard and premium plans. */
+.mc-advertising-plans-main .mc-ad-vehicle-selection-card {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+.mc-advertising-plans-main .mc-ad-vehicle-selection-card :not(option) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+.mc-advertising-plans-main .mc-ad-vehicle-selection-card select,
+.mc-advertising-plans-main article.mc-ad-premium-plan-card :is(.bg-white, [class~="!bg-white"]) .mc-ad-vehicle-selection-card select {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background-color: #0b1f35 !important;
+  border-color: rgba(191, 219, 254, .65) !important;
+}
+.mc-advertising-plans-main .mc-ad-vehicle-selection-card select option {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+  background-color: #ffffff !important;
+}
