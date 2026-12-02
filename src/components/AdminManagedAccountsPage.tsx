@@ -107,7 +107,7 @@ export default function AdminManagedAccountsPage() {
   }
 
   return <main dir="rtl" className="min-h-screen bg-slate-50 px-3 py-5 sm:px-6"><div className="mx-auto max-w-7xl">
-    <div className="mb-5 flex items-center justify-between rounded-2xl border bg-white p-4 shadow-sm"><PlatformBrand/><span className="text-sm font-extrabold text-blue-800">مركز إدارة الحسابات</span></div>
+    <div className="mc-unified-platform-header mc-admin-workspace-header mb-5 flex items-center justify-between rounded-2xl border bg-white p-4 shadow-sm"><PlatformBrand/><span className="text-sm font-extrabold text-blue-800">مركز إدارة الحسابات</span></div>
     <AdminPageNavigation/>
     <section className="mt-6 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
       <div className="flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-3"><span className="grid h-12 w-12 place-items-center rounded-2xl bg-blue-50 text-blue-700"><Users size={23}/></span><div><h1 className="text-xl font-black text-slate-900 sm:text-2xl">إدارة حسابات المستخدمين</h1><p className="mt-1 text-sm text-slate-500">عرض الحسابات والتحكم في بياناتها وحالة الوصول وكلمات المرور.</p></div></div><button type="button" onClick={()=>void loadAccounts()} disabled={loading} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 px-3 text-sm font-bold text-slate-700 hover:bg-slate-50"><RefreshCw size={16} className={loading?"animate-spin":""}/> تحديث القائمة</button></div>
