@@ -447,3 +447,85 @@ header.mc-workspace-topbar.mc-company-topbar > div {
     font-size: .74rem !important;
   }
 }
+
+
+/* Restore the original single-row page switcher; polish the tabs, not a container card. */
+.mc-platform-page-nav,
+.mc-owner-main-links,
+.mc-company-mobile-nav {
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: .5rem !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin-top: .65rem !important;
+  padding: .25rem 0 .55rem !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  white-space: nowrap !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  scrollbar-width: none !important;
+  -webkit-overflow-scrolling: touch;
+}
+.mc-platform-page-nav::-webkit-scrollbar,
+.mc-owner-main-links::-webkit-scrollbar,
+.mc-company-mobile-nav::-webkit-scrollbar {
+  display: none !important;
+}
+.mc-platform-page-nav::before,
+.mc-owner-main-links::before {
+  content: none !important;
+  display: none !important;
+}
+.mc-platform-page-nav > a,
+.mc-owner-main-links > a,
+.mc-company-mobile-nav > a,
+.mc-company-mobile-more > summary {
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  flex: 0 0 auto !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: max-content !important;
+  max-width: none !important;
+  min-height: 42px !important;
+  padding: .58rem .95rem !important;
+  white-space: nowrap !important;
+  overflow: visible !important;
+  border-radius: 999px !important;
+  font-size: .8rem !important;
+  font-weight: 850 !important;
+  line-height: 1.2 !important;
+}
+.mc-platform-page-nav > a:hover,
+.mc-owner-main-links > a:hover,
+.mc-company-mobile-nav > a:hover {
+  transform: translateY(-1px);
+}
+@media (max-width: 760px) {
+  .mc-platform-page-nav,
+  .mc-owner-main-links,
+  .mc-company-mobile-nav {
+    gap: .42rem !important;
+    padding-block: .2rem .5rem !important;
+  }
+  .mc-platform-page-nav > a,
+  .mc-owner-main-links > a,
+  .mc-company-mobile-nav > a,
+  .mc-company-mobile-more > summary {
+    min-height: 40px !important;
+    padding: .52rem .78rem !important;
+    font-size: .76rem !important;
+  }
+}
