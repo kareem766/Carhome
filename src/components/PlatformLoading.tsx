@@ -11,6 +11,7 @@ const loadingRoutes: Array<[string, string]> = [
   ['/workspace/admin/payment-information', 'بيانات الدفع والتحويل'],
   ['/workspace/admin/subscription-plans', 'خطط الاشتراكات'],
   ['/workspace/admin/company-subscriptions', 'اشتراكات الشركات'],
+  ['/payment/checkout', 'تأكيد عملية الدفع'],
   ['/workspace/admin/discount-codes', 'أكواد الخصم'],
   ['/workspace/admin/advertising-plans', 'إدارة باقات الإعلانات'],
   ['/workspace/admin/communications', 'مركز الاتصالات'],
