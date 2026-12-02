@@ -421,7 +421,7 @@ export default function App() {
   }
 
   const path = window.location.pathname
-  const isWorkspaceLoadingRoute = path.startsWith('/workspace') || ['/assistant', '/messages'].includes(path)
+  const isWorkspaceLoadingRoute = path.startsWith('/workspace') || ['/assistant', '/messages', '/support', '/services', '/automotive-services'].includes(path)
   const loadingChrome = isWorkspaceLoadingRoute && (!authLoaded || Boolean(authUser))
     ? !authLoaded || !authUser
       ? <header dir="rtl" className="mc-unified-platform-header mc-loading-workspace-header"><a href="/" className="flex items-center gap-3 px-5 py-4 text-white"><span className="grid h-11 w-11 place-items-center rounded-xl border border-orange-300/50 bg-white/10 font-black">MC</span><span><strong className="block text-base font-black">My Car عربيتي</strong><small className="text-white/75">جارٍ تجهيز مساحة العمل</small></span></a></header>
