@@ -627,3 +627,76 @@ header.mc-workspace-topbar.mc-company-topbar > div {
   border-color: rgba(255,190,75,.55) !important;
   background: rgba(255,255,255,.08) !important;
 }
+
+
+/* Admin workspace topbars use the same approved owner-account premium chrome.
+   Keep the existing admin navigation/sidebar and all admin page actions intact. */
+.mc-admin-workspace-header {
+  position: relative !important;
+  isolation: isolate !important;
+  overflow: hidden !important;
+  min-width: 0;
+  color: #f8fbff !important;
+  background-color: #06264a !important;
+  background-image:
+    radial-gradient(ellipse at 92% 120%, rgba(255,151,35,.22) 0, rgba(255,151,35,.08) 23%, transparent 48%),
+    radial-gradient(ellipse at 8% 115%, rgba(28,116,203,.32) 0, transparent 42%),
+    linear-gradient(112deg, #002653 0%, #063b78 52%, #001e49 100%) !important;
+  border: 0 !important;
+  border-bottom: 2px solid rgba(255,151,35,.92) !important;
+  box-shadow: 0 14px 34px rgba(0,20,48,.30), inset 0 -1px 0 rgba(255,255,255,.12) !important;
+}
+.mc-admin-workspace-header::before {
+  content: "" !important;
+  position: absolute !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  left: -76px !important;
+  top: -112px !important;
+  width: 250px !important;
+  height: 250px !important;
+  border: 10px solid rgba(249,115,22,.96) !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  box-shadow: 0 0 0 12px rgba(249,115,22,.10), 0 0 34px rgba(249,115,22,.26), inset 0 0 28px rgba(249,115,22,.10) !important;
+  opacity: .95 !important;
+}
+.mc-admin-workspace-header::after {
+  content: "" !important;
+  position: absolute !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  left: 7% !important;
+  right: 7% !important;
+  bottom: 0 !important;
+  height: 3px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(90deg, transparent, #f97316 18%, #ffb547 48%, rgba(103,217,239,.85) 78%, transparent) !important;
+  box-shadow: 0 0 16px rgba(249,115,22,.42) !important;
+}
+.mc-admin-workspace-header > * {
+  position: relative;
+  z-index: 1;
+}
+.mc-admin-workspace-header :is(h1,h2,p,.text-slate-500,.text-slate-600,.text-slate-900,.text-slate-950) {
+  color: #f4f8ff !important;
+}
+.mc-admin-workspace-header :is(a,button) {
+  color: #f4f8ff !important;
+  border-color: rgba(183,207,231,.34) !important;
+  background: rgba(255,255,255,.09) !important;
+}
+.mc-admin-workspace-header :is(a,button):hover {
+  color: #10243a !important;
+  border-color: #ffbd4a !important;
+  background: #ffbd4a !important;
+}
+@media (max-width: 760px) {
+  .mc-admin-workspace-header::before {
+    left: -112px !important;
+    top: -132px !important;
+    width: 230px !important;
+    height: 230px !important;
+    border-width: 9px !important;
+  }
+}
