@@ -1,0 +1,136 @@
+/* Premium shared workspace chrome: deep navy, warm orange accent, and glass depth.
+   Scoped to authenticated platform headers/navigation; the public homepage is untouched. */
+:root {
+  --mc-chrome-navy: #071a30;
+  --mc-chrome-navy-2: #102d4c;
+  --mc-chrome-orange: #ffad24;
+  --mc-chrome-cyan: #67d9ef;
+}
+.mc-unified-platform-header,
+.mc-owner-persistent-bar,
+.mc-platform-topbar,
+.mc-supplier-topbar,
+.mc-workspace-topbar.mc-company-topbar {
+  color: #f8fbff !important;
+  background: linear-gradient(112deg, #06172b 0%, #0b2541 52%, #123b5c 100%) !important;
+  border: 0 !important;
+  border-top: 2px solid var(--mc-chrome-orange) !important;
+  border-bottom: 1px solid rgba(120, 190, 226, .32) !important;
+  box-shadow: 0 12px 30px rgba(3, 15, 29, .22), inset 0 1px 0 rgba(255,255,255,.06) !important;
+  backdrop-filter: blur(18px);
+}
+.mc-unified-platform-header::after,
+.mc-owner-persistent-bar::after,
+.mc-platform-topbar::after {
+  content: "";
+  position: absolute;
+  inset-inline: 4%;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,173,36,.75), rgba(103,217,239,.55), transparent);
+  pointer-events: none;
+}
+.mc-unified-platform-header,
+.mc-owner-persistent-bar,
+.mc-platform-topbar { position: sticky; }
+.mc-unified-platform-header :is(a, strong, b, small, span),
+.mc-owner-persistent-bar :is(a, strong, b, small, span),
+.mc-platform-topbar :is(a, strong, b, small, span),
+.mc-supplier-topbar :is(a, strong, b, small, span),
+.mc-workspace-topbar.mc-company-topbar :is(a, strong, b, small, span) {
+  color: #f4f8ff !important;
+}
+.mc-unified-platform-header :is(small, p),
+.mc-owner-persistent-bar small,
+.mc-platform-topbar small,
+.mc-supplier-topbar small {
+  color: #b8cbe0 !important;
+}
+.mc-unified-platform-header .mc-platform-page-nav,
+.mc-platform-page-nav,
+.mc-owner-main-links {
+  background: linear-gradient(180deg, #102b49 0%, #0a2038 100%) !important;
+  border-color: rgba(120,190,226,.22) !important;
+}
+.mc-platform-page-nav::before {
+  background: rgba(255,255,255,.08) !important;
+  border-color: rgba(255,255,255,.18) !important;
+  color: #c8d9eb !important;
+  box-shadow: none !important;
+}
+.mc-platform-page-nav a,
+.mc-owner-main-link,
+.mc-supplier-navigation-link,
+.mc-employee-nav-cta {
+  min-height: 44px;
+  color: #d7e5f4 !important;
+  background: rgba(255,255,255,.055) !important;
+  border: 1px solid rgba(164,196,225,.2) !important;
+  border-radius: 12px !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.04) !important;
+}
+.mc-platform-page-nav a:hover,
+.mc-owner-main-link:hover,
+.mc-supplier-navigation-link:hover,
+.mc-employee-nav-cta:hover {
+  color: #fff !important;
+  background: rgba(255,255,255,.13) !important;
+  border-color: rgba(255,173,36,.55) !important;
+}
+.mc-platform-page-nav a.is-active,
+.mc-owner-main-link.is-active,
+.mc-owner-main-link[aria-current="page"],
+.mc-supplier-navigation-link.is-active,
+.mc-platform-page-nav a[aria-current="page"] {
+  color: #10243a !important;
+  background: linear-gradient(135deg, #ffd16b 0%, #ffad24 100%) !important;
+  border-color: #ffd16b !important;
+  box-shadow: 0 5px 16px rgba(255,173,36,.22), inset 0 1px 0 rgba(255,255,255,.5) !important;
+}
+.mc-owner-bar-brand,
+.mc-platform-brand { color: #fff !important; }
+.mc-owner-bar-mark {
+  border-color: rgba(255,190,80,.72) !important;
+  background: linear-gradient(145deg,#173b5b,#071a30) !important;
+  color: #ffd16b !important;
+  box-shadow: 0 0 18px rgba(255,173,36,.16) !important;
+}
+.mc-platform-brand img {
+  border-color: rgba(255,190,80,.5) !important;
+  background: #fff !important;
+}
+.mc-platform-brand strong b,
+.mc-unified-platform-header .text-cyan-300 {
+  color: #ffbd4a !important;
+}
+.mc-platform-header-actions > :is(button,a),
+.mc-owner-bar-action,
+.mc-supplier-topbar .mc-top-icon,
+.mc-workspace-topbar.mc-company-topbar .mc-company-top-action {
+  color: #f4f8ff !important;
+  background: rgba(255,255,255,.09) !important;
+  border: 1px solid rgba(183,207,231,.28) !important;
+  box-shadow: none !important;
+}
+.mc-platform-header-actions > :is(button,a):hover,
+.mc-owner-bar-action:hover,
+.mc-supplier-topbar .mc-top-icon:hover,
+.mc-workspace-topbar.mc-company-topbar .mc-company-top-action:hover {
+  color: #10243a !important;
+  background: #ffbd4a !important;
+  border-color: #ffbd4a !important;
+}
+.mc-unified-platform-header .relative > button,
+.mc-platform-header-actions > div > button {
+  border-color: rgba(255,190,80,.5) !important;
+}
+@media (max-width: 760px) {
+  .mc-unified-platform-header,
+  .mc-owner-persistent-bar,
+  .mc-platform-topbar,
+  .mc-supplier-topbar,
+  .mc-workspace-topbar.mc-company-topbar {
+    box-shadow: 0 9px 24px rgba(3,15,29,.2) !important;
+  }
+  .mc-platform-page-nav { padding-inline: .55rem !important; }
+}
