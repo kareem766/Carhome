@@ -1,5 +1,4 @@
-import { CarFront } from 'lucide-react'
-import PlatformBrand from './PlatformBrand'
+import { CarFront, MessageCircle, RefreshCw } from 'lucide-react'
 import AccountNotifications from './AccountNotifications'
 
 type ActivePage = 'home' | 'assistant' | 'requests' | 'messages' | 'account' | 'notifications'
@@ -13,21 +12,19 @@ const links = [
 ] as const
 
 export default function EmployeeWorkspaceHeader({active='home'}:{active?:ActivePage}){
- return <header dir="rtl" className="mc-unified-platform-header sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 shadow-[0_6px_24px_rgba(15,35,65,.07)] backdrop-blur-xl">
-  <div className="mx-auto flex max-w-7xl flex-col gap-2 px-3 py-2.5 sm:px-5 lg:items-stretch lg:gap-2 lg:py-3">
-   <div className="flex min-w-0 items-center justify-between gap-3">
-    <a href="/workspace/employee" aria-label="My Car عربيتي - مساحة الموظف المستقل" className="group flex min-w-0 flex-col items-start gap-1 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2">
-     <PlatformBrand compact/>
-     <span className="pr-9 text-[10px] font-extrabold leading-tight tracking-wide text-slate-600 sm:pr-10 sm:text-[11px]">اطلب سيارتك وبالسعر اللي تحدده</span>
-    </a>
-    <div className="flex shrink-0 items-center gap-2 lg:order-3">
-     <AccountNotifications/>
-    </div>
-   </div>
-   <nav aria-label="التنقل داخل مساحة الموظف المستقل" className="mc-platform-page-nav mc-platform-page-nav--employee">
-    {links.map(({key,href,label})=><a key={key} href={href} aria-current={active===key?'page':undefined} className={active===key?'is-active':''}>{label}</a>)}
-    {active==='home'&&<a href="#new-request" className="mc-employee-nav-cta"><CarFront size={16}/> طلب سيارة</a>}
-   </nav>
+ return <header dir="rtl" className="mc-owner-persistent-bar mc-unified-platform-header">
+  <a href="/workspace/employee" aria-label="My Car عربيتي - مساحة الموظف المستقل" className="mc-owner-bar-brand">
+   <span className="mc-owner-bar-mark"><CarFront size={21}/></span>
+   <span><strong>My Car <span className="text-cyan-300">عربيتي</span></strong><small>مساحة الموظف المستقل</small></span>
+  </a>
+  <nav aria-label="التنقل داخل مساحة الموظف المستقل" className="mc-owner-main-links">
+   {links.map(({key,href,label})=><a key={key} href={href} aria-current={active===key?'page':undefined} className={`mc-owner-main-link ${active===key?'is-active':''}`}>{label}</a>)}
+   {active==='home'&&<a href="#new-request" className="mc-owner-main-link mc-employee-nav-cta"><CarFront size={16}/> طلب سيارة</a>}
+  </nav>
+  <div className="mc-owner-bar-actions">
+   <button type="button" aria-label="تحديث الصفحة" title="تحديث الصفحة" onClick={() => window.location.reload()} className="mc-owner-bar-action"><RefreshCw size={18}/><span>تحديث</span></button>
+   <a href="/workspace/employee/messages" aria-label="المراسلات" title="المراسلات" className="mc-owner-bar-action"><MessageCircle size={18}/><span>المراسلات</span></a>
+   <AccountNotifications/>
   </div>
  </header>
 }
