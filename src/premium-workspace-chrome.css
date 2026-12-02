@@ -336,3 +336,114 @@ header.mc-workspace-topbar.mc-company-topbar > * {
   width: 13px !important;
   height: 13px !important;
 }
+
+
+/* Keep every workspace page-navigation item fully visible on every route and viewport.
+   Override narrow/overflowing page wrappers without changing the public homepage. */
+.mc-platform-page-nav,
+.mc-owner-main-links,
+.mc-company-mobile-nav,
+.mc-company-mobile-more-menu {
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-content: flex-start !important;
+  align-items: center !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+  white-space: normal !important;
+}
+.mc-platform-page-nav,
+.mc-owner-main-links {
+  position: relative !important;
+  z-index: 2 !important;
+  padding-block: .8rem !important;
+  row-gap: .55rem !important;
+}
+.mc-platform-page-nav > a,
+.mc-owner-main-links > a,
+.mc-company-mobile-nav > a,
+.mc-company-mobile-more > summary,
+.mc-company-mobile-more-menu > a {
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  flex: 0 1 auto !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: max-content !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 40px !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  line-height: 1.45 !important;
+  text-align: center !important;
+  overflow-wrap: anywhere !important;
+}
+.mc-platform-page-nav::before,
+.mc-owner-main-links::before {
+  position: static !important;
+  flex: 0 0 100% !important;
+  width: fit-content !important;
+  max-width: 100% !important;
+  white-space: normal !important;
+}
+.mc-unified-platform-header,
+header.mc-owner-persistent-bar,
+header.mc-platform-topbar,
+header.mc-supplier-topbar,
+header.mc-workspace-topbar.mc-company-topbar {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+.mc-unified-platform-header > div,
+header.mc-owner-persistent-bar > div,
+header.mc-platform-topbar > div,
+header.mc-supplier-topbar > div,
+header.mc-workspace-topbar.mc-company-topbar > div {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+.mc-workspace-content,
+.mc-workspace-main,
+.mc-workspace-page {
+  min-width: 0 !important;
+}
+.mc-company-mobile-nav {
+  gap: .45rem !important;
+  padding: .65rem !important;
+}
+.mc-company-mobile-more {
+  position: relative !important;
+  flex: 0 1 auto !important;
+  min-width: max-content !important;
+}
+.mc-company-mobile-more-menu {
+  position: static !important;
+}
+@media (max-width: 760px) {
+  .mc-platform-page-nav,
+  .mc-owner-main-links,
+  .mc-company-mobile-nav {
+    gap: .4rem !important;
+    padding: .65rem !important;
+  }
+  .mc-platform-page-nav > a,
+  .mc-owner-main-links > a,
+  .mc-company-mobile-nav > a,
+  .mc-company-mobile-more > summary,
+  .mc-company-mobile-more-menu > a {
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+    padding: .48rem .62rem !important;
+    font-size: .74rem !important;
+  }
+}
