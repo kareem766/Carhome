@@ -722,3 +722,15 @@ header.mc-workspace-topbar.mc-company-topbar,
   margin-block-start: 0 !important;
   padding-block-start: 0 !important;
 }
+
+
+/* Keep the authenticated navigation visible above the full-screen loading veil. */
+.mc-unified-platform-header,
+header.mc-owner-persistent-bar,
+header.mc-platform-topbar,
+header.mc-supplier-topbar,
+.mc-admin-workspace-header {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 10001 !important;
+}
