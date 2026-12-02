@@ -136,3 +136,6 @@
 }
 
 /* Fresh preview build trigger — no visual or functional change. */
+
+
+/* Preview rebuild request: refresh Vercel deployment for this branch. */
