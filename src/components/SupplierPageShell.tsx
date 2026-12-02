@@ -11,13 +11,13 @@ export default function SupplierPageShell({ children }: { children: ReactNode })
           <span className="mc-owner-bar-mark"><CarFront size={21}/></span>
           <span><strong>My Car <span className="text-cyan-300">عربيتي</span></strong><small>مساحة مورد الأسطول</small></span>
         </a>
+        <SupplierNavigation/>
         <div className="mc-owner-bar-actions">
           <button type="button" aria-label="تحديث الصفحة" title="تحديث الصفحة" onClick={() => window.location.reload()} className="mc-owner-bar-action"><RefreshCw size={18}/><span>تحديث</span></button>
           <a href="/messages" aria-label="المراسلات" title="المراسلات" className="mc-owner-bar-action"><MessageCircle size={18}/><span>المراسلات</span></a>
           <AccountNotifications/>
         </div>
       </header>
-      <SupplierNavigation/>
     </div>
     <div className="mc-supplier-page-content">{children}</div>
   </div>
