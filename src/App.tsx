@@ -76,24 +76,6 @@ const defaults: PlatformSettings = {
   supplier_registration_enabled: true, maintenance_mode: false
 }
 function pathIsHome(path: string) { return path === '/' || path === '' }
-const HOME_CAR_IMAGES = [
-  [
-    'https://www.mannfleetpartners.com/serviceimages/PHOTO-2026-05-28-11-53-44.jpg',
-    'https://corporate.autovermietung-arndt.de/fileadmin/corporate-page/img/arndt_corporate23.jpg',
-    'https://phoenixrentalcars.com/phoenix-car-rental-vehicle-lineup.webp'
-  ],
-  [
-    'https://bmkltsly13vb.compat.objectstorage.ap-mumbai-1.oraclecloud.com/cdn.ft.lk/assets/uploads/image_e2653488f5.jpg',
-    'https://www.mannfleetpartners.com/serviceimages/PHOTO-2026-05-28-11-53-44.jpg',
-    'https://corporate.autovermietung-arndt.de/fileadmin/corporate-page/img/arndt_corporate23.jpg'
-  ],
-  [
-    'https://ireland.apollo.olxcdn.com/v1/files/bjh0fmv4qbah1-PT/image',
-    'https://phoenixrentalcars.com/phoenix-car-rental-vehicle-lineup.webp',
-    'https://www.mannfleetpartners.com/serviceimages/PHOTO-2026-05-28-11-53-44.jpg'
-  ]
-]
-const HOME_BANNER_IMAGE = 'https://i.ibb.co/LDtVLtkT/3-E4722-EB-3946-4526-80-D0-87-A0-E48133-C7.png'
 function OwnerPersistentBar() {
   const links = [
     { href: '/workspace/owner/vehicles', label: 'سياراتي', icon: <CarFront size={17}/> },
@@ -196,8 +178,6 @@ export default function App() {
   const [adminLookupError, setAdminLookupError] = useState<string | null>(null)
   const [employeeAccountError, setEmployeeAccountError] = useState<string | null>(null)
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
-  const [, setHomeImageUrls] = useState<string[]>([])
-  const [homeImagesReady, setHomeImagesReady] = useState(false)
 
   const assistantHomeHref = isPlatformAdmin ? '/workspace/admin' : authUser?.user_metadata?.organization_type === 'company' || authUser?.user_metadata?.organization_type === 'company_employee' ? '/workspace/company' : authUser?.user_metadata?.organization_type === 'fleet_supplier' ? '/workspace/supplier/vehicles' : authUser?.user_metadata?.organization_type === 'employee' ? '/workspace/employee' : '/workspace/owner/vehicles'
 
@@ -439,34 +419,22 @@ export default function App() {
     setAuthOpen(true)
   }
 
-  useEffect(() => {
-    if (!pathIsHome(window.location.pathname)) { setHomeImagesReady(true); return }
-    let active = true
-    // Render the page shell immediately; photography must never block access to homepage content.
-    setHomeImagesReady(true)
-    const loadImage = (sources: string[]) => new Promise<string>((resolve) => {
-      let index = 0
-      const tryNext = () => {
-        const source = sources[index++]
-        if (!source) {
-          resolve('')
-          return
-        }
-        const image = new Image()
-        image.onload = () => { void image.decode().catch(() => undefined).then(() => resolve(source)) }
-        image.onerror = tryNext
-        image.src = source
-      }
-      tryNext()
-    })
-    void loadImage([HOME_BANNER_IMAGE]).catch((error) => console.error('Homepage banner image could not be preloaded:', error))
-    void Promise.all(HOME_CAR_IMAGES.map(loadImage)).then((urls) => {
-      if (active) setHomeImageUrls(urls)
-    })
-    return () => { active = false }
-  }, [])
-
   const path = window.location.pathname
+  const loadingChrome = authLoaded && authUser && !pathIsHome(path)
+    ? isPlatformAdmin
+      ? <header dir="rtl" className="mc-admin-workspace-header mc-loading-workspace-header"><a href="/workspace/admin" className="flex items-center gap-3 px-5 py-4 text-white"><span className="grid h-11 w-11 place-items-center rounded-xl border border-orange-300/50 bg-white/10 font-black">MC</span><span><strong className="block text-base font-black">My Car عربيتي</strong><small className="text-white/75">لوحة تحكم الإدارة</small></span></a></header>
+      : authUser.user_metadata?.organization_type === 'fleet_supplier'
+        ? <SupplierPageShell><div aria-hidden="true" className="min-h-1" /></SupplierPageShell>
+        : authUser.user_metadata?.organization_type === 'employee'
+          ? <EmployeeWorkspaceHeader active={path.includes('/requests') ? 'requests' : path.includes('/messages') ? 'messages' : path.includes('/account') ? 'account' : path.includes('/notifications') ? 'notifications' : 'home'} />
+          : authUser.user_metadata?.organization_type === 'company_employee'
+            ? <CompanyPersistentBar employeeView />
+            : authUser.user_metadata?.organization_type === 'company'
+              ? <CompanyPersistentBar />
+              : authUser.user_metadata?.organization_type === 'individual_owner'
+                ? <OwnerPersistentBar />
+                : null
+    : null
   useEffect(() => {
     if (authUser?.app_metadata?.must_change_password === true) {
       if (path !== '/first-login-password') window.location.replace('/first-login-password')
@@ -504,9 +472,9 @@ export default function App() {
   }, [authLoaded, authUser, path])
   // Wait for saved platform identity to load before painting any route.
   // This prevents a default-theme flash before persisted brand colors are applied.
-  if (!settingsLoaded) return <PlatformLoading />
+  if (!settingsLoaded) return <>{loadingChrome}<PlatformLoading /></>
   // During maintenance, resolve the signed-in user's trusted admin status before deciding access.
-  if (settings.maintenance_mode && !authLoaded) return <PlatformLoading />
+  if (settings.maintenance_mode && !authLoaded) return <>{loadingChrome}<PlatformLoading /></>
   // Maintenance is a platform-wide access gate: only users in platform_admins may enter.
   // Keep legal pages and authentication callbacks available; admins bypass the gate entirely.
   const maintenanceAllowedPaths = ['/privacy', '/terms', '/auth/callback', '/reset-password', '/first-login-password']
@@ -524,8 +492,6 @@ export default function App() {
   }
   // Resolve the persisted login state before showing homepage navigation, preventing auth-button flash.
   if (pathIsHome(window.location.pathname) && !authLoaded) return <PlatformLoading />
-  // Keep the public homepage behind the branded loader until every hero vehicle visual has decoded.
-  if (pathIsHome(window.location.pathname) && !homeImagesReady) return <PlatformLoading />
   if (authUser?.app_metadata?.must_change_password === true && path !== '/first-login-password') return <Suspense fallback={<PlatformLoading />}><FirstLoginPasswordPage /></Suspense>
   if (authUser && employeeAccountError) return <main dir="rtl" className="grid min-h-screen place-items-center bg-slate-50 px-5"><section className="w-full max-w-xl rounded-3xl border border-amber-200 bg-white p-8 text-center shadow-xl"><ShieldCheck className="mx-auto mb-4 text-amber-500" size={42}/><h1 className="text-xl font-black text-slate-900">تعذر التحقق من حساب الموظف</h1><p className="mt-3 leading-8 text-slate-600">{employeeAccountError}</p><button type="button" onClick={()=>window.location.reload()} className="mt-6 rounded-xl bg-blue-700 px-6 py-3 font-black text-white">إعادة المحاولة</button><button type="button" onClick={()=>{void supabase?.auth.signOut().then(()=>window.location.replace('/?login=1'))}} className="mr-2 mt-6 rounded-xl border border-slate-200 px-6 py-3 font-bold text-slate-700">تسجيل الخروج</button></section></main>
   if (authUser && adminLookupError) return <main dir="rtl" className="grid min-h-screen place-items-center bg-slate-950 px-5 text-white"><section className="w-full max-w-xl rounded-3xl border border-amber-400/30 bg-slate-900 p-8 text-center shadow-2xl"><ShieldCheck className="mx-auto mb-4 text-amber-400" size={42}/><h1 className="text-xl font-black">تعذر التحقق من صلاحيات لوحة التحكم</h1><p className="mt-3 leading-8 text-slate-300">{adminLookupError}</p><button type="button" onClick={()=>window.location.reload()} className="mt-6 rounded-xl bg-amber-400 px-6 py-3 font-black text-slate-950">إعادة المحاولة</button></section></main>
@@ -637,7 +603,7 @@ export default function App() {
       {settings.announcement_text && <div className="px-4 py-2 text-center text-sm font-bold text-white" style={{backgroundColor:settings.primary_color}}>{settings.announcement_text}</div>}
       <section className="mc-home-hero-section relative isolate overflow-hidden bg-[#061b36] text-white">
         <div className="absolute inset-0 -z-20 bg-cover bg-center" style={{backgroundImage:"url(https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=2200&q=90)"}}/>
-        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#071b31]/80 via-[#0b2743]/40 to-[#071b31]"/>
+        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#063b78]/68 via-[#0b4f8a]/30 to-[#002653]/82"/>
         <header className="mx-auto flex max-w-[1400px] items-center justify-between gap-3 px-4 py-4 sm:px-8 sm:py-6">
           {authUser && <button aria-label={mobileNavOpen ? "إغلاق القائمة" : "فتح القائمة"} aria-expanded={mobileNavOpen} aria-controls="mobile-main-navigation" onClick={()=>setMobileNavOpen(value=>!value)} className="order-3 grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-white/20 text-white hover:bg-white/10 sm:hidden">{mobileNavOpen ? <X size={23}/> : <Menu size={23}/>}</button>}
           <div className="mc-brand-group order-1 flex min-w-0 items-center gap-3 sm:order-1"><div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#ffad0a]/70 bg-white/10 p-1 sm:h-16 sm:w-16">{<img src={settings.logo_url || "https://bxmfykzckjoecvpoqlag.supabase.co/storage/v1/object/public/platform-assets/branding/logo-1792916619080.png"} alt={`${settings.platform_name || "My Car"} logo`} className="h-full w-full object-contain" onError={event => { event.currentTarget.style.display = "none" }} />}</div><div className="mc-brand-lockup text-right"><div className="mc-brand-name">{(settings.platform_name || "My Car عربيتي") === "My Car عربيتي" ? <><span dir="ltr">My Car</span><span className="mc-brand-arabic">عربيتي</span></> : settings.platform_name || "My Car عربيتي"}</div><div className="mc-brand-tagline">المنصة الأولى لتسويق السيارات للشركات في مصر</div></div></div>
