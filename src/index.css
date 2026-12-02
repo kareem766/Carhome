@@ -3108,3 +3108,19 @@ main button.mc-payment-submit-button:hover:not(:disabled) {
   background-color: #ea580c !important;
   background-image: linear-gradient(105deg, #ea580c 0%, #f97316 52%, #d97706 100%) !important;
 }
+
+
+/* The general premium payment-panel ink reset also matches nested dark vehicle cards.
+   Re-assert the vehicle guidance colors after that broad rule with a more specific scope. */
+.mc-advertising-plans-main article.mc-ad-premium-plan-card .mc-ad-vehicle-selection-card .mc-ad-vehicle-label {
+  color: #34d399 !important;
+  -webkit-text-fill-color: #34d399 !important;
+}
+.mc-advertising-plans-main article.mc-ad-premium-plan-card .mc-ad-vehicle-selection-card .mc-ad-vehicle-step {
+  color: #a7f3d0 !important;
+  -webkit-text-fill-color: #a7f3d0 !important;
+}
+.mc-advertising-plans-main article.mc-ad-premium-plan-card .mc-ad-vehicle-selection-card .mc-ad-vehicle-hint {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
