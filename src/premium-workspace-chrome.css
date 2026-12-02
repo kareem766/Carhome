@@ -529,3 +529,64 @@ header.mc-workspace-topbar.mc-company-topbar > div {
     font-size: .76rem !important;
   }
 }
+
+
+/* Apply the approved premium navigation-strip treatment consistently to company
+   and company-employee navigation without changing its existing tab layout. */
+.mc-company-mobile-nav {
+  color: #f8fafc !important;
+  background: linear-gradient(180deg, #0b2b49 0%, #071c33 100%) !important;
+  border-top: 1px solid rgba(245,166,35,.28) !important;
+  border-bottom: 1px solid rgba(245,166,35,.32) !important;
+  box-shadow: 0 8px 22px rgba(4,19,38,.12) !important;
+}
+.mc-company-mobile-nav .mc-company-mobile-link,
+.mc-company-mobile-nav .mc-company-mobile-more > summary {
+  color: #f8fbff !important;
+  background: rgba(255,255,255,.12) !important;
+  border: 1px solid rgba(255,255,255,.25) !important;
+  font-weight: 900 !important;
+}
+.mc-company-mobile-nav .mc-company-mobile-link:hover,
+.mc-company-mobile-nav .mc-company-mobile-more > summary:hover {
+  color: #fff !important;
+  background: rgba(255,255,255,.22) !important;
+  border-color: rgba(255,190,75,.85) !important;
+}
+.mc-company-mobile-nav .mc-company-mobile-link.is-active,
+.mc-company-mobile-nav .mc-company-mobile-link[aria-current="page"] {
+  color: #172b42 !important;
+  -webkit-text-fill-color: #172b42 !important;
+  background: linear-gradient(135deg,#ffd477 0%,#f5a623 100%) !important;
+  border-color: #ffe1a3 !important;
+  box-shadow: inset 0 -2px 0 rgba(111,65,0,.18), 0 4px 12px rgba(0,0,0,.18) !important;
+}
+.mc-company-mobile-nav .mc-company-mobile-link.is-active svg,
+.mc-company-mobile-nav .mc-company-mobile-link[aria-current="page"] svg {
+  color: #172b42 !important;
+}
+.mc-company-mobile-more-menu {
+  color: #f8fafc !important;
+  background: #071c33 !important;
+  border: 1px solid rgba(245,166,35,.35) !important;
+  box-shadow: 0 14px 34px rgba(0,0,0,.28) !important;
+}
+.mc-company-mobile-more-menu .mc-company-mobile-link {
+  background: rgba(255,255,255,.08) !important;
+}
+.mc-sidebar-nav .mc-sidebar-link.is-active {
+  color: #172b42 !important;
+  background: linear-gradient(135deg,#ffd477 0%,#f5a623 100%) !important;
+  border-color: #ffe1a3 !important;
+}
+@media (max-width: 760px) {
+  .mc-company-mobile-nav {
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .mc-company-mobile-nav .mc-company-mobile-link,
+  .mc-company-mobile-nav .mc-company-mobile-more > summary {
+    min-height: 44px !important;
+    font-weight: 900 !important;
+  }
+}
