@@ -421,20 +421,23 @@ export default function App() {
   }
 
   const path = window.location.pathname
-  const loadingChrome = authLoaded && authUser && !pathIsHome(path)
-    ? isPlatformAdmin
-      ? <header dir="rtl" className="mc-admin-workspace-header mc-loading-workspace-header"><a href="/workspace/admin" className="flex items-center gap-3 px-5 py-4 text-white"><span className="grid h-11 w-11 place-items-center rounded-xl border border-orange-300/50 bg-white/10 font-black">MC</span><span><strong className="block text-base font-black">My Car عربيتي</strong><small className="text-white/75">لوحة تحكم الإدارة</small></span></a></header>
-      : authUser.user_metadata?.organization_type === 'fleet_supplier'
-        ? <SupplierPageShell><div aria-hidden="true" className="min-h-1" /></SupplierPageShell>
-        : authUser.user_metadata?.organization_type === 'employee'
-          ? <EmployeeWorkspaceHeader active={path.includes('/requests') ? 'requests' : path.includes('/messages') ? 'messages' : path.includes('/account') ? 'account' : path.includes('/notifications') ? 'notifications' : 'home'} />
-          : authUser.user_metadata?.organization_type === 'company_employee'
-            ? <CompanyPersistentBar employeeView />
-            : authUser.user_metadata?.organization_type === 'company'
-              ? <CompanyPersistentBar />
-              : authUser.user_metadata?.organization_type === 'individual_owner'
-                ? <OwnerPersistentBar />
-                : null
+  const isWorkspaceLoadingRoute = path.startsWith('/workspace') || ['/assistant', '/messages'].includes(path)
+  const loadingChrome = isWorkspaceLoadingRoute && (!authLoaded || Boolean(authUser))
+    ? !authLoaded || !authUser
+      ? <header dir="rtl" className="mc-unified-platform-header mc-loading-workspace-header"><a href="/" className="flex items-center gap-3 px-5 py-4 text-white"><span className="grid h-11 w-11 place-items-center rounded-xl border border-orange-300/50 bg-white/10 font-black">MC</span><span><strong className="block text-base font-black">My Car عربيتي</strong><small className="text-white/75">جارٍ تجهيز مساحة العمل</small></span></a></header>
+      : isPlatformAdmin
+        ? <header dir="rtl" className="mc-admin-workspace-header mc-loading-workspace-header"><a href="/workspace/admin" className="flex items-center gap-3 px-5 py-4 text-white"><span className="grid h-11 w-11 place-items-center rounded-xl border border-orange-300/50 bg-white/10 font-black">MC</span><span><strong className="block text-base font-black">My Car عربيتي</strong><small className="text-white/75">لوحة تحكم الإدارة</small></span></a></header>
+        : authUser.user_metadata?.organization_type === 'fleet_supplier'
+          ? <SupplierPageShell><div aria-hidden="true" className="min-h-1" /></SupplierPageShell>
+          : authUser.user_metadata?.organization_type === 'employee'
+            ? <EmployeeWorkspaceHeader active={path.includes('/requests') ? 'requests' : path.includes('/messages') ? 'messages' : path.includes('/account') ? 'account' : path.includes('/notifications') ? 'notifications' : 'home'} />
+            : authUser.user_metadata?.organization_type === 'company_employee'
+              ? <CompanyPersistentBar employeeView />
+              : authUser.user_metadata?.organization_type === 'company'
+                ? <CompanyPersistentBar />
+                : authUser.user_metadata?.organization_type === 'individual_owner'
+                  ? <OwnerPersistentBar />
+                  : null
     : null
   useEffect(() => {
     if (authUser?.app_metadata?.must_change_password === true) {
