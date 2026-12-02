@@ -13,6 +13,7 @@ export default function AdvertisingPlansPage(){
   const premiumOnly=new URLSearchParams(window.location.search).get('placement')==='premium'
   const [plans,setPlans]=useState<Plan[]>([])
   const [vehicles,setVehicles]=useState<Vehicle[]>([])
+  const [vehiclesLoaded,setVehiclesLoaded]=useState(false)
   const [selectedPlan,setSelectedPlan]=useState<Plan|null>(null)
   const [vehicleId,setVehicleId]=useState('')
   const [paymentMethod,setPaymentMethod]=useState('instapay')
@@ -61,7 +62,7 @@ export default function AdvertisingPlansPage(){
         if(['individual_owner','fleet_supplier'].includes(String(orgType))){
           setOrgId(membership.organization_id)
           const {data:owned}=await supabase.from('vehicles').select('id,make,model,model_year').eq('organization_id',membership.organization_id).eq('review_status','approved').order('created_at',{ascending:false})
-          if(active)setVehicles((owned||[]) as Vehicle[])
+          if(active){const approvedVehicles=(owned||[]) as Vehicle[];setVehicles(approvedVehicles);setVehiclesLoaded(true);if(approvedVehicles.length===1)setVehicleId(approvedVehicles[0].id)}
         }
       }
     }
