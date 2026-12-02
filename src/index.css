@@ -1237,6 +1237,17 @@ main.min-h-screen :is(input, select, textarea):disabled {
   background-color: #f1f5f9 !important;
   opacity: 1;
 }
+/* Preserve the dark-blue payment header's white/cyan typography inside the premium ad card. */
+.mc-advertising-plans-main article.mc-ad-premium-plan-card .mc-manual-payment-header,
+.mc-advertising-plans-main article.mc-ad-premium-plan-card .mc-manual-payment-header :is(h3, p) {
+  color: #ffffff !important;
+}
+.mc-advertising-plans-main article.mc-ad-premium-plan-card .mc-manual-payment-header p:first-child {
+  color: #67e8f9 !important;
+}
+.mc-advertising-plans-main article.mc-ad-premium-plan-card .mc-manual-payment-header p:last-child {
+  color: #dbeafe !important;
+}
 /* iOS date controls can exceed their grid cell unless their intrinsic width is constrained. */
 .mc-advertising-plans-main article.mc-ad-premium-plan-card input[type="date"] {
   display: block !important;
