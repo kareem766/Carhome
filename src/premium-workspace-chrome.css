@@ -877,3 +877,58 @@ main a[class*="bg-blue-800"]:hover {
 .border-blue-800 {
   border-color: var(--mc-brand-blue) !important;
 }
+
+
+/* Extended authenticated-workspace color coverage.
+   Scope this pass to signed-in workspace chrome so the public landing page and
+   its original marketing sections are not swept by utility-class overrides. */
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="bg-blue-"][class*="rounded-"],
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="bg-indigo-"][class*="rounded-"],
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="bg-sky-"][class*="rounded-"],
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="from-blue-"][class*="rounded-"],
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="from-indigo-"][class*="rounded-"],
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="bg-blue-"][class*="rounded-"],
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="bg-indigo-"][class*="rounded-"],
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="bg-sky-"][class*="rounded-"],
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="from-blue-"][class*="rounded-"],
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="from-indigo-"][class*="rounded-"] {
+  background-color: var(--mc-brand-blue) !important;
+  background-image:
+    radial-gradient(circle at 100% 0%, rgba(249,115,22,.18), transparent 38%),
+    linear-gradient(135deg,var(--mc-brand-blue) 0%,#002653 100%) !important;
+  border-color: rgba(249,115,22,.34) !important;
+  box-shadow: 0 12px 30px rgba(0,24,58,.18),inset 0 1px 0 rgba(255,255,255,.10) !important;
+}
+
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="bg-blue-"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="bg-indigo-"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="bg-sky-"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="from-blue-"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="from-indigo-"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="bg-blue-"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="bg-indigo-"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="bg-sky-"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="from-blue-"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="from-indigo-"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800) {
+  color: #f8fbff !important;
+  -webkit-text-fill-color: #f8fbff !important;
+}
+
+/* Blue primary actions across authenticated pages use the approved orange accent. */
+body:has(.mc-unified-platform-header) main :is(button,a[role="button"],a)[class*="bg-blue-"],
+body:has(.mc-unified-platform-header) main :is(button,a[role="button"],a)[class*="bg-indigo-"],
+body:has(.mc-admin-workspace-header) main :is(button,a[role="button"],a)[class*="bg-blue-"],
+body:has(.mc-admin-workspace-header) main :is(button,a[role="button"],a)[class*="bg-indigo-"] {
+  background: linear-gradient(135deg,#ffbd4a 0%,#f97316 100%) !important;
+  border-color: rgba(249,115,22,.72) !important;
+  color: #172b42 !important;
+  -webkit-text-fill-color: #172b42 !important;
+  box-shadow: 0 7px 18px rgba(249,115,22,.18),inset 0 1px 0 rgba(255,255,255,.32) !important;
+}
+body:has(.mc-unified-platform-header) main :is(button,a[role="button"],a)[class*="bg-blue-"]:hover,
+body:has(.mc-unified-platform-header) main :is(button,a[role="button"],a)[class*="bg-indigo-"]:hover,
+body:has(.mc-admin-workspace-header) main :is(button,a[role="button"],a)[class*="bg-blue-"]:hover,
+body:has(.mc-admin-workspace-header) main :is(button,a[role="button"],a)[class*="bg-indigo-"]:hover {
+  background: linear-gradient(135deg,#ffd477 0%,#fb923c 100%) !important;
+  border-color: #fb923c !important;
+}
