@@ -700,3 +700,25 @@ header.mc-workspace-topbar.mc-company-topbar > div {
     border-width: 9px !important;
   }
 }
+
+
+/* Remove the unintended top gap above authenticated workspace chrome.
+   Keep the public homepage untouched and pin all workspace headers to the viewport top. */
+body:has(.mc-unified-platform-header),
+body:has(.mc-admin-workspace-header) {
+  padding-top: 0 !important;
+}
+.mc-unified-platform-header,
+header.mc-owner-persistent-bar,
+header.mc-platform-topbar,
+header.mc-supplier-topbar,
+header.mc-workspace-topbar.mc-company-topbar,
+.mc-admin-workspace-header {
+  top: 0 !important;
+  margin-block-start: 0 !important;
+}
+.mc-supplier-sticky-chrome {
+  top: 0 !important;
+  margin-block-start: 0 !important;
+  padding-block-start: 0 !important;
+}
