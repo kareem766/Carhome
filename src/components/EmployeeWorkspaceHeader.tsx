@@ -13,7 +13,7 @@ const links = [
 ] as const
 
 export default function EmployeeWorkspaceHeader({active='home'}:{active?:ActivePage}){
- return <header dir="rtl" className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 shadow-[0_6px_24px_rgba(15,35,65,.07)] backdrop-blur-xl">
+ return <header dir="rtl" className="mc-unified-platform-header sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 shadow-[0_6px_24px_rgba(15,35,65,.07)] backdrop-blur-xl">
   <div className="mx-auto flex max-w-7xl flex-col gap-2 px-3 py-2.5 sm:px-5 lg:items-stretch lg:gap-2 lg:py-3">
    <div className="flex min-w-0 items-center justify-between gap-3">
     <a href="/workspace/employee" aria-label="My Car عربيتي - مساحة الموظف المستقل" className="group flex min-w-0 flex-col items-start gap-1 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2">
