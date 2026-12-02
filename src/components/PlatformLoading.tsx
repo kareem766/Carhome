@@ -26,6 +26,7 @@ const loadingRoutes: Array<[string, string]> = [
   ['/workspace/owner/employee-requests', 'طلبات الموظفين'],
   ['/workspace/company/requests/new', 'طلب سيارة جديد'],
   ['/workspace/admin/promotional-slides', 'إدارة العروض الترويجية'],
+  ['/workspace/admin/homepage-banners', 'بانرات الصفحة الرئيسية'],
   ['/workspace/admin/automation-review', 'مركز المراجعة الذكية'],
   ['/workspace/admin/employee-requests', 'مراجعة طلبات الموظفين'],
   ['/workspace/admin', 'لوحة تحكم الإدارة'],
