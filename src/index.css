@@ -1237,6 +1237,26 @@ main.min-h-screen :is(input, select, textarea):disabled {
   background-color: #f1f5f9 !important;
   opacity: 1;
 }
+
+/* Advertising plan cards: prevent generic workspace/theme text resets from turning
+   the dark premium plan content black. Keep the white payment form intentionally dark-ink. */
+.mc-advertising-plans-main article.mc-ad-premium-plan-card > :is(h1,h2,h3,h4,p,li,label,small,strong,b,span) {
+  color: #e2eaf5 !important;
+  -webkit-text-fill-color: #e2eaf5 !important;
+}
+.mc-advertising-plans-main article.mc-ad-premium-plan-card > :not(.bg-white):not([class~="!bg-white"]):not(.absolute) :is(h1,h2,h3,h4,p,li,label,small,strong,b,span):not([class*="text-amber"]):not([class*="text-white"]):not([class*="text-emerald"]) {
+  color: #e2eaf5 !important;
+  -webkit-text-fill-color: #e2eaf5 !important;
+}
+.mc-advertising-plans-main article.mc-ad-premium-plan-card > :not(.bg-white):not([class~="!bg-white"]):not(.absolute) :is(.text-slate-500,.text-slate-600,.text-gray-500,.text-gray-600,.text-blue-100) {
+  color: #dbeafe !important;
+  -webkit-text-fill-color: #dbeafe !important;
+}
+.mc-advertising-plans-main article.mc-ad-premium-plan-card > :not(.bg-white):not([class~="!bg-white"]):not(.absolute) :is(.text-amber-200,.text-amber-300) {
+  color: #fde68a !important;
+  -webkit-text-fill-color: #fde68a !important;
+}
+
 /* Preserve the dark-blue payment header's white/cyan typography inside the premium ad card. */
 .mc-advertising-plans-main article.mc-ad-premium-plan-card .mc-manual-payment-header,
 .mc-advertising-plans-main article.mc-ad-premium-plan-card .mc-manual-payment-header :is(h3, p) {
