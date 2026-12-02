@@ -223,3 +223,116 @@ header.mc-workspace-topbar.mc-company-topbar > * {
     border-width: 9px !important;
   }
 }
+
+
+/* Navigation hierarchy: make the page switcher unmistakable and visually distinct. */
+.mc-platform-page-nav,
+.mc-owner-main-links,
+.mc-platform-page-nav.mc-platform-page-nav--employee {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: .55rem !important;
+  margin-top: .8rem !important;
+  padding: .7rem .8rem !important;
+  border: 1px solid rgba(143,190,225,.28) !important;
+  border-radius: 16px !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 8px 22px rgba(0,14,36,.16) !important;
+}
+.mc-platform-page-nav::before,
+.mc-owner-main-links::before {
+  content: "التنقل بين صفحات حسابك";
+  display: inline-flex;
+  flex: 0 0 100%;
+  align-items: center;
+  width: fit-content;
+  min-height: 25px;
+  padding: .18rem .65rem;
+  border: 1px solid rgba(255,173,36,.35) !important;
+  border-radius: 999px;
+  background: rgba(255,173,36,.12) !important;
+  color: #ffd58a !important;
+  font-size: .68rem;
+  font-weight: 900;
+  letter-spacing: .01em;
+}
+.mc-platform-page-nav a,
+.mc-owner-main-link,
+.mc-supplier-navigation-link,
+.mc-employee-nav-cta {
+  min-height: 42px !important;
+  padding: .58rem .9rem !important;
+  border-radius: 11px !important;
+  font-size: .82rem !important;
+  font-weight: 850 !important;
+  white-space: nowrap;
+  transition: transform .18s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease !important;
+}
+.mc-platform-page-nav a:hover,
+.mc-owner-main-link:hover,
+.mc-supplier-navigation-link:hover,
+.mc-employee-nav-cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 16px rgba(0,0,0,.16) !important;
+}
+.mc-platform-page-nav a.is-active,
+.mc-owner-main-link.is-active,
+.mc-owner-main-link[aria-current="page"],
+.mc-supplier-navigation-link.is-active,
+.mc-platform-page-nav a[aria-current="page"] {
+  box-shadow: 0 6px 16px rgba(255,173,36,.25), inset 0 1px 0 rgba(255,255,255,.58) !important;
+}
+.mc-platform-page-nav--employee::before { content: "التنقل بين صفحات حساب الموظف"; }
+.mc-platform-promo-banner,
+.mc-promo-banner,
+.mc-platform-homepage-banner,
+.mc-workspace-promo-banner,
+[data-platform-promo-banner="true"] {
+  margin-top: 1.25rem !important;
+}
+.mc-platform-promo-banner:first-child,
+.mc-promo-banner:first-child,
+.mc-platform-homepage-banner:first-child,
+.mc-workspace-promo-banner:first-child {
+  margin-top: 1.25rem !important;
+}
+@media (max-width: 640px) {
+  .mc-platform-page-nav,
+  .mc-owner-main-links,
+  .mc-platform-page-nav.mc-platform-page-nav--employee {
+    gap: .42rem !important;
+    margin-top: .7rem !important;
+    padding: .6rem !important;
+  }
+  .mc-platform-page-nav a,
+  .mc-owner-main-link,
+  .mc-supplier-navigation-link,
+  .mc-employee-nav-cta {
+    min-height: 40px !important;
+    padding: .52rem .72rem !important;
+    font-size: .76rem !important;
+  }
+}
+
+/* Compact legal/support links: one tidy, responsive row. */
+.mc-global-platform-footer nav {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: .45rem !important;
+}
+.mc-global-platform-footer nav a {
+  min-height: 32px !important;
+  padding: .35rem .7rem !important;
+  gap: .35rem !important;
+  border-radius: 9px !important;
+  font-size: .72rem !important;
+  line-height: 1.2 !important;
+  white-space: nowrap;
+}
+.mc-global-platform-footer nav a svg {
+  width: 13px !important;
+  height: 13px !important;
+}
