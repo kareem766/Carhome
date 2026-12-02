@@ -158,22 +158,20 @@ function CompanyPersistentBar({ employeeView = false }: { employeeView?: boolean
     if (href === '/workspace/company/requests') return currentPath.startsWith(href) && currentPath !== '/workspace/company/requests/new'
     return currentPath === href || currentPath.startsWith(href + '/')
   }
-  return <div className="mc-company-only-chrome" dir="rtl">
-    <header className="mc-platform-topbar mc-unified-platform-header">
-      <a href="/workspace/company" className="mc-platform-brand">
-        <img src="https://bxmfykzckjoecvpoqlag.supabase.co/storage/v1/object/public/platform-assets/branding/logo-1792916619080.png" alt="شعار My Car عربيتي" />
-        <span><strong><span dir="ltr">My Car</span> <b>عربيتي</b></strong><small>إدارة أسطول شركتك واحتياجات التنقل… في مكان واحد</small></span>
-      </a>
-      <div className="mc-platform-header-actions">
-        <button type="button" aria-label="تحديث الصفحة" title="تحديث الصفحة" onClick={() => window.location.reload()}><RefreshCw size={18}/><span>تحديث الصفحة</span></button>
-        <a href="/messages" aria-label="المراسلات" title="المراسلات"><MessageCircle size={18}/><span>المراسلات</span></a>
-        <AccountNotifications/>
-      </div>
-    </header>
-    <nav className="mc-platform-page-nav" aria-label="التنقل بين صفحات حساب الشركة">
-      {visibleLinks.map(([href,label]) => <a key={href} href={href} aria-current={active(href) ? 'page' : undefined} className={active(href) ? 'is-active' : ''}>{label}</a>)}
+  return <header dir="rtl" className="mc-owner-persistent-bar mc-unified-platform-header">
+    <a href="/workspace/company" aria-label="العودة إلى مساحة الشركة - My Car عربيتي" className="mc-owner-bar-brand">
+      <span className="mc-owner-bar-mark"><CarFront size={21}/></span>
+      <span><strong>My Car <span className="text-cyan-300">عربيتي</span></strong><small>مساحة الشركة</small></span>
+    </a>
+    <nav aria-label="التنقل الرئيسي لحساب الشركة" className="mc-owner-main-links">
+      {visibleLinks.map(([href,label]) => <a key={href} href={href} aria-current={active(href) ? 'page' : undefined} className={`mc-owner-main-link ${active(href) ? 'is-active' : ''}`}>{label}</a>)}
     </nav>
-  </div>
+    <div className="mc-owner-bar-actions">
+      <button type="button" aria-label="تحديث الصفحة" title="تحديث الصفحة" onClick={() => window.location.reload()} className="mc-owner-bar-action"><RefreshCw size={18}/><span>تحديث</span></button>
+      <a href="/messages" aria-label="المراسلات" title="المراسلات" className="mc-owner-bar-action"><MessageCircle size={18}/><span>المراسلات</span></a>
+      <AccountNotifications/>
+    </div>
+  </header>
 }
 
 function ServiceNotice({ title, message, settings }: { title: string; message: string; settings: PlatformSettings }) {
