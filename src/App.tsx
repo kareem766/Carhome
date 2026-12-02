@@ -490,7 +490,7 @@ export default function App() {
     return () => window.clearTimeout(timeout)
   }, [homeImageUrls, homeImagesReady])
 
-  const path = window.location.pathname  const path = window.location.pathname
+  const path = window.location.pathname
   useEffect(() => {
     if (authUser?.app_metadata?.must_change_password === true) {
       if (path !== '/first-login-password') window.location.replace('/first-login-password')
