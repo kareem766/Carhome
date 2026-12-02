@@ -17,10 +17,10 @@ const links = [
 
 export default function SupplierNavigation() {
   const path = window.location.pathname
-  return <nav dir="rtl" aria-label="التنقل بين صفحات مورد الأسطول" className="mc-platform-page-nav mc-platform-page-nav--supplier">
+  return <nav dir="rtl" aria-label="التنقل بين صفحات مورد الأسطول" className="mc-owner-main-links">
       {links.map(({ href, label, match }) => {
         const active = match(path)
-        return <a key={href} href={href} aria-current={active ? 'page' : undefined} className={active ? 'is-active' : ''}>{label}</a>
+        return <a key={href} href={href} aria-current={active ? 'page' : undefined} className={`mc-owner-main-link ${active ? 'is-active' : ''}`}>{label}</a>
       })}
   </nav>
 }
