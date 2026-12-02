@@ -139,3 +139,87 @@
 
 
 /* Preview rebuild request: refresh Vercel deployment for this branch. */
+
+
+/* Payment-page signature artwork: visible orange orbital rings and layered light
+   applied to authenticated workspace headers only (never the public homepage). */
+.mc-unified-platform-header,
+header.mc-owner-persistent-bar,
+header.mc-platform-topbar,
+header.mc-supplier-topbar,
+header.mc-workspace-topbar.mc-company-topbar {
+  position: relative !important;
+  isolation: isolate !important;
+  overflow: hidden !important;
+  background-color: #06264a !important;
+  background-image:
+    radial-gradient(ellipse at 92% 120%, rgba(255,151,35,.22) 0, rgba(255,151,35,.08) 23%, transparent 48%),
+    radial-gradient(ellipse at 8% 115%, rgba(28,116,203,.32) 0, transparent 42%),
+    linear-gradient(112deg, #002653 0%, #063b78 52%, #001e49 100%) !important;
+  border-top: 0 !important;
+  border-bottom: 2px solid rgba(255,151,35,.92) !important;
+  box-shadow: 0 14px 34px rgba(0,20,48,.30), inset 0 -1px 0 rgba(255,255,255,.12) !important;
+}
+.mc-unified-platform-header::before,
+header.mc-owner-persistent-bar::before,
+header.mc-platform-topbar::before,
+header.mc-supplier-topbar::before,
+header.mc-workspace-topbar.mc-company-topbar::before {
+  content: "" !important;
+  position: absolute !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  left: -76px !important;
+  right: auto !important;
+  top: -112px !important;
+  width: 250px !important;
+  height: 250px !important;
+  border: 10px solid rgba(249,115,22,.96) !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  box-shadow:
+    0 0 0 12px rgba(249,115,22,.10),
+    0 0 34px rgba(249,115,22,.26),
+    inset 0 0 28px rgba(249,115,22,.10) !important;
+  transform: none !important;
+  opacity: .95 !important;
+}
+.mc-unified-platform-header::after,
+header.mc-owner-persistent-bar::after,
+header.mc-platform-topbar::after,
+header.mc-supplier-topbar::after,
+header.mc-workspace-topbar.mc-company-topbar::after {
+  content: "" !important;
+  position: absolute !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  left: 7% !important;
+  right: 7% !important;
+  bottom: 0 !important;
+  top: auto !important;
+  height: 3px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(90deg, transparent, #f97316 18%, #ffb547 48%, rgba(103,217,239,.85) 78%, transparent) !important;
+  box-shadow: 0 0 16px rgba(249,115,22,.42) !important;
+}
+.mc-unified-platform-header > *,
+header.mc-owner-persistent-bar > *,
+header.mc-platform-topbar > *,
+header.mc-supplier-topbar > *,
+header.mc-workspace-topbar.mc-company-topbar > * {
+  position: relative;
+  z-index: 1;
+}
+@media (max-width: 760px) {
+  .mc-unified-platform-header::before,
+  header.mc-owner-persistent-bar::before,
+  header.mc-platform-topbar::before,
+  header.mc-supplier-topbar::before,
+  header.mc-workspace-topbar.mc-company-topbar::before {
+    left: -112px !important;
+    top: -132px !important;
+    width: 230px !important;
+    height: 230px !important;
+    border-width: 9px !important;
+  }
+}
