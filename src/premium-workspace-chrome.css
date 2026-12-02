@@ -590,3 +590,40 @@ header.mc-workspace-topbar.mc-company-topbar > div {
     font-weight: 900 !important;
   }
 }
+
+
+/* Admin account: preserve the existing sidebar navigation and align its active
+   state and accents with the same approved navy-and-orange navigation identity. */
+.mc-admin-sidebar {
+  color: #f8fafc !important;
+  background: linear-gradient(180deg,#0b2b49 0%,#071c33 100%) !important;
+  border-color: rgba(245,166,35,.38) !important;
+  box-shadow: 0 10px 30px rgba(4,19,38,.24) !important;
+}
+.mc-admin-sidebar .mc-admin-sidebar-inner a {
+  color: #eaf2fb !important;
+  border: 1px solid transparent !important;
+}
+.mc-admin-sidebar .mc-admin-sidebar-inner a:hover {
+  color: #fff !important;
+  background: rgba(255,255,255,.12) !important;
+  border-color: rgba(255,190,75,.55) !important;
+}
+.mc-admin-sidebar .mc-admin-sidebar-inner a[aria-current="page"] {
+  color: #172b42 !important;
+  -webkit-text-fill-color: #172b42 !important;
+  background: linear-gradient(135deg,#ffd477 0%,#f5a623 100%) !important;
+  border-color: #ffe1a3 !important;
+  box-shadow: inset 0 -2px 0 rgba(111,65,0,.18),0 4px 12px rgba(0,0,0,.18) !important;
+}
+.mc-admin-sidebar .mc-admin-sidebar-inner a[aria-current="page"] svg {
+  color: #172b42 !important;
+}
+.mc-admin-sidebar .mc-admin-sidebar-inner section > p {
+  color: #ffd477 !important;
+}
+.mc-admin-sidebar .mc-admin-mobile-toggle {
+  color: #fff !important;
+  border-color: rgba(255,190,75,.55) !important;
+  background: rgba(255,255,255,.08) !important;
+}
