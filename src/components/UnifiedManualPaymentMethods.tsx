@@ -30,7 +30,7 @@ export default function UnifiedManualPaymentMethods({
     <div className="mc-manual-payment-header relative overflow-hidden rounded-xl bg-[linear-gradient(112deg,#002653_0%,#063b78_52%,#001e49_100%)] px-4 py-3 text-white">
       <span className="pointer-events-none absolute -left-8 -top-12 h-28 w-28 rounded-full border-[7px] border-orange-500/80"/>
       <div className="relative flex items-center justify-between gap-3">
-        <div><p className="text-[10px] font-black tracking-[.14em] text-cyan-300">MY CAR · عربيتي</p><h3 className="mt-1 text-base font-black">تأكيد الدفع والتحويل</h3><p className="mt-1 text-[11px] font-semibold text-blue-100">اختر وسيلة الدفع المناسبة لإتمام الطلب</p></div>
+        <div><p className="text-[10px] font-black tracking-[.14em] text-cyan-300">MY CAR · عربيتي</p><h3 className="mt-1 text-base font-black !text-white">تأكيد الدفع والتحويل</h3><p className="mt-1 text-[11px] font-semibold text-blue-100">اختر وسيلة الدفع المناسبة لإتمام الطلب</p></div>
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-white/25 bg-white/10 text-white"><Wallet size={21}/></span>
       </div>
       <div className="absolute bottom-0 left-0 h-1 w-24 -rotate-3 rounded-full bg-orange-500"/>

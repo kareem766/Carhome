@@ -1237,6 +1237,26 @@ main.min-h-screen :is(input, select, textarea):disabled {
   background-color: #f1f5f9 !important;
   opacity: 1;
 }
+
+/* Advertising plan cards: prevent generic workspace/theme text resets from turning
+   the dark premium plan content black. Keep the white payment form intentionally dark-ink. */
+.mc-advertising-plans-main article.mc-ad-premium-plan-card > :is(h1,h2,h3,h4,p,li,label,small,strong,b,span) {
+  color: #e2eaf5 !important;
+  -webkit-text-fill-color: #e2eaf5 !important;
+}
+.mc-advertising-plans-main article.mc-ad-premium-plan-card > :not(.bg-white):not([class~="!bg-white"]):not(.absolute) :is(h1,h2,h3,h4,p,li,label,small,strong,b,span):not([class*="text-amber"]):not([class*="text-white"]):not([class*="text-emerald"]) {
+  color: #e2eaf5 !important;
+  -webkit-text-fill-color: #e2eaf5 !important;
+}
+.mc-advertising-plans-main article.mc-ad-premium-plan-card > :not(.bg-white):not([class~="!bg-white"]):not(.absolute) :is(.text-slate-500,.text-slate-600,.text-gray-500,.text-gray-600,.text-blue-100) {
+  color: #dbeafe !important;
+  -webkit-text-fill-color: #dbeafe !important;
+}
+.mc-advertising-plans-main article.mc-ad-premium-plan-card > :not(.bg-white):not([class~="!bg-white"]):not(.absolute) :is(.text-amber-200,.text-amber-300) {
+  color: #fde68a !important;
+  -webkit-text-fill-color: #fde68a !important;
+}
+
 /* Preserve the dark-blue payment header's white/cyan typography inside the premium ad card. */
 .mc-advertising-plans-main article.mc-ad-premium-plan-card .mc-manual-payment-header,
 .mc-advertising-plans-main article.mc-ad-premium-plan-card .mc-manual-payment-header :is(h3, p) {
@@ -3107,4 +3127,43 @@ main button.mc-payment-submit-button:hover:not(:disabled) {
   background: linear-gradient(105deg, #ea580c 0%, #f97316 52%, #d97706 100%) !important;
   background-color: #ea580c !important;
   background-image: linear-gradient(105deg, #ea580c 0%, #f97316 52%, #d97706 100%) !important;
+}
+
+
+/* The general premium payment-panel ink reset also matches nested dark vehicle cards.
+   Re-assert the vehicle guidance colors after that broad rule with a more specific scope. */
+.mc-advertising-plans-main article.mc-ad-premium-plan-card .mc-ad-vehicle-selection-card .mc-ad-vehicle-label {
+  color: #34d399 !important;
+  -webkit-text-fill-color: #34d399 !important;
+}
+.mc-advertising-plans-main article.mc-ad-premium-plan-card .mc-ad-vehicle-selection-card .mc-ad-vehicle-step {
+  color: #a7f3d0 !important;
+  -webkit-text-fill-color: #a7f3d0 !important;
+}
+.mc-advertising-plans-main article.mc-ad-premium-plan-card .mc-ad-vehicle-selection-card .mc-ad-vehicle-hint {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+
+/* Final ad vehicle-card contrast contract: applies to standard and premium plans. */
+.mc-advertising-plans-main .mc-ad-vehicle-selection-card {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+.mc-advertising-plans-main .mc-ad-vehicle-selection-card :not(option) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+.mc-advertising-plans-main .mc-ad-vehicle-selection-card select,
+.mc-advertising-plans-main article.mc-ad-premium-plan-card :is(.bg-white, [class~="!bg-white"]) .mc-ad-vehicle-selection-card select {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background-color: #0b1f35 !important;
+  border-color: rgba(191, 219, 254, .65) !important;
+}
+.mc-advertising-plans-main .mc-ad-vehicle-selection-card select option {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+  background-color: #ffffff !important;
 }
