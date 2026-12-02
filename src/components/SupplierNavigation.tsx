@@ -10,7 +10,7 @@ const links = [
   { href: '/workspace/catalog', label: 'كتالوج السيارات', match: (path: string) => path.startsWith('/workspace/catalog') },
   { href: '/workspace/advertising-plans', label: 'الإعلانات', match: (path: string) => path.startsWith('/workspace/advertising-plans') },
   { href: '/messages', label: 'المحادثات', match: (path: string) => path.startsWith('/messages') },
-  { href: '/services', label: 'خدمات السيارات', match: (path: string) => path === '/automotive-services' || path.startsWith('/services/') },
+  { href: '/services', label: 'خدمات السيارات', match: (path: string) => path === '/services' || path === '/automotive-services' || path.startsWith('/services/') },
   { href: '/workspace/notifications', label: 'إعدادات الإشعارات', match: (path: string) => path === '/workspace/notifications' || path.startsWith('/workspace/notifications/') },
   { href: '/workspace/supplier/account', label: 'الحساب', match: (path: string) => path === '/workspace/supplier/account' || path.startsWith('/workspace/supplier/account/') },
 ]
