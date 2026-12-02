@@ -85,7 +85,7 @@ export default function PlatformLoading({ pageName, fadeOut = false }: PlatformL
   return (
     <div
       dir="rtl"
-      className={`fixed inset-0 z-[9999] flex items-center justify-center bg-white/72 px-5 backdrop-blur-[5px] ${fadeOut ? "animate-[mc-platform-loader-fade_520ms_ease-out_forwards]" : ""}`}
+      className={`fixed inset-0 z-[9990] flex items-center justify-center bg-white/72 px-5 backdrop-blur-[5px] ${fadeOut ? "animate-[mc-platform-loader-fade_520ms_ease-out_forwards]" : ""}`}
       role="status"
       aria-live="polite"
       aria-label={`جاري تحميل ${currentPage}`}
