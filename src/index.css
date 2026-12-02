@@ -1218,23 +1218,47 @@ main.min-h-screen :is(input, select, textarea):disabled {
 }
 
 
-/* Keep the premium plan's dark surface, but restore readable ink inside its white payment form. */
-.mc-advertising-plans-main article.mc-ad-premium-plan-card .bg-white :is(h1, h2, h3, h4, p, li, label, strong, b) {
+/* Keep the premium plan's dark surface, but restore readable ink in the payment panel.
+   The panel uses Tailwind's !bg-white utility, so target both regular and important variants. */
+.mc-advertising-plans-main article.mc-ad-premium-plan-card :is(.bg-white, [class~="!bg-white"]) :is(h1, h2, h3, h4, p, li, label, strong, b, span, small, legend) {
   color: #0f172a !important;
 }
-.mc-advertising-plans-main article.mc-ad-premium-plan-card .bg-white :is(input, select, textarea) {
+.mc-advertising-plans-main article.mc-ad-premium-plan-card :is(.bg-white, [class~="!bg-white"]) :is(input, select, textarea) {
   color: #0f172a !important;
   background-color: #ffffff !important;
   border-color: #cbd5e1 !important;
 }
-.mc-advertising-plans-main article.mc-ad-premium-plan-card .bg-white :is(input, select, textarea)::placeholder {
+.mc-advertising-plans-main article.mc-ad-premium-plan-card :is(.bg-white, [class~="!bg-white"]) :is(input, select, textarea)::placeholder {
   color: #64748b !important;
   opacity: 1;
 }
-.mc-advertising-plans-main article.mc-ad-premium-plan-card .bg-white :is(input, select, textarea):disabled {
+.mc-advertising-plans-main article.mc-ad-premium-plan-card :is(.bg-white, [class~="!bg-white"]) :is(input, select, textarea):disabled {
   color: #64748b !important;
   background-color: #f1f5f9 !important;
   opacity: 1;
+}
+/* Preserve the dark-blue payment header's white/cyan typography inside the premium ad card. */
+.mc-advertising-plans-main article.mc-ad-premium-plan-card .mc-manual-payment-header,
+.mc-advertising-plans-main article.mc-ad-premium-plan-card .mc-manual-payment-header :is(h3, p) {
+  color: #ffffff !important;
+}
+.mc-advertising-plans-main article.mc-ad-premium-plan-card .mc-manual-payment-header p:first-child {
+  color: #67e8f9 !important;
+}
+.mc-advertising-plans-main article.mc-ad-premium-plan-card .mc-manual-payment-header p:last-child {
+  color: #dbeafe !important;
+}
+/* iOS date controls can exceed their grid cell unless their intrinsic width is constrained. */
+.mc-advertising-plans-main article.mc-ad-premium-plan-card input[type="date"] {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  -webkit-appearance: none;
+  appearance: none;
+  direction: ltr;
+  text-align: left;
 }
 
 
@@ -3005,4 +3029,82 @@ main :is(section,article,div)[class*="rounded-"][class*="p-"]:is(
   background: linear-gradient(90deg, #1d4ed8 0%, #1e40af 100%) !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
+}
+
+
+/* Payment confirmation actions: explicit orange surface and high-contrast white label.
+   Keep these rules after the shared workspace button resets and premium-card text rules. */
+.mc-advertising-plans-main article.mc-ad-premium-plan-card button[class*="from-orange-"],
+.mc-company-page-with-sidebar #company-payment button.mc-company-subscription-submit,
+.mc-managed-sourcing-main button.mc-payment-confirm-button,
+main button.mc-payment-confirm-button {
+  background: linear-gradient(105deg, #f97316 0%, #fb923c 52%, #f59e0b 100%) !important;
+  background-color: #f97316 !important;
+  background-image: linear-gradient(105deg, #f97316 0%, #fb923c 52%, #f59e0b 100%) !important;
+  border: 1px solid #ea580c !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  text-shadow: 0 1px 1px rgba(124, 45, 18, .18);
+}
+.mc-advertising-plans-main article.mc-ad-premium-plan-card button[class*="from-orange-"] *,
+.mc-company-page-with-sidebar #company-payment button.mc-company-subscription-submit *,
+.mc-managed-sourcing-main button.mc-payment-confirm-button *,
+main button.mc-payment-confirm-button * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+.mc-advertising-plans-main article.mc-ad-premium-plan-card button[class*="from-orange-"]:hover:not(:disabled),
+.mc-company-page-with-sidebar #company-payment button.mc-company-subscription-submit:hover:not(:disabled),
+.mc-managed-sourcing-main button.mc-payment-confirm-button:hover:not(:disabled),
+main button.mc-payment-confirm-button:hover:not(:disabled) {
+  background: linear-gradient(105deg, #ea580c 0%, #f97316 52%, #d97706 100%) !important;
+  background-color: #ea580c !important;
+  background-image: linear-gradient(105deg, #ea580c 0%, #f97316 52%, #d97706 100%) !important;
+}
+.mc-advertising-plans-main article.mc-ad-premium-plan-card button[class*="from-orange-"]:disabled,
+.mc-company-page-with-sidebar #company-payment button.mc-company-subscription-submit:disabled,
+.mc-managed-sourcing-main button.mc-payment-confirm-button:disabled,
+main button.mc-payment-confirm-button:disabled {
+  background: linear-gradient(105deg, #f97316 0%, #fb923c 52%, #f59e0b 100%) !important;
+  background-color: #f97316 !important;
+  background-image: linear-gradient(105deg, #f97316 0%, #fb923c 52%, #f59e0b 100%) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  opacity: .58;
+}
+
+
+/* Consistent payment submit state across every package and manual-payment flow. */
+main button.mc-payment-submit-button {
+  background: linear-gradient(105deg, #f97316 0%, #fb923c 52%, #f59e0b 100%) !important;
+  background-color: #f97316 !important;
+  background-image: linear-gradient(105deg, #f97316 0%, #fb923c 52%, #f59e0b 100%) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  opacity: 1 !important;
+  filter: none;
+  transition: opacity 180ms ease, filter 180ms ease, box-shadow 180ms ease, background 180ms ease;
+}
+main button.mc-payment-submit-button :is(span, strong, svg) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+main button.mc-payment-submit-button:disabled {
+  background: linear-gradient(105deg, #fdba74 0%, #fed7aa 52%, #fcd34d 100%) !important;
+  background-color: #fdba74 !important;
+  background-image: linear-gradient(105deg, #fdba74 0%, #fed7aa 52%, #fcd34d 100%) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  opacity: .52 !important;
+  filter: saturate(.78);
+  box-shadow: none !important;
+}
+main button.mc-payment-submit-button:disabled :is(span, strong, svg) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+main button.mc-payment-submit-button:hover:not(:disabled) {
+  background: linear-gradient(105deg, #ea580c 0%, #f97316 52%, #d97706 100%) !important;
+  background-color: #ea580c !important;
+  background-image: linear-gradient(105deg, #ea580c 0%, #f97316 52%, #d97706 100%) !important;
 }
