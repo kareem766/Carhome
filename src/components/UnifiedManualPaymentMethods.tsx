@@ -27,7 +27,7 @@ export default function UnifiedManualPaymentMethods({
   const walletAvailable = Boolean(walletNumber?.trim())
   const instaAvailable = Boolean(instapayNumber?.trim())
   return <section className="relative isolate space-y-3 overflow-hidden rounded-2xl border border-[#cbdcf3] bg-[linear-gradient(145deg,#f2f7ff_0%,#ffffff_58%,#fff8ed_100%)] p-3 shadow-[0_12px_32px_-24px_rgba(5,35,75,.4)] sm:p-4">
-    <div className="relative overflow-hidden rounded-xl bg-[linear-gradient(112deg,#002653_0%,#063b78_52%,#001e49_100%)] px-4 py-3 text-white">
+    <div className="mc-manual-payment-header relative overflow-hidden rounded-xl bg-[linear-gradient(112deg,#002653_0%,#063b78_52%,#001e49_100%)] px-4 py-3 text-white">
       <span className="pointer-events-none absolute -left-8 -top-12 h-28 w-28 rounded-full border-[7px] border-orange-500/80"/>
       <div className="relative flex items-center justify-between gap-3">
         <div><p className="text-[10px] font-black tracking-[.14em] text-cyan-300">MY CAR · عربيتي</p><h3 className="mt-1 text-base font-black">تأكيد الدفع والتحويل</h3><p className="mt-1 text-[11px] font-semibold text-blue-100">اختر وسيلة الدفع المناسبة لإتمام الطلب</p></div>
