@@ -80,7 +80,7 @@ const HOME_ACCOUNT_CARD_IMAGES = [
   'https://ymimg1.b8cdn.com/uploads/article/22253/pictures/13772459/______________1.jpg',
   'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=90',
   'https://images.unsplash.com/photo-1770319942638-a5989632f2ad?auto=format&fit=crop&fm=jpg&q=85&w=1200',
-  'https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?auto=format&fit=crop&w=1200&q=85'
+  'https://www.esic.edu/sites/default/files/2025-03/international-mba_responsive.jpg'
 ] as const
 const HOME_CARD_FALLBACK = '/carhome-icon.svg'
 const HOME_BANNER_IMAGE = 'https://i.ibb.co/LDtVLtkT/3-E4722-EB-3946-4526-80-D0-87-A0-E48133-C7.png'
