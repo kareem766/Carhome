@@ -64,19 +64,19 @@ a {
 /* Platform identity: colors are driven by the saved platform settings on every route. */
 .bg-blue-700,
 .bg-blue-800 {
-  background-color: var(--platform-primary, #1d4ed8) !important;
+  background-color: var(--platform-primary, #063b78) !important;
 }
 .text-blue-700,
 .text-blue-800 {
-  color: var(--platform-primary, #1d4ed8) !important;
+  color: var(--platform-primary, #063b78) !important;
 }
 .border-blue-700,
 .border-blue-800 {
-  border-color: var(--platform-primary, #1d4ed8) !important;
+  border-color: var(--platform-primary, #063b78) !important;
 }
 .hover\:bg-blue-800:hover,
 .hover\:bg-blue-700:hover {
-  background-color: var(--platform-primary, #1d4ed8) !important;
+  background-color: var(--platform-primary, #063b78) !important;
 }
 .text-navy {
   color: var(--platform-secondary, #0f172a) !important;
@@ -139,13 +139,13 @@ main :is(.bg-slate-950, .bg-slate-900, .bg-gray-950, .bg-gray-900, .bg-indigo-95
 
 /* My Car design system: restrained navy, clear blue accents, and consistent controls. */
 :root {
-  --platform-primary: #2459a9;
+  --platform-primary: #063b78;
   --platform-secondary: #14263f;
   --surface: #ffffff;
   --surface-muted: #f6f8fc;
   --line: #e2e8f0;
   --text-muted: #64748b;
-  --focus-ring: rgba(36, 89, 169, 0.16);
+  --focus-ring: rgba(6, 59, 120, 0.18);
 }
 body {
   color: #243247;
