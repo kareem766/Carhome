@@ -98,7 +98,7 @@ function OwnerPersistentBar() {
     document.querySelector('.mc-owner-main-link.is-active')?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'auto' })
   }, [currentPath])
   return <><header dir="rtl" className="mc-owner-persistent-bar mc-unified-platform-header">
-    <a href="/workspace/owner/vehicles" aria-label="العودة إلى سياراتي - My Car عربيتي" className="mc-owner-bar-brand"><span className="mc-owner-bar-mark"><CarFront size={21}/></span><span><strong>My Car <span className="text-cyan-300">عربيتي</span></strong><small>مساحة مالك السيارة</small></span></a>
+    <a href="/workspace/owner/vehicles" aria-label="العودة إلى سياراتي - My Car عربيتي" className="mc-owner-bar-brand"><span className="mc-owner-bar-mark"><img src="https://bxmfykzckjoecvpoqlag.supabase.co/storage/v1/object/public/platform-assets/branding/logo-1792916619080.png" alt="My Car عربيتي" className="h-full w-full object-contain" /></span><span><strong>My Car <span className="text-cyan-300">عربيتي</span></strong><small>مساحة مالك السيارة</small></span></a>
     <nav aria-label="التنقل الرئيسي لحساب مالك السيارة" className="mc-owner-main-links">{links.map(link => {
       const active = currentPath === link.href
         || (link.href === '/workspace/owner/vehicles' && (currentPath === '/workspace/owner' || (currentPath.startsWith('/workspace/owner/vehicles') && !currentPath.startsWith('/workspace/owner/vehicles/new'))))
@@ -148,7 +148,7 @@ function CompanyPersistentBar({ employeeView = false }: { employeeView?: boolean
   }
   return <header dir="rtl" className="mc-owner-persistent-bar mc-unified-platform-header">
     <a href="/workspace/company" aria-label="العودة إلى مساحة الشركة - My Car عربيتي" className="mc-owner-bar-brand">
-      <span className="mc-owner-bar-mark"><CarFront size={21}/></span>
+      <span className="mc-owner-bar-mark"><img src="https://bxmfykzckjoecvpoqlag.supabase.co/storage/v1/object/public/platform-assets/branding/logo-1792916619080.png" alt="My Car عربيتي" className="h-full w-full object-contain" /></span>
       <span><strong>My Car <span className="text-cyan-300">عربيتي</span></strong><small>مساحة الشركة</small></span>
     </a>
     <nav aria-label="التنقل الرئيسي لحساب الشركة" className="mc-owner-main-links">
@@ -429,7 +429,7 @@ export default function App() {
   const isWorkspaceLoadingRoute = path.startsWith('/workspace') || ['/assistant', '/messages', '/support', '/services', '/automotive-services'].includes(path)
   const loadingChrome = isWorkspaceLoadingRoute && (!authLoaded || Boolean(authUser))
     ? !authLoaded || !authUser
-      ? <header dir="rtl" className="mc-unified-platform-header mc-loading-workspace-header"><a href="/" className="flex items-center gap-3 px-5 py-4 text-white"><span className="grid h-11 w-11 place-items-center rounded-xl border border-orange-300/50 bg-white/10 font-black">MC</span><span><strong className="block text-base font-black">My Car عربيتي</strong><small className="text-white/75">جارٍ تجهيز مساحة العمل</small></span></a></header>
+      ? <header dir="rtl" className="mc-unified-platform-header mc-loading-workspace-header"><a href="/" className="flex items-center gap-3 px-5 py-4 text-white"><span className="grid h-11 w-11 place-items-center overflow-hidden rounded-xl border border-orange-300/50 bg-white/10 p-1"><img src="https://bxmfykzckjoecvpoqlag.supabase.co/storage/v1/object/public/platform-assets/branding/logo-1792916619080.png" alt="My Car عربيتي" className="h-full w-full object-contain"/></span><span><strong className="block text-base font-black">My Car عربيتي</strong><small className="text-white/75">جارٍ تجهيز مساحة العمل</small></span></a></header>
       : isPlatformAdmin
         ? <header dir="rtl" className="mc-admin-workspace-header mc-loading-workspace-header"><a href="/workspace/admin" className="flex items-center gap-3 px-5 py-4 text-white"><span className="grid h-11 w-11 place-items-center rounded-xl border border-orange-300/50 bg-white/10 font-black">MC</span><span><strong className="block text-base font-black">My Car عربيتي</strong><small className="text-white/75">لوحة تحكم الإدارة</small></span></a></header>
         : authUser.user_metadata?.organization_type === 'fleet_supplier'
