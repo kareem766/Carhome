@@ -96,7 +96,7 @@ export default function AdminDashboardPage() {
   if (!authorized || !supabase) return
 
   let disposed = false
-  let channel: ReturnType<typeof supabase.channel> | null = null
+  let channel: ReturnType<NonNullable<typeof supabase>['channel']> | null = null
 
   const connectPresence = async () => {
    // React StrictMode and fast remounts can leave an earlier channel with
