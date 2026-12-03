@@ -94,18 +94,19 @@ export default function AdminDashboardPage() {
  const [liveUsers, setLiveUsers] = useState({ total: 0, owner: 0, company: 0, supplier: 0, employee: 0, other: 0, connected: false })
  useEffect(() => {
   if (!authorized || !supabase) return
+  const client = supabase
 
   let disposed = false
-  let channel: ReturnType<NonNullable<typeof supabase>['channel']> | null = null
+  let channel: ReturnType<typeof client.channel> | null = null
 
   const connectPresence = async () => {
    // React StrictMode and fast remounts can leave an earlier channel with
    // the same topic alive briefly. Remove it before registering callbacks.
-   const previousChannels = supabase.getChannels().filter(existing => existing.topic === 'realtime:mycar-live-users')
-   if (previousChannels.length) await Promise.all(previousChannels.map(existing => supabase.removeChannel(existing)))
+   const previousChannels = client.getChannels().filter(existing => existing.topic === 'realtime:mycar-live-users')
+   if (previousChannels.length) await Promise.all(previousChannels.map(existing => client.removeChannel(existing)))
    if (disposed) return
 
-   channel = supabase.channel('mycar-live-users')
+   channel = client.channel('mycar-live-users')
    const activeChannel = channel
    const refreshPresence = () => {
     const state = activeChannel.presenceState() as Record<string, Array<{ role?: string }>>
@@ -132,7 +133,7 @@ export default function AdminDashboardPage() {
   void connectPresence()
   return () => {
    disposed = true
-   if (channel) void supabase.removeChannel(channel)
+   if (channel) void client.removeChannel(channel)
   }
  }, [authorized])
 
