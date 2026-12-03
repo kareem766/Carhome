@@ -108,7 +108,8 @@ function OwnerPersistentBar() {
         || (link.href === '/workspace/advertising-plans' && currentPath.startsWith('/workspace/advertising-plans'))
         || (link.href === '/workspace/provider-employee-requests' && ['/workspace/provider-employee-requests','/workspace/owner/employee-requests','/workspace/supplier/employee-requests'].includes(currentPath))
         || (link.href === '/workspace/provider/managed-sourcing' && currentPath.startsWith('/workspace/provider/managed-sourcing'))
-        || (link.href === '/assistant' && currentPath === '/assistant')
+        || (link.href === '/assistant' && currentPath.startsWith('/assistant'))
+        || (link.href === '/workspace/notifications' && currentPath.startsWith('/workspace/notifications'))
       return <a key={link.href} href={link.href} aria-current={active ? 'page' : undefined} className={`mc-owner-main-link ${active ? 'is-active' : ''}`}>{link.icon}<span>{link.label}</span></a>
     })}</nav>
     <div className="mc-owner-bar-actions">
