@@ -90,6 +90,32 @@ export default function AdminDashboardPage() {
   finally { setLoading(false) }
  }, [])
  useEffect(() => { void load() }, [load])
+
+ const [liveUsers, setLiveUsers] = useState({ total: 0, owner: 0, company: 0, supplier: 0, employee: 0, other: 0, connected: false })
+ useEffect(() => {
+  if (!authorized || !supabase) return
+  const channel = supabase.channel('mycar-live-users')
+  const refreshPresence = () => {
+   const state = channel.presenceState() as Record<string, Array<{ role?: string }>>
+   const counts = { total: Object.keys(state).length, owner: 0, company: 0, supplier: 0, employee: 0, other: 0, connected: true }
+   Object.values(state).forEach(metas => {
+    const role = String(metas[0]?.role || 'unknown')
+    if (role === 'individual_owner' || role === 'owner') counts.owner++
+    else if (role === 'company' || role === 'company_employee') counts.company++
+    else if (role === 'fleet_supplier' || role === 'supplier') counts.supplier++
+    else if (role === 'employee') counts.employee++
+    else counts.other++
+   })
+   setLiveUsers(counts)
+  }
+  channel.on('presence', { event: 'sync' }, refreshPresence)
+  channel.subscribe(status => {
+   if (status === 'SUBSCRIBED') { setLiveUsers(current => ({ ...current, connected: true })); refreshPresence() }
+   else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') setLiveUsers(current => ({ ...current, connected: false }))
+  })
+  return () => { void supabase?.removeChannel(channel) }
+ }, [authorized])
+
  const metrics: Metric[] = [
   { key: 'orgs', label: 'حسابات المؤسسات', value: counts.organizations, note: `${counts.approvedOrganizations} معتمد · ${counts.pendingOrganizations} بانتظار المراجعة`, icon: Building2, tone: 'blue' },
   { key: 'vehicles', label: 'السيارات المسجلة', value: counts.vehicles, note: `${counts.approvedVehicles} معتمد · ${counts.pendingVehicles} قيد المراجعة`, icon: CarFront, tone: 'cyan' },
@@ -115,6 +141,10 @@ export default function AdminDashboardPage() {
    </section>
    {!authorized && !loading ? <section className="mt-5 rounded-2xl border border-red-200 bg-white p-6 font-bold text-red-700">{error || 'غير مصرح بالدخول.'}</section> : <>
     {error && <div role="alert" className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{error}</div>}
+    <section className="mt-5 rounded-2xl border border-blue-200 bg-gradient-to-l from-[#08284c] via-[#0d477d] to-[#087eae] p-5 text-white shadow-lg sm:p-6">
+     <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs font-bold text-cyan-100">مؤشر لحظي · REAL-TIME</p><h2 className="mt-1 text-xl font-black">المستخدمون المتصلون الآن</h2><p className="mt-1 text-xs text-blue-100">عدد الحسابات النشطة حاليًا، مع إزالة تكرار فتح الحساب من أكثر من جلسة.</p></div><div className="flex items-center gap-3 rounded-2xl border border-white/20 bg-white/10 px-4 py-3"><span className={`h-2.5 w-2.5 rounded-full ${liveUsers.connected ? 'bg-emerald-300 animate-pulse' : 'bg-amber-300'}`}/><span className="text-xs font-bold">{liveUsers.connected ? 'اتصال مباشر' : 'جارٍ الاتصال'}</span><strong className="text-3xl tabular-nums">{liveUsers.total.toLocaleString('ar-EG')}</strong></div></div>
+     <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-5">{[{label:'ملاك السيارات',value:liveUsers.owner},{label:'الشركات',value:liveUsers.company},{label:'موردو الأساطيل',value:liveUsers.supplier},{label:'الموظفون',value:liveUsers.employee},{label:'أخرى',value:liveUsers.other}].map(item=><div key={item.label} className="rounded-xl border border-white/15 bg-white/10 p-3"><p className="text-[11px] text-blue-100">{item.label}</p><p className="mt-1 text-xl font-black tabular-nums">{item.value.toLocaleString('ar-EG')}</p></div>)}</div>
+    </section>
     <section className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{metrics.map(({key,label,value,note,icon:Icon,tone}) => <article key={key} className="group rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"><div className="flex items-start justify-between gap-3"><div><p className="text-sm font-bold text-slate-500">{label}</p><p className="mt-3 text-3xl font-black tabular-nums text-[#102b47]">{loading ? '—' : value.toLocaleString('ar-EG')}</p></div><span className={`grid h-12 w-12 place-items-center rounded-2xl ring-1 ${toneClasses[tone]}`}><Icon size={22}/></span></div><p className="mt-4 border-t border-slate-100 pt-3 text-xs leading-6 text-slate-500">{note}</p></article>)}</section>
     <section className="mt-7 grid gap-5 xl:grid-cols-[1.25fr_.75fr]">
      <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6"><div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-black text-[#102b47]">إدارة المنصة</h2><p className="mt-1 text-sm text-slate-500">انتقل مباشرة إلى القسم المطلوب.</p></div><span className="rounded-xl bg-blue-50 p-3 text-blue-700"><Settings2 size={21}/></span></div><div className="mt-5 grid gap-3 sm:grid-cols-2">{shortcuts.map(({href,title,desc,icon:Icon,tone}) => <a key={href} href={href} className="group flex min-h-[104px] items-start gap-3 rounded-2xl border border-slate-200 p-4 transition hover:border-blue-300 hover:bg-blue-50/40 hover:shadow-sm"><span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br ${tone} text-white shadow-sm`}><Icon size={20}/></span><span className="min-w-0 flex-1"><b className="block text-sm font-extrabold text-slate-800">{title}</b><span className="mt-1 block text-xs leading-5 text-slate-500">{desc}</span></span><ArrowLeft size={16} className="mt-1 shrink-0 text-slate-400 transition group-hover:-translate-x-1 group-hover:text-blue-700"/></a>)}</div></div>
