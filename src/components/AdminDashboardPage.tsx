@@ -94,26 +94,46 @@ export default function AdminDashboardPage() {
  const [liveUsers, setLiveUsers] = useState({ total: 0, owner: 0, company: 0, supplier: 0, employee: 0, other: 0, connected: false })
  useEffect(() => {
   if (!authorized || !supabase) return
-  const channel = supabase.channel('mycar-live-users')
-  const refreshPresence = () => {
-   const state = channel.presenceState() as Record<string, Array<{ role?: string }>>
-   const counts = { total: Object.keys(state).length, owner: 0, company: 0, supplier: 0, employee: 0, other: 0, connected: true }
-   Object.values(state).forEach(metas => {
-    const role = String(metas[0]?.role || 'unknown')
-    if (role === 'individual_owner' || role === 'owner') counts.owner++
-    else if (role === 'company' || role === 'company_employee') counts.company++
-    else if (role === 'fleet_supplier' || role === 'supplier') counts.supplier++
-    else if (role === 'employee') counts.employee++
-    else counts.other++
+
+  let disposed = false
+  let channel: ReturnType<typeof supabase.channel> | null = null
+
+  const connectPresence = async () => {
+   // React StrictMode and fast remounts can leave an earlier channel with
+   // the same topic alive briefly. Remove it before registering callbacks.
+   const previousChannels = supabase.getChannels().filter(existing => existing.topic === 'realtime:mycar-live-users')
+   if (previousChannels.length) await Promise.all(previousChannels.map(existing => supabase.removeChannel(existing)))
+   if (disposed) return
+
+   channel = supabase.channel('mycar-live-users')
+   const activeChannel = channel
+   const refreshPresence = () => {
+    const state = activeChannel.presenceState() as Record<string, Array<{ role?: string }>>
+    const counts = { total: Object.keys(state).length, owner: 0, company: 0, supplier: 0, employee: 0, other: 0, connected: true }
+    Object.values(state).forEach(metas => {
+     const role = String(metas[0]?.role || 'unknown')
+     if (role === 'individual_owner' || role === 'owner') counts.owner++
+     else if (role === 'company' || role === 'company_employee') counts.company++
+     else if (role === 'fleet_supplier' || role === 'supplier') counts.supplier++
+     else if (role === 'employee') counts.employee++
+     else counts.other++
+    })
+    setLiveUsers(counts)
+   }
+
+   // All event handlers must be registered while the channel is still closed.
+   activeChannel.on('presence', { event: 'sync' }, refreshPresence)
+   activeChannel.subscribe(status => {
+    if (status === 'SUBSCRIBED') { setLiveUsers(current => ({ ...current, connected: true })); refreshPresence() }
+    else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') setLiveUsers(current => ({ ...current, connected: false }))
    })
-   setLiveUsers(counts)
   }
-  channel.on('presence', { event: 'sync' }, refreshPresence)
-  channel.subscribe(status => {
-   if (status === 'SUBSCRIBED') { setLiveUsers(current => ({ ...current, connected: true })); refreshPresence() }
-   else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') setLiveUsers(current => ({ ...current, connected: false }))
-  })
-  return () => { void supabase?.removeChannel(channel) }
+
+  void connectPresence()
+  return () => {
+   disposed = true
+   if (channel) void supabase.removeChannel(channel)
+  }
  }, [authorized])
 
  const metrics: Metric[] = [
