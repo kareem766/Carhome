@@ -120,7 +120,7 @@ export default function PlatformLoading({ pageName, fadeOut = false }: PlatformL
           100% { transform: translateX(-150%); }
         }
         @media (prefers-reduced-motion: reduce) {
-          .animate-\[brand-breathe_1\.9s_ease-in-out_infinite\],
+          .animate-\[brand-breathe_2\.4s_ease-in-out_infinite\],
           .animate-\[loading-glide_1\.35s_ease-in-out_infinite\] { animation: none !important; }
         }
       `}</style>
