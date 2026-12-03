@@ -44,14 +44,14 @@ export default function AdminDashboardPage() {
    return result.count || 0
   }
   const countOrganizations = async (filters: Array<[string, string]> = []) => {
-   let q = supabase!.from('organizations').select('*', { count: 'exact', head: true }).not('created_by', 'is', null)
+   let q = client.from('organizations').select('*', { count: 'exact', head: true }).not('created_by', 'is', null)
    for (const [column, value] of filters) q = q.eq(column, value)
    const result = await q
    if (result.error) throw new Error('organizations: ' + result.error.message)
    return result.count || 0
   }
   const countRegisteredVehicles = async (filters: Array<[string, string]> = []) => {
-   let q = supabase!.from('vehicles').select('*', { count: 'exact', head: true }).in('payment_status', ['paid', 'verified', 'waived'])
+   let q = client.from('vehicles').select('*', { count: 'exact', head: true }).in('payment_status', ['paid', 'verified', 'waived'])
    for (const [column, value] of filters) q = q.eq(column, value)
    const result = await q
    if (result.error) throw new Error('vehicles: ' + result.error.message)
@@ -59,7 +59,7 @@ export default function AdminDashboardPage() {
   }
   const countActiveAds = async () => {
    const now = new Date().toISOString()
-   const result = await supabase!.from('vehicle_promotions').select('*', { count: 'exact', head: true })
+   const result = await client.from('vehicle_promotions').select('*', { count: 'exact', head: true })
     .eq('status', 'approved').in('payment_status', ['verified', 'waived'])
     .or(`starts_at.is.null,starts_at.lte.${now}`)
     .or(`ends_at.is.null,ends_at.gt.${now}`)
