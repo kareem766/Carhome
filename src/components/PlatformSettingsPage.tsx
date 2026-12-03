@@ -216,16 +216,16 @@ export default function PlatformSettingsPage() {
                 <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 text-white" style={{background:`linear-gradient(110deg, ${settings.secondary_color} 0%, ${settings.primary_color} 100%)`}}>
                   <div className="flex items-center gap-2">
                     {settings.logo_url && <img src={settings.logo_url} alt="" className="h-9 w-9 rounded-lg bg-white p-1 object-contain"/>}
-                    <span className="font-black">My Car عربيتي</span>
+                    <span className="font-black">{settings.platform_name}</span>
                   </div>
-                  <span className="text-xs font-bold text-white/85">الرئيسية　 السيارات　 الخدمات</span>
-                  <span className="rounded-lg px-4 py-2 text-xs font-black text-slate-950 shadow-sm" style={{background:'#ffad24'}}>ابدأ الآن</span>
+                  <span className="text-xs font-bold text-white/85">{settings.tagline}</span>
+                  <span className="rounded-lg px-4 py-2 text-xs font-black text-white shadow-sm" style={{background:'#f97316'}}>ابدأ الآن</span>
                 </div>
                 <div className="grid gap-3 p-4 sm:grid-cols-2">
                   <div className="rounded-xl p-4 text-white" style={{background:`linear-gradient(135deg, ${settings.secondary_color}, ${settings.primary_color})`}}>
                     <span className="text-xs font-bold text-white/80">بطاقة مميزة</span>
                     <p className="mt-2 font-extrabold">تسويق السيارات للشركات</p>
-                    <span className="mt-3 inline-flex rounded-md px-3 py-1 text-xs font-black text-slate-950" style={{background:'#ffad24'}}>إجراء رئيسي</span>
+                    <span className="mt-3 inline-flex rounded-md px-3 py-1 text-xs font-black text-white" style={{background:'#f97316'}}>إجراء رئيسي</span>
                   </div>
                   <div className="rounded-xl border border-slate-200 bg-white p-4">
                     <span className="text-xs font-bold text-slate-500">بطاقة محتوى</span>
@@ -233,8 +233,9 @@ export default function PlatformSettingsPage() {
                     <span className="mt-3 inline-flex rounded-md px-3 py-1 text-xs font-black text-white" style={{background:settings.primary_color}}>اللون الأساسي</span>
                   </div>
                 </div>
+                <div className="border-t border-slate-200 bg-slate-50 px-4 py-3 text-center text-xs font-semibold text-slate-500">{settings.footer_text || 'نص التذييل'}</div>
               </div>
-              <p className="mt-2 text-xs leading-5 text-slate-500">هذه معاينة للألوان فقط؛ لن تتغير الواجهة الفعلية إلا بعد حفظ الإعدادات.</p>
+              <p className="mt-2 text-xs leading-5 text-slate-500">المعاينة تعرض الاسم والوصف والألوان ونص التذييل الحالي. التغييرات لا تُطبق على الموقع إلا بعد الحفظ.</p>
             </div>
             {([
               ['registration_enabled','السماح بإنشاء حسابات جديدة'],
