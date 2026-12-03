@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { ArrowLeft, Building2, CarFront, MapPin, Pencil, Wrench, ClipboardList, FileText, ImagePlus, LogOut, MessageCircle, Plus, RefreshCw, X, Clock3, CheckCircle2, XCircle, Send, Trash2, Megaphone, Bot, UserRound, AlertTriangle, Pencil, CalendarClock, Eye, CreditCard, Bell } from 'lucide-react'
+import { ArrowLeft, Building2, CarFront, MapPin, Wrench, ClipboardList, FileText, ImagePlus, LogOut, MessageCircle, Plus, RefreshCw, X, Clock3, CheckCircle2, XCircle, Send, Trash2, Megaphone, Bot, UserRound, AlertTriangle, Pencil, CalendarClock, Eye, CreditCard, Bell } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { vehicleCatalog } from '../data/vehicleCatalog'
 import PlatformBrand from './PlatformBrand'
@@ -1284,7 +1284,9 @@ export default function WorkspacePage({ role, employeeView = false }: { role: Ro
                   const result = await response.json() as { address?: Record<string,string> }
                   const a = result.address || {}
                   const area = a.suburb || a.neighbourhood || a.city_district || a.town || a.village || a.city || a.county
-                  const governorate = a.state || a.region
+                  const rawGovernorate = a.state || a.region
+                  const aliases: Record<string, string> = { 'Alexandria Governorate': 'الإسكندرية', Alexandria: 'الإسكندرية', 'Cairo Governorate': 'القاهرة', Cairo: 'القاهرة', 'Giza Governorate': 'الجيزة', Giza: 'الجيزة' }
+                  const governorate = aliases[rawGovernorate] || rawGovernorate
                   if (!area || !governorate) throw new Error('لم نتمكن من استخراج المنطقة والمحافظة. يمكنك إدخالهما يدويًا.')
                   const addressInput = document.querySelector<HTMLInputElement>('form input[name="address"]')
                   const governorateInput = document.querySelector<HTMLSelectElement>('form select[name="governorate"]')
