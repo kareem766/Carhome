@@ -44,7 +44,7 @@ a {
 }
 
 :focus-visible {
-  outline: 3px solid #2474E8;
+  outline: 3px solid #f97316;
   outline-offset: 3px;
 }
 @keyframes catalogFloat {
@@ -936,7 +936,7 @@ main.min-h-screen :is(input, select, textarea):disabled {
     border-radius: 999px;
     background: #eff6ff;
     padding: .25rem .65rem;
-    color: #2459a9;
+    color: #063b78;
     font-size: .72rem;
     font-weight: 800;
   }
@@ -1106,7 +1106,7 @@ main.min-h-screen :is(input, select, textarea):disabled {
   border-color: rgba(37, 99, 235, .24);
   background: #eaf2ff;
   color: #124f9b;
-  box-shadow: inset 0 -2px 0 #2459a9;
+  box-shadow: inset 0 -2px 0 #063b78;
 }
 
 
@@ -1116,7 +1116,7 @@ main.min-h-screen :is(input, select, textarea):disabled {
   .mc-company-mobile-nav{position:sticky;top:0;z-index:90;display:flex;align-items:center;gap:.35rem;overflow-x:auto;overscroll-behavior-x:contain;border-bottom:1px solid #dbe6f2;background:rgba(248,251,255,.97);padding:.55rem .7rem;scrollbar-width:none;backdrop-filter:blur(14px)}
   .mc-company-mobile-nav::-webkit-scrollbar{display:none}
   .mc-company-mobile-link{display:inline-flex;min-height:44px;flex:0 0 auto;align-items:center;justify-content:center;gap:.4rem;border:1px solid #e3eaf3;border-radius:11px;background:#fff;padding:.55rem .8rem;color:#526982;font-size:.75rem;font-weight:850;white-space:nowrap;text-decoration:none}
-  .mc-company-mobile-link.is-active{border-color:#b9d7fa;background:#e7f1ff;color:#124f99;box-shadow:inset 0 -2px 0 #2459a9}
+  .mc-company-mobile-link.is-active{border-color:#b9d7fa;background:#e7f1ff;color:#124f99;box-shadow:inset 0 -2px 0 #063b78}
   .mc-company-mobile-link:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
 }
 
@@ -3036,14 +3036,14 @@ main :is(section,article,div)[class*="rounded-"][class*="p-"]:is(
 
 /* Force the company subscription submit action to retain its blue surface and white label. */
 .mc-company-page-with-sidebar #company-payment button.mc-company-subscription-submit {
-  background: linear-gradient(90deg, #1d4ed8 0%, #1e40af 100%) !important;
-  background-color: #1d4ed8 !important;
-  border: 1px solid #1e40af !important;
+  background: linear-gradient(110deg, #f97316 0%, #ea580c 100%) !important;
+  background-color: #f97316 !important;
+  border: 1px solid #ea580c !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
 }
 .mc-company-page-with-sidebar #company-payment button.mc-company-subscription-submit:hover:not(:disabled) {
-  background: linear-gradient(90deg, #1e40af 0%, #1e3a8a 100%) !important;
+  background: linear-gradient(110deg, #ea580c 0%, #c2410c 100%) !important;
 }
 .mc-company-page-with-sidebar #company-payment button.mc-company-subscription-submit:disabled {
   background: linear-gradient(90deg, #1d4ed8 0%, #1e40af 100%) !important;
