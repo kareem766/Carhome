@@ -415,7 +415,7 @@ export default function App() {
     if (brandIcon) {
       if (!link) { link = document.createElement('link'); link.rel = 'icon'; document.head.appendChild(link) }
       link.href = brandIcon
-    } else if (link && !link.href.endsWith('/carhome-icon.svg')) {
+    } else if (link) {
       link.href = 'https://bxmfykzckjoecvpoqlag.supabase.co/storage/v1/object/public/platform-assets/branding/logo-1792916619080.png'
     }
   }, [settings])
