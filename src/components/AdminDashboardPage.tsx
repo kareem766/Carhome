@@ -29,28 +29,29 @@ export default function AdminDashboardPage() {
  const [updatedAt, setUpdatedAt] = useState('')
  const load = useCallback(async () => {
   if (!supabase) { window.location.replace('/?login=1'); return }
+  const client = supabase
   setLoading(true); setError('')
-  const { data: { user }, error: authError } = await supabase.auth.getUser()
+  const { data: { user }, error: authError } = await client.auth.getUser()
   if (authError || !user) { window.location.replace('/?login=1'); return }
-  const { data: admin, error: adminError } = await supabase.from('platform_admins').select('user_id').eq('user_id', user.id).maybeSingle()
+  const { data: admin, error: adminError } = await client.from('platform_admins').select('user_id').eq('user_id', user.id).maybeSingle()
   if (adminError || !admin) { setAuthorized(false); setError(adminError?.message || 'هذا الحساب غير مصرح له بدخول لوحة الإدارة.'); setLoading(false); return }
   setAuthorized(true)
   const count = async (table: string, filters: Array<[string, string]> = []) => {
-   let q = supabase!.from(table).select('*', { count: 'exact', head: true })
+   let q = client.from(table).select('*', { count: 'exact', head: true })
    for (const [column, value] of filters) q = q.eq(column, value)
    const result = await q
    if (result.error) throw new Error(table + ': ' + result.error.message)
    return result.count || 0
   }
   const countOrganizations = async (filters: Array<[string, string]> = []) => {
-   let q = supabase!.from('organizations').select('*', { count: 'exact', head: true }).not('created_by', 'is', null)
+   let q = client.from('organizations').select('*', { count: 'exact', head: true }).not('created_by', 'is', null)
    for (const [column, value] of filters) q = q.eq(column, value)
    const result = await q
    if (result.error) throw new Error('organizations: ' + result.error.message)
    return result.count || 0
   }
   const countRegisteredVehicles = async (filters: Array<[string, string]> = []) => {
-   let q = supabase!.from('vehicles').select('*', { count: 'exact', head: true }).in('payment_status', ['paid', 'verified', 'waived'])
+   let q = client.from('vehicles').select('*', { count: 'exact', head: true }).in('payment_status', ['paid', 'verified', 'waived'])
    for (const [column, value] of filters) q = q.eq(column, value)
    const result = await q
    if (result.error) throw new Error('vehicles: ' + result.error.message)
@@ -58,7 +59,7 @@ export default function AdminDashboardPage() {
   }
   const countActiveAds = async () => {
    const now = new Date().toISOString()
-   const result = await supabase!.from('vehicle_promotions').select('*', { count: 'exact', head: true })
+   const result = await client.from('vehicle_promotions').select('*', { count: 'exact', head: true })
     .eq('status', 'approved').in('payment_status', ['verified', 'waived'])
     .or(`starts_at.is.null,starts_at.lte.${now}`)
     .or(`ends_at.is.null,ends_at.gt.${now}`)
@@ -94,26 +95,47 @@ export default function AdminDashboardPage() {
  const [liveUsers, setLiveUsers] = useState({ total: 0, owner: 0, company: 0, supplier: 0, employee: 0, other: 0, connected: false })
  useEffect(() => {
   if (!authorized || !supabase) return
-  const channel = supabase.channel('mycar-live-users')
-  const refreshPresence = () => {
-   const state = channel.presenceState() as Record<string, Array<{ role?: string }>>
-   const counts = { total: Object.keys(state).length, owner: 0, company: 0, supplier: 0, employee: 0, other: 0, connected: true }
-   Object.values(state).forEach(metas => {
-    const role = String(metas[0]?.role || 'unknown')
-    if (role === 'individual_owner' || role === 'owner') counts.owner++
-    else if (role === 'company' || role === 'company_employee') counts.company++
-    else if (role === 'fleet_supplier' || role === 'supplier') counts.supplier++
-    else if (role === 'employee') counts.employee++
-    else counts.other++
+  const client = supabase
+
+  let disposed = false
+  let channel: ReturnType<typeof client.channel> | null = null
+
+  const connectPresence = async () => {
+   // React StrictMode and fast remounts can leave an earlier channel with
+   // the same topic alive briefly. Remove it before registering callbacks.
+   const previousChannels = client.getChannels().filter(existing => existing.topic === 'realtime:mycar-live-users')
+   if (previousChannels.length) await Promise.all(previousChannels.map(existing => client.removeChannel(existing)))
+   if (disposed) return
+
+   channel = client.channel('mycar-live-users')
+   const activeChannel = channel
+   const refreshPresence = () => {
+    const state = activeChannel.presenceState() as Record<string, Array<{ role?: string }>>
+    const counts = { total: Object.keys(state).length, owner: 0, company: 0, supplier: 0, employee: 0, other: 0, connected: true }
+    Object.values(state).forEach(metas => {
+     const role = String(metas[0]?.role || 'unknown')
+     if (role === 'individual_owner' || role === 'owner') counts.owner++
+     else if (role === 'company' || role === 'company_employee') counts.company++
+     else if (role === 'fleet_supplier' || role === 'supplier') counts.supplier++
+     else if (role === 'employee') counts.employee++
+     else counts.other++
+    })
+    setLiveUsers(counts)
+   }
+
+   // All event handlers must be registered while the channel is still closed.
+   activeChannel.on('presence', { event: 'sync' }, refreshPresence)
+   activeChannel.subscribe(status => {
+    if (status === 'SUBSCRIBED') { setLiveUsers(current => ({ ...current, connected: true })); refreshPresence() }
+    else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') setLiveUsers(current => ({ ...current, connected: false }))
    })
-   setLiveUsers(counts)
   }
-  channel.on('presence', { event: 'sync' }, refreshPresence)
-  channel.subscribe(status => {
-   if (status === 'SUBSCRIBED') { setLiveUsers(current => ({ ...current, connected: true })); refreshPresence() }
-   else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') setLiveUsers(current => ({ ...current, connected: false }))
-  })
-  return () => { void supabase?.removeChannel(channel) }
+
+  void connectPresence()
+  return () => {
+   disposed = true
+   if (channel) void client.removeChannel(channel)
+  }
  }, [authorized])
 
  const metrics: Metric[] = [
@@ -149,7 +171,7 @@ export default function AdminDashboardPage() {
     <section className="mt-7 grid gap-5 xl:grid-cols-[1.25fr_.75fr]">
      <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6"><div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-black text-[#102b47]">إدارة المنصة</h2><p className="mt-1 text-sm text-slate-500">انتقل مباشرة إلى القسم المطلوب.</p></div><span className="rounded-xl bg-blue-50 p-3 text-blue-700"><Settings2 size={21}/></span></div><div className="mt-5 grid gap-3 sm:grid-cols-2">{shortcuts.map(({href,title,desc,icon:Icon,tone}) => <a key={href} href={href} className="group flex min-h-[104px] items-start gap-3 rounded-2xl border border-slate-200 p-4 transition hover:border-blue-300 hover:bg-blue-50/40 hover:shadow-sm"><span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br ${tone} text-white shadow-sm`}><Icon size={20}/></span><span className="min-w-0 flex-1"><b className="block text-sm font-extrabold text-slate-800">{title}</b><span className="mt-1 block text-xs leading-5 text-slate-500">{desc}</span></span><ArrowLeft size={16} className="mt-1 shrink-0 text-slate-400 transition group-hover:-translate-x-1 group-hover:text-blue-700"/></a>)}</div></div>
      <aside className="space-y-5"><div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm"><h2 className="flex items-center gap-2 font-black text-[#102b47]"><Activity size={19} className="text-blue-700"/>ملخص المراجعات</h2><div className="mt-4 space-y-3">{[{label:'مؤسسات تنتظر الاعتماد',value:counts.pendingOrganizations,href:'/workspace/admin/vehicle-reviews#admin-organizations'},{label:'سيارات تنتظر المراجعة',value:counts.pendingVehicles,href:'/workspace/admin/vehicle-reviews#admin-vehicles'},{label:'تحويلات تنتظر التدقيق',value:counts.pendingPayments,href:'/workspace/admin/vehicle-reviews#admin-vehicles'},{label:'طلبات الموظفين تنتظر المراجعة',value:counts.pendingEmployeeRequests,href:'/workspace/admin/vehicle-reviews#admin-employee-requests'}].map(row=><a href={row.href} key={row.label} className="flex items-center justify-between gap-3 rounded-xl bg-slate-50 px-3 py-3 text-sm hover:bg-blue-50"><span className="text-slate-600">{row.label}</span><span className={`min-w-9 rounded-lg px-2 py-1 text-center font-black ${row.value ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}`}>{loading ? '—' : row.value}</span></a>)}</div><a href="/workspace/admin/vehicle-reviews" className="mt-4 inline-flex items-center gap-2 text-sm font-extrabold text-blue-700">فتح مركز المراجعات الموحد<ArrowLeft size={16}/></a></div>
-     <div className="rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-5"><h2 className="font-black text-[#102b47]">معلومات سريعة</h2><div className="mt-3 space-y-3 text-sm"><p className="flex items-center justify-between gap-3"><span className="text-slate-600">عدد السيارات</span><b>{loading ? '—' : counts.vehicles.toLocaleString('ar-EG')}</b></p><p className="flex items-center justify-between gap-3"><span className="text-slate-600">عدد الموظفين</span><b>{loading ? '—' : counts.employees.toLocaleString('ar-EG')}</b></p><p className="flex items-center justify-between gap-3"><span className="text-slate-600">طلبات الموظفين</span><b>{loading ? '—' : counts.employeeRequests.toLocaleString('ar-EG')}</b></p><p className="flex items-center justify-between gap-3"><span className="text-slate-600">عدد حسابات الشركات</span><b>{loading ? '—' : counts.companyAccounts.toLocaleString('ar-EG')}</b></p><p className="flex items-center justify-between gap-3"><span className="text-slate-600">موردو الأساطيل</span><b>{loading ? '—' : counts.suppliers.toLocaleString('ar-EG')}</b></p><p className="flex items-center justify-between gap-3"><span className="text-slate-600">اشتراكات الشركات</span><b>{loading ? '—' : counts.subscriptions.toLocaleString('ar-EG')}</b></p><p className="flex items-center justify-between gap-3"><span className="text-slate-600">إعلانات نشطة</span><b>{loading ? '—' : counts.activeAds.toLocaleString('ar-EG')}</b></p></div><p className="mt-4 border-t border-blue-100 pt-3 text-[11px] leading-5 text-slate-500">الأرقام تُقرأ من قاعدة بيانات My Car مباشرة. لا تُعرض هنا أي مبالغ تخص تعاملات التأجير بين المالك والشركة.</p></div></aside>
+     <div className="mc-admin-quick-info rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-5"><h2 className="font-black text-[#102b47]">معلومات سريعة</h2><div className="mt-3 space-y-3 text-sm"><p className="flex items-center justify-between gap-3"><span className="text-slate-600">عدد السيارات</span><b>{loading ? '—' : counts.vehicles.toLocaleString('ar-EG')}</b></p><p className="flex items-center justify-between gap-3"><span className="text-slate-600">عدد الموظفين</span><b>{loading ? '—' : counts.employees.toLocaleString('ar-EG')}</b></p><p className="flex items-center justify-between gap-3"><span className="text-slate-600">طلبات الموظفين</span><b>{loading ? '—' : counts.employeeRequests.toLocaleString('ar-EG')}</b></p><p className="flex items-center justify-between gap-3"><span className="text-slate-600">عدد حسابات الشركات</span><b>{loading ? '—' : counts.companyAccounts.toLocaleString('ar-EG')}</b></p><p className="flex items-center justify-between gap-3"><span className="text-slate-600">موردو الأساطيل</span><b>{loading ? '—' : counts.suppliers.toLocaleString('ar-EG')}</b></p><p className="flex items-center justify-between gap-3"><span className="text-slate-600">اشتراكات الشركات</span><b>{loading ? '—' : counts.subscriptions.toLocaleString('ar-EG')}</b></p><p className="flex items-center justify-between gap-3"><span className="text-slate-600">إعلانات نشطة</span><b>{loading ? '—' : counts.activeAds.toLocaleString('ar-EG')}</b></p></div><p className="mt-4 border-t border-blue-100 pt-3 text-[11px] leading-5 text-slate-500">الأرقام تُقرأ من قاعدة بيانات My Car مباشرة. لا تُعرض هنا أي مبالغ تخص تعاملات التأجير بين المالك والشركة.</p></div></aside>
     </section>
    </>}
    <footer className="mt-7 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-500"><span className="inline-flex items-center gap-2"><CheckCircle2 size={15} className="text-emerald-600"/> مركز إدارة My Car</span><span>واجهة الإدارة · بيانات تشغيلية فعلية</span></footer>

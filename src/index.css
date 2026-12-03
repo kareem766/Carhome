@@ -2859,14 +2859,30 @@ body:has(.mc-company-shared-sidebar) .mc-company-page-with-sidebar .mc-company-d
 .mc-dashboard-hero,
 .mc-company-dark-card,
 main :is(section, article, div)[class*="rounded-"][class*="p-"][class*="from-[#0b2545]"],
-main :is(section, article, div)[class*="rounded-"][class*="p-"][class*="from-blue-"][class*="to-"],
-main :is(section, article, div)[class*="rounded-"][class*="p-"][class*="via-blue-"][class*="to-blue-"],
-main :is(section, article, div)[class*="rounded-"][class*="shadow"][class*="bg-blue-"],
-main :is(section, article, div)[class*="rounded-"][class*="p-"][class*="from-sky-"][class*="to-"],
-main :is(section, article, div)[class*="rounded-"][class*="p-"][class*="from-cyan-"][class*="to-"],
-main :is(section, article, div)[class*="rounded-"][class*="p-"][class*="from-indigo-"][class*="to-"],
-main :is(section, article, div)[class*="rounded-"][class*="p-"][class*="via-sky-"][class*="to-sky-"],
-main :is(section, article, div)[class*="rounded-"][class*="p-"][class*="via-cyan-"][class*="to-cyan-"] {
+main :is(section, article, div)[class*="rounded-"][class*="p-"][class*="from-blue-700"][class*="to-"],
+main :is(section, article, div)[class*="rounded-"][class*="p-"][class*="from-blue-800"][class*="to-"],
+main :is(section, article, div)[class*="rounded-"][class*="p-"][class*="from-blue-900"][class*="to-"],
+main :is(section, article, div)[class*="rounded-"][class*="p-"][class*="via-blue-700"][class*="to-blue-"],
+main :is(section, article, div)[class*="rounded-"][class*="p-"][class*="via-blue-800"][class*="to-blue-"],
+main :is(section, article, div)[class*="rounded-"][class*="p-"][class*="via-blue-900"][class*="to-blue-"],
+main :is(section, article, div)[class*="rounded-"][class*="shadow"][class*="bg-blue-700"],
+main :is(section, article, div)[class*="rounded-"][class*="shadow"][class*="bg-blue-800"],
+main :is(section, article, div)[class*="rounded-"][class*="shadow"][class*="bg-blue-900"],
+main :is(section, article, div)[class*="rounded-"][class*="p-"][class*="from-sky-700"][class*="to-"],
+main :is(section, article, div)[class*="rounded-"][class*="p-"][class*="from-sky-800"][class*="to-"],
+main :is(section, article, div)[class*="rounded-"][class*="p-"][class*="from-sky-900"][class*="to-"],
+main :is(section, article, div)[class*="rounded-"][class*="p-"][class*="from-cyan-700"][class*="to-"],
+main :is(section, article, div)[class*="rounded-"][class*="p-"][class*="from-cyan-800"][class*="to-"],
+main :is(section, article, div)[class*="rounded-"][class*="p-"][class*="from-cyan-900"][class*="to-"],
+main :is(section, article, div)[class*="rounded-"][class*="p-"][class*="from-indigo-700"][class*="to-"],
+main :is(section, article, div)[class*="rounded-"][class*="p-"][class*="from-indigo-800"][class*="to-"],
+main :is(section, article, div)[class*="rounded-"][class*="p-"][class*="from-indigo-900"][class*="to-"],
+main :is(section, article, div)[class*="rounded-"][class*="p-"][class*="via-sky-700"][class*="to-sky-"],
+main :is(section, article, div)[class*="rounded-"][class*="p-"][class*="via-sky-800"][class*="to-sky-"],
+main :is(section, article, div)[class*="rounded-"][class*="p-"][class*="via-sky-900"][class*="to-sky-"],
+main :is(section, article, div)[class*="rounded-"][class*="p-"][class*="via-cyan-700"][class*="to-cyan-"],
+main :is(section, article, div)[class*="rounded-"][class*="p-"][class*="via-cyan-800"][class*="to-cyan-"],
+main :is(section, article, div)[class*="rounded-"][class*="p-"][class*="via-cyan-900"][class*="to-cyan-"] {
   background-color: #102f59 !important;
   background-image: var(--mc-premium-blue-card) !important;
   border-color: rgba(147, 197, 253, .22) !important;
@@ -3555,4 +3571,32 @@ header.mc-supplier-topbar > * > * {
 .mc-catalog-main a.mc-catalog-premium-cta:focus-visible {
   outline: 3px solid #fcd34d !important;
   outline-offset: 4px !important;
+}
+
+
+/* Admin quick information stays a light surface with deliberately dark, high-contrast text. */
+.mc-admin-quick-info {
+  color: #102b47 !important;
+  background: linear-gradient(145deg, #f3f8ff 0%, #ffffff 58%, #edf7ff 100%) !important;
+  border-color: #c9def5 !important;
+  box-shadow: 0 12px 30px rgba(16, 55, 99, .08) !important;
+}
+.mc-admin-quick-info h2,
+.mc-admin-quick-info b {
+  color: #102b47 !important;
+  -webkit-text-fill-color: #102b47 !important;
+}
+.mc-admin-quick-info p,
+.mc-admin-quick-info span {
+  color: #405a76 !important;
+  -webkit-text-fill-color: #405a76 !important;
+}
+.mc-admin-quick-info b {
+  font-size: 1rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.mc-admin-quick-info > p {
+  border-color: #d8e6f5 !important;
+  color: #526b86 !important;
 }
