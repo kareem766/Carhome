@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { ArrowLeft, Building2, CarFront, Wrench, ClipboardList, FileText, ImagePlus, LogOut, MessageCircle, Plus, RefreshCw, X, Clock3, CheckCircle2, XCircle, Send, Trash2, Megaphone, Bot, UserRound, AlertTriangle, Pencil, CalendarClock, Eye, CreditCard, Bell } from 'lucide-react'
+import { ArrowLeft, Building2, CarFront, MapPin, Pencil, Wrench, ClipboardList, FileText, ImagePlus, LogOut, MessageCircle, Plus, RefreshCw, X, Clock3, CheckCircle2, XCircle, Send, Trash2, Megaphone, Bot, UserRound, AlertTriangle, Pencil, CalendarClock, Eye, CreditCard, Bell } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { vehicleCatalog } from '../data/vehicleCatalog'
 import PlatformBrand from './PlatformBrand'
@@ -588,6 +588,7 @@ export default function WorkspacePage({ role, employeeView = false }: { role: Ro
       formElement.reset()
       photoPreviews.forEach(photo => URL.revokeObjectURL(photo.url))
       setPhotoPreviews([])
+      setVehicleAddress('')
       setSelectedMake(''); setSelectedModel(''); setInferredType(''); setInferredSeats(5); setProfileConfidence('low')
       setSaving(false)
       setSavingStage('')
@@ -1277,7 +1278,7 @@ export default function WorkspacePage({ role, employeeView = false }: { role: Ro
               setLocationLookupLoading(true)
               navigator.geolocation.getCurrentPosition(async position => {
                 try {
-                  const url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=10&lat='+encodeURIComponent(String(position.coords.latitude))+'&lon='+encodeURIComponent(String(position.coords.longitude))
+                  const url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=10&accept-language=ar&lat='+encodeURIComponent(String(position.coords.latitude))+'&lon='+encodeURIComponent(String(position.coords.longitude))
                   const response = await fetch(url, { headers: { Accept: 'application/json' } })
                   if (!response.ok) throw new Error('تعذر تحديد المنطقة حاليًا.')
                   const result = await response.json() as { address?: Record<string,string> }
