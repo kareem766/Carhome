@@ -8,7 +8,7 @@ export default function SupplierPageShell({ children }: { children: ReactNode })
     <div className="mc-supplier-sticky-chrome">
       <header dir="rtl" className="mc-owner-persistent-bar mc-unified-platform-header">
         <a href="/workspace/supplier/vehicles" aria-label="العودة إلى أسطولي - My Car عربيتي" className="mc-owner-bar-brand">
-          <span className="mc-owner-bar-mark"><CarFront size={21}/></span>
+          <span className="mc-owner-bar-mark"><img src="https://bxmfykzckjoecvpoqlag.supabase.co/storage/v1/object/public/platform-assets/branding/logo-1792916619080.png" alt="My Car عربيتي" className="h-full w-full object-contain" /></span>
           <span><strong>My Car <span className="text-cyan-300">عربيتي</span></strong><small>مساحة مورد الأسطول</small></span>
         </a>
         <SupplierNavigation/>
