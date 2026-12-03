@@ -1,10 +1,10 @@
 import React from 'react'
 
 type Props = { children: React.ReactNode }
-type State = { hasError: boolean }
+type State = { hasError: boolean; diagnosticMessage: string; componentStack: string }
 
 export default class PlatformErrorBoundary extends React.Component<Props, State> {
-  state: State = { hasError: false }
+  state: State = { hasError: false, diagnosticMessage: '', componentStack: '' }
 
   static getDerivedStateFromError(): State {
     return { hasError: true }
@@ -12,10 +12,10 @@ export default class PlatformErrorBoundary extends React.Component<Props, State>
 
   componentDidCatch(error: Error, info: React.ErrorInfo) {
     // Keep diagnostics useful without logging form values, credentials, or user records.
-    console.error('My Car interface rendering error', {
-      message: error.message,
-      componentStack: info.componentStack
-    })
+    const diagnosticMessage = String(error?.message || 'Unknown rendering error').slice(0, 600)
+    const componentStack = String(info?.componentStack || '').slice(0, 2400)
+    this.setState({ diagnosticMessage, componentStack })
+    console.error('My Car interface rendering error', { message: diagnosticMessage, componentStack })
   }
 
   private recover = () => {
@@ -40,6 +40,14 @@ export default class PlatformErrorBoundary extends React.Component<Props, State>
               <p className="mt-3 text-xs leading-6 text-slate-400">
                 إذا كنت تكتب بيانات في نموذج، فقد تحتاج إلى مراجعتها قبل إعادة الإرسال.
               </p>
+              {window.location.pathname.startsWith('/workspace/admin') && this.state.diagnosticMessage && (
+                <details className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-right">
+                  <summary className="cursor-pointer text-sm font-extrabold text-amber-900">تفاصيل تقنية لتشخيص مشكلة لوحة الإدارة</summary>
+                  <p className="mt-3 break-words text-xs leading-6 text-amber-950">{this.state.diagnosticMessage}</p>
+                  {this.state.componentStack && <pre dir="ltr" className="mt-3 max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-white/80 p-3 text-left text-[10px] leading-5 text-slate-700">{this.state.componentStack}</pre>}
+                  <p className="mt-2 text-[10px] text-amber-800">لا تتضمن هذه التفاصيل بيانات النماذج أو كلمات المرور.</p>
+                </details>
+              )}
               <div className="mt-7 flex flex-col gap-3 sm:flex-row">
                 <button type="button" onClick={this.recover} className="min-h-12 flex-1 rounded-xl bg-blue-800 px-5 font-extrabold text-white transition hover:bg-blue-700">
                   إعادة تحميل الصفحة
