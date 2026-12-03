@@ -40,6 +40,8 @@ export default function CompanyPageSidebar({ active, employeeView = false }: { a
   }
   const primaryMobileLinks = visibleLinks.filter(link => ['overview', 'requests', 'new-request', 'catalog', 'messages'].includes(link.id))
   const secondaryMobileLinks = visibleLinks.filter(link => !['overview', 'requests', 'new-request', 'catalog', 'messages'].includes(link.id))
+  const activeLinkId = exactMatch?.id || active
+  const isSecondaryActive = secondaryMobileLinks.some(link => link.id === activeLinkId)
   return <>
     <aside dir="rtl" className="mc-workspace-sidebar mc-company-shared-sidebar" aria-label="قائمة مساحة العمل">
       <div className="mc-sidebar-brand">
@@ -69,7 +71,7 @@ export default function CompanyPageSidebar({ active, employeeView = false }: { a
     </aside>
     <nav dir="rtl" aria-label="التنقل داخل مساحة الشركة" className="mc-company-mobile-nav">
       {primaryMobileLinks.map(renderMobileLink)}
-      <details className="mc-company-mobile-more">
+      <details open={isSecondaryActive} className="mc-company-mobile-more">
         <summary aria-label="المزيد من صفحات الشركة"><span>المزيد</span></summary>
         <div className="mc-company-mobile-more-menu">
           {secondaryMobileLinks.map(renderMobileLink)}
