@@ -3457,7 +3457,10 @@ header.mc-supplier-topbar > * > * {
 .mc-home-hero-section .mc-home-copy .mc-brand-name{ text-shadow:0 2px 14px rgba(0,0,0,.38) }
 .mc-home-hero-section .mc-home-user-banner{filter:drop-shadow(0 22px 34px rgba(0,0,0,.58)) contrast(1.04) saturate(.94)}
 .mc-home-hero-section .mc-account-choice{background:linear-gradient(145deg,#0a2b50 0%,#063b78 58%,#05294f 100%)!important;border-color:rgba(110,181,255,.48)!important;color:#f8fbff!important;box-shadow:0 16px 38px rgba(0,12,30,.38),inset 0 1px 0 rgba(255,255,255,.10)}
-.mc-home-hero-section .mc-account-choice>span:first-child{position:relative;isolation:isolate;background:transparent!important}\n.mc-home-hero-section .mc-account-choice>span:first-child>img{z-index:0;display:block}\n.mc-home-hero-section .mc-account-choice .mc-account-choice-image-overlay{z-index:1;background:linear-gradient(180deg,rgba(3,18,38,.04) 0%,rgba(3,18,38,.12) 52%,rgba(3,18,38,.58) 100%)!important}\n.mc-home-hero-section .mc-account-choice>span:first-child>.absolute.right-2{z-index:3;background:linear-gradient(90deg,#fcd34d,#ffad0a)!important}
+.mc-home-hero-section .mc-account-choice>span:first-child{position:relative;isolation:isolate;background:transparent!important}
+.mc-home-hero-section .mc-account-choice>span:first-child>img{z-index:0;display:block}
+.mc-home-hero-section .mc-account-choice .mc-account-choice-image-overlay{z-index:1;background:linear-gradient(180deg,rgba(3,18,38,.04) 0%,rgba(3,18,38,.12) 52%,rgba(3,18,38,.58) 100%)!important}
+.mc-home-hero-section .mc-account-choice>span:first-child>span.z-10{z-index:3;background:linear-gradient(90deg,#fcd34d,#ffad0a)!important}
 .mc-home-hero-section .mc-account-choice>span:first-child>img{filter:saturate(.82) brightness(.78)}
 .mc-home-hero-section .mc-account-choice-copy{background:linear-gradient(145deg,#0a2b50 0%,#063b78 58%,#05294f 100%)}
 .mc-home-hero-section .mc-account-choice-company{border-color:rgba(255,173,10,.72)!important;box-shadow:0 16px 38px rgba(0,12,30,.38),0 0 0 1px rgba(255,173,10,.18)}
