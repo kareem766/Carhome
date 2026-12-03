@@ -416,7 +416,7 @@ export default function App() {
       if (!link) { link = document.createElement('link'); link.rel = 'icon'; document.head.appendChild(link) }
       link.href = brandIcon
     } else if (link && !link.href.endsWith('/carhome-icon.svg')) {
-      link.href = '/carhome-icon.svg'
+      link.href = 'https://bxmfykzckjoecvpoqlag.supabase.co/storage/v1/object/public/platform-assets/branding/logo-1792916619080.png'
     }
   }, [settings])
 
@@ -431,7 +431,7 @@ export default function App() {
     ? !authLoaded || !authUser
       ? <header dir="rtl" className="mc-unified-platform-header mc-loading-workspace-header"><a href="/" className="flex items-center gap-3 px-5 py-4 text-white"><span className="grid h-11 w-11 place-items-center overflow-hidden rounded-xl border border-orange-300/50 bg-white/10 p-1"><img src="https://bxmfykzckjoecvpoqlag.supabase.co/storage/v1/object/public/platform-assets/branding/logo-1792916619080.png" alt="My Car عربيتي" className="h-full w-full object-contain"/></span><span><strong className="block text-base font-black">My Car عربيتي</strong><small className="text-white/75">جارٍ تجهيز مساحة العمل</small></span></a></header>
       : isPlatformAdmin
-        ? <header dir="rtl" className="mc-admin-workspace-header mc-loading-workspace-header"><a href="/workspace/admin" className="flex items-center gap-3 px-5 py-4 text-white"><span className="grid h-11 w-11 place-items-center rounded-xl border border-orange-300/50 bg-white/10 font-black">MC</span><span><strong className="block text-base font-black">My Car عربيتي</strong><small className="text-white/75">لوحة تحكم الإدارة</small></span></a></header>
+        ? <header dir="rtl" className="mc-admin-workspace-header mc-loading-workspace-header"><a href="/workspace/admin" className="flex items-center gap-3 px-5 py-4 text-white"><span className="grid h-11 w-11 place-items-center overflow-hidden rounded-xl border border-orange-300/50 bg-white/10 p-1"><img src="https://bxmfykzckjoecvpoqlag.supabase.co/storage/v1/object/public/platform-assets/branding/logo-1792916619080.png" alt="My Car عربيتي" className="h-full w-full object-contain"/></span><span><strong className="block text-base font-black">My Car عربيتي</strong><small className="text-white/75">لوحة تحكم الإدارة</small></span></a></header>
         : authUser.user_metadata?.organization_type === 'fleet_supplier'
           ? <SupplierPageShell><div aria-hidden="true" className="min-h-1" /></SupplierPageShell>
           : authUser.user_metadata?.organization_type === 'employee'
