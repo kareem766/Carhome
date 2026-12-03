@@ -724,7 +724,9 @@ header.mc-workspace-topbar.mc-company-topbar,
 }
 
 
-/* Keep the authenticated navigation visible above the full-screen loading veil. */
+/* Keep authenticated navigation behind the full-screen loading veil.
+   The original header remains mounted in its normal position and is revealed
+   automatically when the loader disappears. */
 .mc-unified-platform-header,
 header.mc-owner-persistent-bar,
 header.mc-platform-topbar,
@@ -732,7 +734,7 @@ header.mc-supplier-topbar,
 .mc-admin-workspace-header {
   position: sticky !important;
   top: 0 !important;
-  z-index: 10001 !important;
+  z-index: 9980 !important;
 }
 
 /* Fresh preview build trigger — no visual or functional change. */
