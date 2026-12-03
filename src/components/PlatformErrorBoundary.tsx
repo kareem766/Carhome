@@ -7,7 +7,7 @@ export default class PlatformErrorBoundary extends React.Component<Props, State>
   state: State = { hasError: false, diagnosticMessage: '', componentStack: '' }
 
   static getDerivedStateFromError(): State {
-    return { hasError: true }
+    return { hasError: true, diagnosticMessage: '', componentStack: '' }
   }
 
   componentDidCatch(error: Error, info: React.ErrorInfo) {
