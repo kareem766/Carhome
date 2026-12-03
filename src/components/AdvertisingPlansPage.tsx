@@ -10,7 +10,10 @@ type Vehicle = { id:string; make:string; model:string; model_year:number }
 const money=(value:number)=>new Intl.NumberFormat('ar-EG',{maximumFractionDigits:0}).format(value)
 
 export default function AdvertisingPlansPage(){
-  const premiumOnly=new URLSearchParams(window.location.search).get('placement')==='premium'
+  const pageParams=new URLSearchParams(window.location.search)
+  const premiumOnly=pageParams.get('placement')==='premium'
+  const requestedPlanId=pageParams.get('plan_id')||''
+  const requestedVehicleId=pageParams.get('vehicle_id')||''
   const [plans,setPlans]=useState<Plan[]>([])
   const [vehicles,setVehicles]=useState<Vehicle[]>([])
   const [vehiclesLoaded,setVehiclesLoaded]=useState(false)
@@ -69,7 +72,7 @@ export default function AdvertisingPlansPage(){
     if(active)setLoading(false)
   }void load();return()=>{active=false}},[])
 
-  useEffect(()=>{if(loading||!userId||!orgId||!vehiclesLoaded||draftReady||!plans.length)return;const values=readFormDraft('advertising-payment:'+userId+':'+orgId+':'+(premiumOnly?'premium':'standard'))?.values;if(values){if(typeof values.planId==='string')setSelectedPlan(plans.find(plan=>plan.id===values.planId)||null);if(vehicles.length===1)setVehicleId(vehicles[0].id);else if(typeof values.vehicleId==='string'&&vehicles.some(vehicle=>vehicle.id===values.vehicleId))setVehicleId(values.vehicleId);if(typeof values.paymentMethod==='string')setPaymentMethod(values.paymentMethod);if(typeof values.paymentReference==='string')setPaymentReference(values.paymentReference);if(typeof values.paymentDate==='string')setPaymentDate(values.paymentDate);if(typeof values.senderMobile==='string')setSenderMobile(values.senderMobile);if(typeof values.senderName==='string')setSenderName(values.senderName);if(typeof values.couponCode==='string')setCouponCode(values.couponCode)}else if(vehicles.length===1)setVehicleId(vehicles[0].id);setDraftReady(true)},[loading,userId,orgId,vehiclesLoaded,vehicles,plans,draftReady,premiumOnly])
+  useEffect(()=>{if(loading||!userId||!orgId||!vehiclesLoaded||draftReady||!plans.length)return;const values=readFormDraft('advertising-payment:'+userId+':'+orgId+':'+(premiumOnly?'premium':'standard'))?.values;const planId=requestedPlanId||(typeof values?.planId==='string'?values.planId:'');const vehicleIdFromQuery=requestedVehicleId&&vehicles.some(vehicle=>vehicle.id===requestedVehicleId)?requestedVehicleId:'';if(planId)setSelectedPlan(plans.find(plan=>plan.id===planId)||null);if(vehicleIdFromQuery)setVehicleId(vehicleIdFromQuery);else if(vehicles.length===1)setVehicleId(vehicles[0].id);else if(typeof values?.vehicleId==='string'&&vehicles.some(vehicle=>vehicle.id===values.vehicleId))setVehicleId(values.vehicleId);if(values){if(typeof values.paymentMethod==='string')setPaymentMethod(values.paymentMethod);if(typeof values.paymentReference==='string')setPaymentReference(values.paymentReference);if(typeof values.paymentDate==='string')setPaymentDate(values.paymentDate);if(typeof values.senderMobile==='string')setSenderMobile(values.senderMobile);if(typeof values.senderName==='string')setSenderName(values.senderName);if(typeof values.couponCode==='string')setCouponCode(values.couponCode)}setDraftReady(true)},[loading,userId,orgId,vehiclesLoaded,vehicles,plans,draftReady,premiumOnly])
   useEffect(()=>{if(userId&&orgId&&draftReady)writeFormDraft('advertising-payment:'+userId+':'+orgId+':'+(premiumOnly?'premium':'standard'),{planId:selectedPlan?.id||'',vehicleId,paymentMethod,paymentReference,paymentDate,senderMobile,senderName,couponCode})},[userId,orgId,draftReady,premiumOnly,selectedPlan?.id,vehicleId,paymentMethod,paymentReference,paymentDate,couponCode])
 
   useEffect(()=>{let active=true;async function inspectExistingPromotion(){
