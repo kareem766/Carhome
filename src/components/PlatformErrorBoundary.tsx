@@ -6,6 +6,7 @@ type State = { hasError: boolean; diagnosticMessage: string; componentStack: str
 export default class PlatformErrorBoundary extends React.Component<Props, State> {
   state: State = { hasError: false, diagnosticMessage: '', componentStack: '' }
 
+  // Initialize every diagnostic field so the error state satisfies the complete State type.
   static getDerivedStateFromError(): State {
     return { hasError: true, diagnosticMessage: '', componentStack: '' }
   }
