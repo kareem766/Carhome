@@ -24,7 +24,7 @@ export default function PlatformBrand({ compact = false }: { compact?: boolean }
     {wordmark}
   </span>
   return <span className="inline-flex items-center gap-3">
-    <img src={brand.logo_url || fallback.logo_url || ''} alt={brand.platform_name} className="h-11 w-11 rounded-lg object-contain" onError={event => { event.currentTarget.style.display = 'none' }}/>
+    <img src={brand.logo_url || fallbackLogoUrl} alt={brand.platform_name} className="h-11 w-11 rounded-lg object-contain" onError={event => { event.currentTarget.style.display = 'none' }}/>
     <span><span className="block text-lg leading-tight">{wordmark}</span><span className="mt-1 block text-xs font-medium text-slate-500">{brand.tagline}</span></span>
   </span>
 }
