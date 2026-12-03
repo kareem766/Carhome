@@ -80,6 +80,7 @@ const HOME_BANNER_IMAGE = 'https://i.ibb.co/LDtVLtkT/3-E4722-EB-3946-4526-80-D0-
 function OwnerPersistentBar() {
   const links = [
     { href: '/workspace/owner/vehicles', label: 'سياراتي', icon: <CarFront size={17}/> },
+    { href: '/workspace/owner/vehicles/new', label: 'إضافة سيارة', icon: <Plus size={17}/> },
     { href: '/workspace/owner/offers', label: 'عروضي', icon: <ClipboardList size={17}/> },
     { href: '/workspace/owner/requests', label: 'طلبات الشركات', icon: <Building2 size={17}/> },
     { href: '/workspace/catalog', label: 'كتالوج السيارات · عرض فقط', icon: <Search size={17}/> },
@@ -89,6 +90,7 @@ function OwnerPersistentBar() {
     { href: '/workspace/provider-employee-requests', label: 'طلبات الموظفين', icon: <UserRound size={17}/> },
     { href: '/workspace/provider/managed-sourcing', label: 'تفويضات البحث', icon: <Search size={17}/> },
     { href: '/assistant', label: 'مساعد My Car', icon: <Bot size={17}/> },
+    { href: '/workspace/owner/account', label: 'الحساب', icon: <UserRound size={17}/> },
     { href: '/workspace/notifications', label: 'إعدادات الإشعارات', icon: <Bell size={17}/> },
   ]
   const currentPath = window.location.pathname
@@ -99,7 +101,8 @@ function OwnerPersistentBar() {
     <a href="/workspace/owner/vehicles" aria-label="العودة إلى سياراتي - My Car عربيتي" className="mc-owner-bar-brand"><span className="mc-owner-bar-mark"><CarFront size={21}/></span><span><strong>My Car <span className="text-cyan-300">عربيتي</span></strong><small>مساحة مالك السيارة</small></span></a>
     <nav aria-label="التنقل الرئيسي لحساب مالك السيارة" className="mc-owner-main-links">{links.map(link => {
       const active = currentPath === link.href
-        || (link.href === '/workspace/owner/vehicles' && (currentPath === '/workspace/owner' || currentPath.startsWith('/workspace/owner/vehicles')))
+        || (link.href === '/workspace/owner/vehicles' && (currentPath === '/workspace/owner' || (currentPath.startsWith('/workspace/owner/vehicles') && !currentPath.startsWith('/workspace/owner/vehicles/new'))))
+        || (link.href === '/workspace/owner/vehicles/new' && currentPath.startsWith('/workspace/owner/vehicles/new'))
         || (link.href === '/workspace/owner/offers' && currentPath.startsWith('/workspace/owner/offers'))
         || (link.href === '/workspace/owner/requests' && currentPath.startsWith('/workspace/owner/requests'))
         || (link.href === '/workspace/catalog' && currentPath.startsWith('/workspace/catalog'))
@@ -109,6 +112,7 @@ function OwnerPersistentBar() {
         || (link.href === '/workspace/provider-employee-requests' && ['/workspace/provider-employee-requests','/workspace/owner/employee-requests','/workspace/supplier/employee-requests'].includes(currentPath))
         || (link.href === '/workspace/provider/managed-sourcing' && currentPath.startsWith('/workspace/provider/managed-sourcing'))
         || (link.href === '/assistant' && currentPath.startsWith('/assistant'))
+        || (link.href === '/workspace/owner/account' && currentPath.startsWith('/workspace/owner/account'))
         || (link.href === '/workspace/notifications' && currentPath.startsWith('/workspace/notifications'))
       return <a key={link.href} href={link.href} aria-current={active ? 'page' : undefined} className={`mc-owner-main-link ${active ? 'is-active' : ''}`}>{link.icon}<span>{link.label}</span></a>
     })}</nav>
