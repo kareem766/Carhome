@@ -1,3 +1,5 @@
+import { useLayoutEffect } from 'react'
+
 const links = [
   { href: '/assistant', label: 'مساعد My Car', match: (path: string) => path === '/assistant' },
   { href: '/workspace/supplier/vehicles', label: 'أسطولي', match: (path: string) => (path.startsWith('/workspace/supplier/vehicles') && path !== '/workspace/supplier/vehicles/new') || path === '/workspace/supplier' },
@@ -17,6 +19,9 @@ const links = [
 
 export default function SupplierNavigation() {
   const path = window.location.pathname
+  useLayoutEffect(() => {
+    document.querySelector('.mc-owner-main-links .mc-owner-main-link.is-active')?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'auto' })
+  }, [path])
   return <nav dir="rtl" aria-label="التنقل بين صفحات مورد الأسطول" className="mc-owner-main-links">
       {links.map(({ href, label, match }) => {
         const active = match(path)
