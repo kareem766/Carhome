@@ -207,6 +207,35 @@ export default function PlatformSettingsPage() {
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <label className={labelClass}>اللون الأساسي<div className="mt-2 flex items-center gap-3"><input type="color" value={settings.primary_color} onChange={e=>update('primary_color',e.target.value)} className="h-12 w-16 cursor-pointer rounded-lg border p-1"/><code>{settings.primary_color}</code></div></label>
             <label className={labelClass}>اللون الثانوي<div className="mt-2 flex items-center gap-3"><input type="color" value={settings.secondary_color} onChange={e=>update('secondary_color',e.target.value)} className="h-12 w-16 cursor-pointer rounded-lg border p-1"/><code>{settings.secondary_color}</code></div></label>
+            <div className="sm:col-span-2 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <strong className="text-sm font-extrabold text-slate-800">معاينة مباشرة للهوية البصرية</strong>
+                <span className="text-xs font-semibold text-slate-500">تتحدث مع تغيير الألوان قبل الحفظ</span>
+              </div>
+              <div dir="rtl" className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+                <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 text-white" style={{background:`linear-gradient(110deg, ${settings.secondary_color} 0%, ${settings.primary_color} 100%)`}}>
+                  <div className="flex items-center gap-2">
+                    {settings.logo_url && <img src={settings.logo_url} alt="" className="h-9 w-9 rounded-lg bg-white p-1 object-contain"/>}
+                    <span className="font-black">My Car عربيتي</span>
+                  </div>
+                  <span className="text-xs font-bold text-white/85">الرئيسية　 السيارات　 الخدمات</span>
+                  <span className="rounded-lg px-4 py-2 text-xs font-black text-slate-950 shadow-sm" style={{background:'#ffad24'}}>ابدأ الآن</span>
+                </div>
+                <div className="grid gap-3 p-4 sm:grid-cols-2">
+                  <div className="rounded-xl p-4 text-white" style={{background:`linear-gradient(135deg, ${settings.secondary_color}, ${settings.primary_color})`}}>
+                    <span className="text-xs font-bold text-white/80">بطاقة مميزة</span>
+                    <p className="mt-2 font-extrabold">تسويق السيارات للشركات</p>
+                    <span className="mt-3 inline-flex rounded-md px-3 py-1 text-xs font-black text-slate-950" style={{background:'#ffad24'}}>إجراء رئيسي</span>
+                  </div>
+                  <div className="rounded-xl border border-slate-200 bg-white p-4">
+                    <span className="text-xs font-bold text-slate-500">بطاقة محتوى</span>
+                    <p className="mt-2 font-extrabold text-slate-800">معاينة تباين الألوان</p>
+                    <span className="mt-3 inline-flex rounded-md px-3 py-1 text-xs font-black text-white" style={{background:settings.primary_color}}>اللون الأساسي</span>
+                  </div>
+                </div>
+              </div>
+              <p className="mt-2 text-xs leading-5 text-slate-500">هذه معاينة للألوان فقط؛ لن تتغير الواجهة الفعلية إلا بعد حفظ الإعدادات.</p>
+            </div>
             {([
               ['registration_enabled','السماح بإنشاء حسابات جديدة'],
               ['owner_registration_enabled','تسجيل ملاك السيارات'],
