@@ -17,7 +17,7 @@ export default function PlatformBrand({ compact = false }: { compact?: boolean }
     window.addEventListener('platform-settings-updated', load)
     return () => { active = false; window.removeEventListener('platform-settings-updated', load) }
   }, [])
-  const wordmark = <span className="inline-flex flex-wrap items-baseline gap-x-2" dir="ltr"><span className="font-black tracking-tight text-[#123456]">My Car</span><span dir="rtl" className="font-black tracking-tight text-cyan-600">عربيتي</span></span>
+  const wordmark = <span className="inline-flex flex-wrap items-baseline gap-x-2" dir="ltr"><span className="font-black tracking-tight text-[#063b78]">My Car</span><span dir="rtl" className="font-black tracking-tight text-[#f97316]">عربيتي</span></span>
   if (compact) return <span className="inline-flex items-center gap-2 text-sm">
     <img src={brand.logo_url || fallback.logo_url || ''} alt="" className="h-7 w-7 rounded object-contain" onError={event => { event.currentTarget.style.display = 'none' }}/>
     {wordmark}
