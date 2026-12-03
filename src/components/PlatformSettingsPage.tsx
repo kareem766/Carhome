@@ -34,7 +34,7 @@ const defaults: PlatformSettings = {
   id: true, platform_name: 'My Car عربيتي', tagline: 'المنصة الأولى لتسويق السيارات للشركات في مصر',
   description: 'منصة تسويقية رقمية لعرض وتسويق السيارات للشركات في مصر، تربط الشركات بملاك السيارات وموردي الأساطيل من خلال الكتالوج والطلبات والعروض.',
   logo_url: null, favicon_url: null, support_email: '', support_phone: '', website_url: '', address: '',
-  footer_text: 'جميع الحقوق محفوظة.', announcement_text: '', primary_color: '#1d4ed8',
+  footer_text: 'جميع الحقوق محفوظة.', announcement_text: '', primary_color: '#063b78',
   secondary_color: '#0f172a', registration_enabled: true, owner_registration_enabled: true,
   company_registration_enabled: true, supplier_registration_enabled: true, maintenance_mode: false,
   partner_logos: [], partner_ticker_seconds: 28,
