@@ -8,6 +8,7 @@ const loadingRoutes: Array<[string, string]> = [
   ['/workspace/admin/managed-sourcing', 'إدارة تفويضات البحث'],
   ['/workspace/admin/platform-settings', 'إعدادات المنصة'],
   ['/workspace/admin/managed-accounts', 'إدارة الحسابات'],
+  ['/workspace/admin/payment-gateways', 'مركز بوابات الدفع'],
   ['/workspace/admin/payment-information', 'بيانات الدفع والتحويل'],
   ['/workspace/admin/subscription-plans', 'خطط الاشتراكات'],
   ['/workspace/admin/company-subscriptions', 'اشتراكات الشركات'],
