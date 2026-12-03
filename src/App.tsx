@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react'
-import { ArrowLeft, Building2, CarFront, ShieldCheck, Menu, X, UserRound, UserRoundPlus, MapPin, CalendarDays, Search, Star, HandCoins, BusFront, RefreshCw, MessageCircle, Megaphone, ClipboardList, Wrench, Bot, Bell, Headset } from 'lucide-react'
+import { ArrowLeft, Building2, CarFront, ShieldCheck, Menu, X, UserRound, UserRoundPlus, Plus, MapPin, CalendarDays, Search, Star, HandCoins, BusFront, RefreshCw, MessageCircle, Megaphone, ClipboardList, Wrench, Bot, Bell, Headset } from 'lucide-react'
 const AuthPanel = lazy(() => import('./components/AuthPanel'))
 import PlatformLoading from './components/PlatformLoading'
 import AccountNotifications from './components/AccountNotifications'
@@ -71,32 +71,16 @@ const defaults: PlatformSettings = {
   platform_name: 'My Car عربيتي', tagline: 'المنصة الأولى لتسويق السيارات للشركات في مصر',
   description: 'منصة تسويقية رقمية متخصصة في عرض وتسويق السيارات للشركات في مصر، تربط الشركات بملاك السيارات وموردي الأساطيل عبر كتالوج وطلبات وعروض منظمة.',
   logo_url: null, favicon_url: null, support_email: null, support_phone: null, website_url: null, address: null,
-  footer_text: 'جميع الحقوق محفوظة.', announcement_text: null, primary_color: '#1d4ed8', secondary_color: '#0f172a',
+  footer_text: 'جميع الحقوق محفوظة.', announcement_text: null, primary_color: '#063b78', secondary_color: '#0f172a',
   registration_enabled: true, owner_registration_enabled: true, company_registration_enabled: true,
   supplier_registration_enabled: true, maintenance_mode: false
 }
 function pathIsHome(path: string) { return path === '/' || path === '' }
-const HOME_CAR_IMAGES = [
-  [
-    'https://www.mannfleetpartners.com/serviceimages/PHOTO-2026-05-28-11-53-44.jpg',
-    'https://corporate.autovermietung-arndt.de/fileadmin/corporate-page/img/arndt_corporate23.jpg',
-    'https://phoenixrentalcars.com/phoenix-car-rental-vehicle-lineup.webp'
-  ],
-  [
-    'https://bmkltsly13vb.compat.objectstorage.ap-mumbai-1.oraclecloud.com/cdn.ft.lk/assets/uploads/image_e2653488f5.jpg',
-    'https://www.mannfleetpartners.com/serviceimages/PHOTO-2026-05-28-11-53-44.jpg',
-    'https://corporate.autovermietung-arndt.de/fileadmin/corporate-page/img/arndt_corporate23.jpg'
-  ],
-  [
-    'https://ireland.apollo.olxcdn.com/v1/files/bjh0fmv4qbah1-PT/image',
-    'https://phoenixrentalcars.com/phoenix-car-rental-vehicle-lineup.webp',
-    'https://www.mannfleetpartners.com/serviceimages/PHOTO-2026-05-28-11-53-44.jpg'
-  ]
-]
 const HOME_BANNER_IMAGE = 'https://i.ibb.co/LDtVLtkT/3-E4722-EB-3946-4526-80-D0-87-A0-E48133-C7.png'
 function OwnerPersistentBar() {
   const links = [
     { href: '/workspace/owner/vehicles', label: 'سياراتي', icon: <CarFront size={17}/> },
+    { href: '/workspace/owner/vehicles/new', label: 'إضافة سيارة', icon: <Plus size={17}/> },
     { href: '/workspace/owner/offers', label: 'عروضي', icon: <ClipboardList size={17}/> },
     { href: '/workspace/owner/requests', label: 'طلبات الشركات', icon: <Building2 size={17}/> },
     { href: '/workspace/catalog', label: 'كتالوج السيارات · عرض فقط', icon: <Search size={17}/> },
@@ -106,17 +90,19 @@ function OwnerPersistentBar() {
     { href: '/workspace/provider-employee-requests', label: 'طلبات الموظفين', icon: <UserRound size={17}/> },
     { href: '/workspace/provider/managed-sourcing', label: 'تفويضات البحث', icon: <Search size={17}/> },
     { href: '/assistant', label: 'مساعد My Car', icon: <Bot size={17}/> },
+    { href: '/workspace/owner/account', label: 'الحساب', icon: <UserRound size={17}/> },
     { href: '/workspace/notifications', label: 'إعدادات الإشعارات', icon: <Bell size={17}/> },
   ]
   const currentPath = window.location.pathname
   useLayoutEffect(() => {
     document.querySelector('.mc-owner-main-link.is-active')?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'auto' })
   }, [currentPath])
-  return <><header dir="rtl" className="mc-owner-persistent-bar">
-    <a href="/workspace/owner/vehicles" aria-label="العودة إلى سياراتي - My Car عربيتي" className="mc-owner-bar-brand"><span className="mc-owner-bar-mark"><CarFront size={21}/></span><span><strong>My Car <span className="text-cyan-300">عربيتي</span></strong><small>مساحة مالك السيارة</small></span></a>
+  return <><header dir="rtl" className="mc-owner-persistent-bar mc-unified-platform-header">
+    <a href="/workspace/owner/vehicles" aria-label="العودة إلى سياراتي - My Car عربيتي" className="mc-owner-bar-brand"><span className="mc-owner-bar-mark"><img src="https://bxmfykzckjoecvpoqlag.supabase.co/storage/v1/object/public/platform-assets/branding/logo-1792916619080.png" alt="My Car عربيتي" className="h-full w-full object-contain" /></span><span><strong>My Car <span className="text-cyan-300">عربيتي</span></strong><small>مساحة مالك السيارة</small></span></a>
     <nav aria-label="التنقل الرئيسي لحساب مالك السيارة" className="mc-owner-main-links">{links.map(link => {
       const active = currentPath === link.href
-        || (link.href === '/workspace/owner/vehicles' && (currentPath === '/workspace/owner' || currentPath.startsWith('/workspace/owner/vehicles')))
+        || (link.href === '/workspace/owner/vehicles' && (currentPath === '/workspace/owner' || (currentPath.startsWith('/workspace/owner/vehicles') && !currentPath.startsWith('/workspace/owner/vehicles/new'))))
+        || (link.href === '/workspace/owner/vehicles/new' && currentPath.startsWith('/workspace/owner/vehicles/new'))
         || (link.href === '/workspace/owner/offers' && currentPath.startsWith('/workspace/owner/offers'))
         || (link.href === '/workspace/owner/requests' && currentPath.startsWith('/workspace/owner/requests'))
         || (link.href === '/workspace/catalog' && currentPath.startsWith('/workspace/catalog'))
@@ -125,7 +111,9 @@ function OwnerPersistentBar() {
         || (link.href === '/workspace/advertising-plans' && currentPath.startsWith('/workspace/advertising-plans'))
         || (link.href === '/workspace/provider-employee-requests' && ['/workspace/provider-employee-requests','/workspace/owner/employee-requests','/workspace/supplier/employee-requests'].includes(currentPath))
         || (link.href === '/workspace/provider/managed-sourcing' && currentPath.startsWith('/workspace/provider/managed-sourcing'))
-        || (link.href === '/assistant' && currentPath === '/assistant')
+        || (link.href === '/assistant' && currentPath.startsWith('/assistant'))
+        || (link.href === '/workspace/owner/account' && currentPath.startsWith('/workspace/owner/account'))
+        || (link.href === '/workspace/notifications' && currentPath.startsWith('/workspace/notifications'))
       return <a key={link.href} href={link.href} aria-current={active ? 'page' : undefined} className={`mc-owner-main-link ${active ? 'is-active' : ''}`}>{link.icon}<span>{link.label}</span></a>
     })}</nav>
     <div className="mc-owner-bar-actions">
@@ -158,22 +146,20 @@ function CompanyPersistentBar({ employeeView = false }: { employeeView?: boolean
     if (href === '/workspace/company/requests') return currentPath.startsWith(href) && currentPath !== '/workspace/company/requests/new'
     return currentPath === href || currentPath.startsWith(href + '/')
   }
-  return <div className="mc-company-only-chrome" dir="rtl">
-    <header className="mc-platform-topbar">
-      <a href="/workspace/company" className="mc-platform-brand">
-        <img src="https://bxmfykzckjoecvpoqlag.supabase.co/storage/v1/object/public/platform-assets/branding/logo-1792916619080.png" alt="شعار My Car عربيتي" />
-        <span><strong><span dir="ltr">My Car</span> <b>عربيتي</b></strong><small>إدارة أسطول شركتك واحتياجات التنقل… في مكان واحد</small></span>
-      </a>
-      <div className="mc-platform-header-actions">
-        <button type="button" aria-label="تحديث الصفحة" title="تحديث الصفحة" onClick={() => window.location.reload()}><RefreshCw size={18}/><span>تحديث الصفحة</span></button>
-        <a href="/messages" aria-label="المراسلات" title="المراسلات"><MessageCircle size={18}/><span>المراسلات</span></a>
-        <AccountNotifications/>
-      </div>
-    </header>
-    <nav className="mc-platform-page-nav" aria-label="التنقل بين صفحات حساب الشركة">
-      {visibleLinks.map(([href,label]) => <a key={href} href={href} aria-current={active(href) ? 'page' : undefined} className={active(href) ? 'is-active' : ''}>{label}</a>)}
+  return <header dir="rtl" className="mc-owner-persistent-bar mc-unified-platform-header">
+    <a href="/workspace/company" aria-label="العودة إلى مساحة الشركة - My Car عربيتي" className="mc-owner-bar-brand">
+      <span className="mc-owner-bar-mark"><img src="https://bxmfykzckjoecvpoqlag.supabase.co/storage/v1/object/public/platform-assets/branding/logo-1792916619080.png" alt="My Car عربيتي" className="h-full w-full object-contain" /></span>
+      <span><strong>My Car <span className="text-cyan-300">عربيتي</span></strong><small>مساحة الشركة</small></span>
+    </a>
+    <nav aria-label="التنقل الرئيسي لحساب الشركة" className="mc-owner-main-links">
+      {visibleLinks.map(([href,label]) => <a key={href} href={href} aria-current={active(href) ? 'page' : undefined} className={`mc-owner-main-link ${active(href) ? 'is-active' : ''}`}>{label}</a>)}
     </nav>
-  </div>
+    <div className="mc-owner-bar-actions">
+      <button type="button" aria-label="تحديث الصفحة" title="تحديث الصفحة" onClick={() => window.location.reload()} className="mc-owner-bar-action"><RefreshCw size={18}/><span>تحديث</span></button>
+      <a href="/messages" aria-label="المراسلات" title="المراسلات" className="mc-owner-bar-action"><MessageCircle size={18}/><span>المراسلات</span></a>
+      <AccountNotifications/>
+    </div>
+  </header>
 }
 
 function ServiceNotice({ title, message, settings }: { title: string; message: string; settings: PlatformSettings }) {
@@ -198,8 +184,6 @@ export default function App() {
   const [adminLookupError, setAdminLookupError] = useState<string | null>(null)
   const [employeeAccountError, setEmployeeAccountError] = useState<string | null>(null)
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
-  const [, setHomeImageUrls] = useState<string[]>([])
-  const [homeImagesReady, setHomeImagesReady] = useState(false)
 
   const assistantHomeHref = isPlatformAdmin ? '/workspace/admin' : authUser?.user_metadata?.organization_type === 'company' || authUser?.user_metadata?.organization_type === 'company_employee' ? '/workspace/company' : authUser?.user_metadata?.organization_type === 'fleet_supplier' ? '/workspace/supplier/vehicles' : authUser?.user_metadata?.organization_type === 'employee' ? '/workspace/employee' : '/workspace/owner/vehicles'
 
@@ -329,6 +313,31 @@ export default function App() {
     }
   }, [])
 
+
+  useEffect(() => {
+    if (!supabase || !authUser?.id) return
+    let channel: ReturnType<typeof supabase.channel> | null = null
+    let cancelled = false
+    const connectPresence = async () => {
+      try {
+        const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(authUser.id))
+        const presenceKey = Array.from(new Uint8Array(digest)).map(byte => byte.toString(16).padStart(2, '0')).join('')
+        if (cancelled) return
+        channel = supabase!.channel('mycar-live-users', { config: { presence: { key: presenceKey } } })
+        channel.subscribe(status => {
+          if (status === 'SUBSCRIBED') void channel?.track({ role: String(authUser.user_metadata?.organization_type || 'unknown') })
+        })
+      } catch (error) {
+        console.warn('Live user presence could not start:', error)
+      }
+    }
+    void connectPresence()
+    return () => {
+      cancelled = true
+      if (channel) void supabase?.removeChannel(channel)
+    }
+  }, [authUser?.id, authUser?.user_metadata?.organization_type])
+
   useEffect(() => {
     let active = true
     async function loadSettings() {
@@ -431,8 +440,8 @@ export default function App() {
     if (brandIcon) {
       if (!link) { link = document.createElement('link'); link.rel = 'icon'; document.head.appendChild(link) }
       link.href = brandIcon
-    } else if (link && !link.href.endsWith('/carhome-icon.svg')) {
-      link.href = '/carhome-icon.svg'
+    } else if (link) {
+      link.href = 'https://bxmfykzckjoecvpoqlag.supabase.co/storage/v1/object/public/platform-assets/branding/logo-1792916619080.png'
     }
   }, [settings])
 
@@ -440,33 +449,6 @@ export default function App() {
     setAuthMode(mode)
     setAuthOpen(true)
   }
-
-  useEffect(() => {
-    if (!pathIsHome(window.location.pathname)) { setHomeImagesReady(true); return }
-    let active = true
-    // Render the page shell immediately; photography must never block access to homepage content.
-    setHomeImagesReady(true)
-    const loadImage = (sources: string[]) => new Promise<string>((resolve) => {
-      let index = 0
-      const tryNext = () => {
-        const source = sources[index++]
-        if (!source) {
-          resolve('')
-          return
-        }
-        const image = new Image()
-        image.onload = () => { void image.decode().catch(() => undefined).then(() => resolve(source)) }
-        image.onerror = tryNext
-        image.src = source
-      }
-      tryNext()
-    })
-    void loadImage([HOME_BANNER_IMAGE]).catch((error) => console.error('Homepage banner image could not be preloaded:', error))
-    void Promise.all(HOME_CAR_IMAGES.map(loadImage)).then((urls) => {
-      if (active) setHomeImageUrls(urls)
-    })
-    return () => { active = false }
-  }, [])
 
   const path = window.location.pathname
   useEffect(() => {
@@ -526,8 +508,6 @@ export default function App() {
   }
   // Resolve the persisted login state before showing homepage navigation, preventing auth-button flash.
   if (pathIsHome(window.location.pathname) && !authLoaded) return <PlatformLoading />
-  // Keep the public homepage behind the branded loader until every hero vehicle visual has decoded.
-  if (pathIsHome(window.location.pathname) && !homeImagesReady) return <PlatformLoading />
   if (authUser?.app_metadata?.must_change_password === true && path !== '/first-login-password') return <Suspense fallback={<PlatformLoading />}><FirstLoginPasswordPage /></Suspense>
   if (authUser && employeeAccountError) return <main dir="rtl" className="grid min-h-screen place-items-center bg-slate-50 px-5"><section className="w-full max-w-xl rounded-3xl border border-amber-200 bg-white p-8 text-center shadow-xl"><ShieldCheck className="mx-auto mb-4 text-amber-500" size={42}/><h1 className="text-xl font-black text-slate-900">تعذر التحقق من حساب الموظف</h1><p className="mt-3 leading-8 text-slate-600">{employeeAccountError}</p><button type="button" onClick={()=>window.location.reload()} className="mt-6 rounded-xl bg-blue-700 px-6 py-3 font-black text-white">إعادة المحاولة</button><button type="button" onClick={()=>{void supabase?.auth.signOut().then(()=>window.location.replace('/?login=1'))}} className="mr-2 mt-6 rounded-xl border border-slate-200 px-6 py-3 font-bold text-slate-700">تسجيل الخروج</button></section></main>
   if (authUser && adminLookupError) return <main dir="rtl" className="grid min-h-screen place-items-center bg-slate-950 px-5 text-white"><section className="w-full max-w-xl rounded-3xl border border-amber-400/30 bg-slate-900 p-8 text-center shadow-2xl"><ShieldCheck className="mx-auto mb-4 text-amber-400" size={42}/><h1 className="text-xl font-black">تعذر التحقق من صلاحيات لوحة التحكم</h1><p className="mt-3 leading-8 text-slate-300">{adminLookupError}</p><button type="button" onClick={()=>window.location.reload()} className="mt-6 rounded-xl bg-amber-400 px-6 py-3 font-black text-slate-950">إعادة المحاولة</button></section></main>
@@ -639,10 +619,10 @@ export default function App() {
       {settings.announcement_text && <div className="px-4 py-2 text-center text-sm font-bold text-white" style={{backgroundColor:settings.primary_color}}>{settings.announcement_text}</div>}
       <section className="mc-home-hero-section relative isolate overflow-hidden bg-[#061b36] text-white">
         <div className="absolute inset-0 -z-20 bg-cover bg-center" style={{backgroundImage:"url(https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=2200&q=90)"}}/>
-        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#071b31]/80 via-[#0b2743]/40 to-[#071b31]"/>
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(110deg,rgba(2,13,29,.90)_0%,rgba(4,35,68,.80)_48%,rgba(0,20,48,.92)_100%)]"/>
         <header className="mx-auto flex max-w-[1400px] items-center justify-between gap-3 px-4 py-4 sm:px-8 sm:py-6">
           {authUser && <button aria-label={mobileNavOpen ? "إغلاق القائمة" : "فتح القائمة"} aria-expanded={mobileNavOpen} aria-controls="mobile-main-navigation" onClick={()=>setMobileNavOpen(value=>!value)} className="order-3 grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-white/20 text-white hover:bg-white/10 sm:hidden">{mobileNavOpen ? <X size={23}/> : <Menu size={23}/>}</button>}
-          <div className="mc-brand-group order-1 flex min-w-0 items-center gap-3 sm:order-1"><div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#ffad0a]/70 bg-white/10 p-1 sm:h-16 sm:w-16">{<img src={settings.logo_url || "https://bxmfykzckjoecvpoqlag.supabase.co/storage/v1/object/public/platform-assets/branding/logo-1792916619080.png"} alt={`${settings.platform_name || "My Car"} logo`} className="h-full w-full object-contain" onError={event => { event.currentTarget.style.display = "none" }} />}</div><div className="mc-brand-lockup text-right"><div className="mc-brand-name">{(settings.platform_name || "My Car عربيتي") === "My Car عربيتي" ? <><span dir="ltr">My Car</span><span className="mc-brand-arabic">عربيتي</span></> : settings.platform_name || "My Car عربيتي"}</div><div className="mc-brand-tagline">المنصة الأولى لتسويق السيارات للشركات في مصر</div></div></div>
+          <div className="mc-brand-group order-1 flex min-w-0 items-center gap-3 sm:order-1"><div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#ffad0a]/70 bg-white/10 p-1 sm:h-16 sm:w-16">{<img src={settings.logo_url || "https://bxmfykzckjoecvpoqlag.supabase.co/storage/v1/object/public/platform-assets/branding/logo-1792916619080.png"} alt={`${settings.platform_name || "My Car"} logo`} className="h-full w-full object-contain" onError={event => { const image = event.currentTarget; const fallback = "https://bxmfykzckjoecvpoqlag.supabase.co/storage/v1/object/public/platform-assets/branding/logo-1792916619080.png"; if (image.src !== fallback) image.src = fallback; else image.style.display = "none" }} />}</div><div className="mc-brand-lockup text-right"><div className="mc-brand-name">{(settings.platform_name || "My Car عربيتي") === "My Car عربيتي" ? <><span dir="ltr">My Car</span><span className="mc-brand-arabic">عربيتي</span></> : settings.platform_name || "My Car عربيتي"}</div><div className="mc-brand-tagline">المنصة الأولى لتسويق السيارات للشركات في مصر</div></div></div>
           {authUser && <nav aria-label="التنقل الرئيسي" className="order-2 hidden items-center gap-5 text-sm font-bold text-white/90 lg:flex"><a href="/" className="hover:text-[#ffad0a]">الرئيسية</a><a href="/workspace" className="hover:text-[#ffad0a]">مساحة العمل</a>{['company','company_employee','fleet_supplier'].includes(String(authUser.user_metadata?.organization_type || '')) && <a href="/workspace/catalog" className="hover:text-[#ffad0a]">استكشف السيارات</a>}<a href="/services" className="hover:text-[#ffad0a]">خدماتنا</a>{authUser.user_metadata?.organization_type === 'company' ? <a href="/workspace/company/managed-sourcing" className="hover:text-[#ffad0a]">خدمة البحث نيابةً عنك</a> : authUser.user_metadata?.organization_type === 'company_employee' ? <a href="/workspace/company/requests" className="hover:text-[#ffad0a]">طلبات التأجير</a> : <a href="/workspace/advertising-plans" className="hover:text-[#ffad0a]">باقات الإعلانات</a>}</nav>}
           <div className="order-2 flex items-center gap-2 sm:order-3">{authUser ? <><a aria-label={isPlatformAdmin ? 'لوحة الإدارة' : 'مساحة العمل'} href={isPlatformAdmin ? '/workspace/admin' : authUser.user_metadata?.organization_type === 'company_employee' ? '/workspace/company' : authUser.user_metadata?.organization_type === 'employee' ? '/workspace/employee' : authUser.user_metadata?.organization_type === 'company' ? '/workspace/company' : authUser.user_metadata?.organization_type === 'fleet_supplier' ? '/workspace/supplier/vehicles' : '/workspace/owner/vehicles'} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#ffad0a] px-3 text-xs font-black text-[#142b43] shadow-lg hover:bg-amber-300 sm:min-h-12 sm:px-5 sm:text-sm"><UserRound size={17}/><span className="hidden sm:inline">{isPlatformAdmin ? 'لوحة الإدارة' : 'مساحة العمل'}</span></a><AccountNotifications/></> : <><button aria-label="تسجيل الدخول" onClick={()=>openAuth('signin')} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-white/80 bg-[#102c49]/60 px-3 text-xs font-extrabold text-white hover:bg-white/10 sm:min-h-12 sm:px-5 sm:text-sm"><UserRound size={17}/><span className="hidden sm:inline">تسجيل الدخول</span></button>{settings.registration_enabled&&<a aria-label="إنشاء حساب" href="/register" className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#ffad0a] px-3 text-xs font-black text-[#142b43] shadow-lg hover:bg-amber-300 sm:min-h-12 sm:px-5 sm:text-sm"><UserRoundPlus size={17}/><span className="hidden sm:inline">إنشاء حساب</span></a>}</>}</div>
         </header>
@@ -672,7 +652,7 @@ export default function App() {
                   className={`mc-account-choice group relative isolate flex min-w-0 flex-col overflow-hidden rounded-[1.35rem] border bg-[#071d3d] text-white no-underline shadow-[0_18px_45px_rgba(0,0,0,.32)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_22px_50px_rgba(245,164,0,.2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300 sm:rounded-[2rem] ${style === 'company' ? 'mc-account-choice-company' : 'border-white/25'}`}>
                   <span className="relative block aspect-[.92/1] overflow-hidden sm:aspect-[.9/1]">
                     <img src={image} alt="" aria-hidden="true" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"/>
-                    <span className="absolute inset-0 bg-gradient-to-t from-[#06172a]/35 via-transparent to-[#06172a]/10"/>
+                    <span aria-hidden="true" className="mc-account-choice-image-overlay absolute inset-0 bg-gradient-to-t from-[#06172a]/35 via-transparent to-[#06172a]/10"/>
                     {style === 'company' && <span className="absolute right-2 top-2 z-10 inline-flex items-center gap-1 rounded-full border border-amber-100/90 bg-gradient-to-l from-amber-300 to-[#ffad0a] px-2.5 py-1.5 text-[9px] font-black leading-none text-[#102b47] shadow-[0_5px_18px_rgba(0,0,0,.35)] sm:right-3 sm:top-3 sm:px-3 sm:py-2 sm:text-xs"><Star size={12} fill="currentColor"/> الأكثر طلبًا</span>}
                   </span>
                   <span className="mc-account-choice-copy relative flex min-h-[6.8rem] flex-1 flex-col justify-center px-2.5 pb-3 pt-3 text-right sm:min-h-[9rem] sm:px-5 sm:pb-5 sm:pt-4">
@@ -712,9 +692,9 @@ export default function App() {
           {[{icon:Search,title:'كتالوج سيارات معتمد للشركات',desc:'استكشف السيارات المعتمدة وابحث حسب المحافظة ونوع السيارة ومدة التشغيل المطلوبة، من سيارة واحدة إلى احتياج أسطول.'},{icon:MessageCircle,title:'طلبات وعروض ومراسلات',desc:'أرسل طلبات الشركات واستقبل عروض ملاك السيارات وموردي الأساطيل، وتابع الردود والتحديثات من داخل المنصة.'},{icon:Building2,title:'تفويض My Car للبحث نيابةً عنك',desc:'فوّض فريق My Car للبحث عن السيارات المناسبة لاحتياج شركتك ومتابعة رحلة التجهيز معك.'},{icon:CarFront,title:'إدارة السيارات وتفاصيلها',desc:'أضف سياراتك وصورها وبياناتها، وتابع المراجعة والطلبات وتجديد البيانات مثل تاريخ انتهاء رخصة السيارة.'},{icon:UserRound,title:'بوابة الموظفين وطلبات السائقين',desc:'أنشئ حسابات مستقلة للموظفين، واستقبل طلبات السيارات الشهرية مع سائق وتابع العروض ومراجعة الطلب.'},{icon:Megaphone,title:'باقات إعلانية ودليل خدمات',desc:'زِد ظهور سياراتك أمام الشركات، واكتشف خدمات الصيانة والتأمين وقطع الغيار وخدمات الأساطيل.'}].map(({icon:Icon,title,desc})=><article key={title} className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg sm:p-6"><span className="grid h-12 w-12 place-items-center rounded-xl bg-[#eaf2ff] text-[#174a82] ring-1 ring-blue-100 transition group-hover:bg-[#102b47] group-hover:text-[#ffad0a]"><Icon size={24}/></span><h3 className="mt-4 text-lg font-black text-[#102b47]">{title}</h3><p className="mt-2 text-sm leading-7 text-slate-600">{desc}</p></article>)}
         </div>
 
-        <div className="mt-12 grid gap-6 rounded-3xl bg-[#102b47] p-6 text-white shadow-xl sm:p-9 lg:grid-cols-[1fr_1.1fr] lg:items-center">
+        <div className="mc-home-journey-panel mt-12 grid gap-6 rounded-3xl bg-[#102b47] p-6 text-white shadow-xl sm:p-9 lg:grid-cols-[1fr_1.1fr] lg:items-center">
           <div className="text-right"><p className="font-extrabold text-[#ffad0a]">ابدأ بخطوات واضحة</p><h2 className="mt-2 text-2xl font-black sm:text-3xl">من التسجيل إلى التواصل… رحلتك منظمة</h2><p className="mt-3 text-sm leading-8 text-white/75">أنشئ حسابك المناسب، أضف احتياجك أو سياراتك، ثم تابع الطلبات والعروض والمراسلات من مكان واحد.</p></div>
-          <div className="grid gap-3 sm:grid-cols-3">{[{n:'01',title:'أنشئ حسابك',desc:'اختر نوع الحساب المناسب لنشاطك.'},{n:'02',title:'أضف احتياجك',desc:'اطلب سيارات أو سجّل سياراتك وأساطيلك.'},{n:'03',title:'تابع وتواصل',desc:'استقبل العروض وتابع المحادثات والطلبات.'}].map(step=><div key={step.n} className="rounded-2xl border border-white/15 bg-white/[0.06] p-4 text-right"><span className="text-sm font-black text-[#ffad0a]">{step.n}</span><h3 className="mt-2 font-extrabold">{step.title}</h3><p className="mt-1 text-xs leading-6 text-white/70">{step.desc}</p></div>)}</div>
+          <div className="grid gap-3 sm:grid-cols-3">{[{n:'01',title:'أنشئ حسابك',desc:'اختر نوع الحساب المناسب لنشاطك.'},{n:'02',title:'أضف احتياجك',desc:'اطلب سيارات أو سجّل سياراتك وأساطيلك.'},{n:'03',title:'تابع وتواصل',desc:'استقبل العروض وتابع المحادثات والطلبات.'}].map(step=><div key={step.n} className="mc-home-journey-card rounded-2xl border border-white/15 bg-white/[0.06] p-4 text-right"><span className="text-sm font-black text-[#ffad0a]">{step.n}</span><h3 className="mt-2 font-extrabold">{step.title}</h3><p className="mt-1 text-xs leading-6 text-white/70">{step.desc}</p></div>)}</div>
         </div>
 
         <div className="mt-12 text-right"><p className="font-extrabold text-[#f5a400]">مصمم لكل طرف في سوق السيارات</p><h2 className="mt-2 text-3xl font-black text-[#102b47] sm:text-4xl">اختر حسابك وابدأ الاستفادة</h2><p className="mt-3 text-sm leading-7 text-slate-500">تجربة مناسبة لدورك، وأدوات تساعدك على الوصول لهدفك.</p></div>
@@ -740,7 +720,7 @@ export default function App() {
           <div className="relative mt-5 flex items-center gap-2 border-t border-white/15 pt-4 text-xs font-bold text-amber-200/90"><ShieldCheck size={16}/> الشفافية ووضوح المسؤوليات بين جميع الأطراف</div>
         </aside>
 
-        {!authUser && settings.registration_enabled && <div className="mt-10 flex flex-col items-start justify-between gap-4 rounded-3xl bg-gradient-to-l from-[#102b47] to-[#174a82] p-6 text-white shadow-xl sm:flex-row sm:items-center sm:p-9"><div><p className="font-extrabold text-[#ffad0a]">خطوتك الأولى تبدأ هنا</p><h3 className="mt-2 text-2xl font-black">جاهز تلاقي السيارة المناسبة أو تعرض سياراتك؟</h3><p className="mt-2 text-sm leading-7 text-white/75">أنشئ حسابك مجانًا وابدأ استكشاف تجربة My Car عربيتي.</p></div><a href="/register" className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#ffad0a] px-6 font-black text-[#102b47] shadow-lg hover:bg-amber-300">إنشاء حساب جديد<UserRoundPlus size={18}/></a></div>}
+        {!authUser && settings.registration_enabled && <div className="mc-home-final-cta mt-10 flex flex-col items-start justify-between gap-4 rounded-3xl bg-gradient-to-l from-[#102b47] to-[#174a82] p-6 text-white shadow-xl sm:flex-row sm:items-center sm:p-9"><div><p className="font-extrabold text-[#ffad0a]">خطوتك الأولى تبدأ هنا</p><h3 className="mt-2 text-2xl font-black">جاهز تلاقي السيارة المناسبة أو تعرض سياراتك؟</h3><p className="mt-2 text-sm leading-7 text-white/75">أنشئ حسابك مجانًا وابدأ استكشاف تجربة My Car عربيتي.</p></div><a href="/register" className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#ffad0a] px-6 font-black text-[#102b47] shadow-lg hover:bg-amber-300">إنشاء حساب جديد<UserRoundPlus size={18}/></a></div>}
         <section className="mc-home-faq mt-14" aria-labelledby="mc-home-faq-title">
           <div className="mx-auto max-w-4xl">
             <div className="mb-6 text-center">

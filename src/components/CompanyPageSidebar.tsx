@@ -31,8 +31,12 @@ export default function CompanyPageSidebar({ active, employeeView = false }: { a
 
   const currentPath = window.location.pathname
   const exactMatch = visibleLinks.find(link => link.href === currentPath)
+  const nestedMatch = visibleLinks
+    .filter(link => link.id !== 'overview' && currentPath.startsWith(link.href + '/'))
+    .sort((a, b) => b.href.length - a.href.length)[0]
+  const activeRouteLink = exactMatch || nestedMatch
   const renderMobileLink = ({ id, href, label, icon: Icon }: typeof links[number]) => {
-    const selected = exactMatch ? id === exactMatch.id : id === active
+    const selected = activeRouteLink ? id === activeRouteLink.id : id === active
     return <a key={id} href={href} aria-current={selected ? 'page' : undefined} className={'mc-company-mobile-link ' + (selected ? 'is-active' : '')}>
       <Icon size={17} />
       <span>{label}</span>
@@ -40,6 +44,8 @@ export default function CompanyPageSidebar({ active, employeeView = false }: { a
   }
   const primaryMobileLinks = visibleLinks.filter(link => ['overview', 'requests', 'new-request', 'catalog', 'messages'].includes(link.id))
   const secondaryMobileLinks = visibleLinks.filter(link => !['overview', 'requests', 'new-request', 'catalog', 'messages'].includes(link.id))
+  const activeLinkId = activeRouteLink?.id || active
+  const isSecondaryActive = secondaryMobileLinks.some(link => link.id === activeLinkId)
   return <>
     <aside dir="rtl" className="mc-workspace-sidebar mc-company-shared-sidebar" aria-label="قائمة مساحة العمل">
       <div className="mc-sidebar-brand">
@@ -48,7 +54,7 @@ export default function CompanyPageSidebar({ active, employeeView = false }: { a
       </div>
       <nav aria-label="التنقل داخل مساحة العمل" className="mc-sidebar-nav">
         {visibleLinks.map(({ id, href, label, icon: Icon }) => {
-          const selected = exactMatch ? id === exactMatch.id : id === active
+          const selected = activeRouteLink ? id === activeRouteLink.id : id === active
           return <a key={id} href={href} aria-current={selected ? 'page' : undefined} className={'mc-sidebar-link ' + (selected ? 'is-active' : '')}>
             <Icon size={19} />
             <span>{label}</span>
@@ -69,7 +75,7 @@ export default function CompanyPageSidebar({ active, employeeView = false }: { a
     </aside>
     <nav dir="rtl" aria-label="التنقل داخل مساحة الشركة" className="mc-company-mobile-nav">
       {primaryMobileLinks.map(renderMobileLink)}
-      <details className="mc-company-mobile-more">
+      <details open={isSecondaryActive} className="mc-company-mobile-more">
         <summary aria-label="المزيد من صفحات الشركة"><span>المزيد</span></summary>
         <div className="mc-company-mobile-more-menu">
           {secondaryMobileLinks.map(renderMobileLink)}

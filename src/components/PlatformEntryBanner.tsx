@@ -8,6 +8,7 @@ export default function PlatformEntryBanner() {
  const [visible,setVisible]=useState(false)
  useEffect(()=>{
   let active=true
+  let dismissTimer:number|undefined
   if(!supabase)return
   const client = supabase
   // This component is a public-entry promotion only. Verify the real Supabase
@@ -16,6 +17,16 @@ export default function PlatformEntryBanner() {
   const { data: authListener } = client.auth.onAuthStateChange((_event, session)=>{
    if(session?.user){active=false;setVisible(false);setBanner(null)}
   })
+  async function prepareBannerImage(url:string):Promise<boolean>{
+   return await new Promise(resolve=>{
+    const image=new Image()
+    image.decoding='async'
+    image.fetchPriority='high'
+    image.onload=()=>{void image.decode().catch(()=>undefined).then(()=>resolve(true))}
+    image.onerror=()=>resolve(false)
+    image.src=url
+   })
+  }
   async function load(){
    const {data: initialAuth}=await client.auth.getSession()
    if(!active||initialAuth.session?.user)return
@@ -35,20 +46,23 @@ export default function PlatformEntryBanner() {
     if(!lastShown||nowMs-lastShown>=30*60*1000){selected=item;break}
    }
    if(!selected)return
-   try{localStorage.setItem('mycar-banner-last-shown-'+selected.id,String(nowMs))}catch{}
-   setBanner(selected);setVisible(true)
-   const duration=10
-   window.setTimeout(()=>{if(active)setVisible(false)},duration*1000)
+   const imageReady=selected.image_url?await prepareBannerImage(selected.image_url):true
+   if(!active)return
+   const duration=Math.min(60,Math.max(3,Number(selected.duration_seconds)||10))
+   const preparedBanner={...selected,duration_seconds:duration,image_url:imageReady?selected.image_url:null}
+   try{localStorage.setItem('mycar-banner-last-shown-'+preparedBanner.id,String(nowMs))}catch{}
+   setBanner(preparedBanner);setVisible(true)
+   dismissTimer=window.setTimeout(()=>{if(active)setVisible(false)},duration*1000)
   }
   void load()
-  return()=>{active=false;authListener.subscription.unsubscribe()}
+  return()=>{active=false;if(dismissTimer!==undefined)window.clearTimeout(dismissTimer);authListener.subscription.unsubscribe()}
  },[])
  if(!visible||!banner)return null
  return <div dir="rtl" className="fixed inset-0 z-[300] grid place-items-center bg-slate-950/65 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="mycar-entry-banner-title">
   <section className="relative w-full max-w-2xl overflow-hidden mc-entry-banner-frame relative rounded-3xl border-2 border-sky-400 bg-white shadow-2xl">
    <button type="button" onClick={()=>setVisible(false)} aria-label="إغلاق الإعلان" className="absolute left-3 top-3 z-10 grid h-10 w-10 place-items-center rounded-full bg-slate-950/75 text-white hover:bg-slate-950"><X size={20}/></button>
-   {banner.image_url&&<img src={banner.image_url} alt="" className="max-h-72 w-full object-cover"/>}
-   <div className="p-6 sm:p-8"><span className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-xs font-black text-blue-800"><Megaphone size={14}/> إعلان من My Car</span><h2 id="mycar-entry-banner-title" className="mt-4 text-2xl font-black text-slate-950">{banner.title}</h2><p className="mt-3 whitespace-pre-line text-sm leading-8 text-slate-600">{banner.body}</p>{banner.button_label&&banner.button_url&&<a href={banner.button_url} onClick={()=>setVisible(false)} className="mt-5 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-blue-700 px-6 font-black text-white hover:bg-blue-800">{banner.button_label}<ExternalLink size={16}/></a>}<p className="mt-4 text-[11px] text-slate-400">سيُغلق الإعلان تلقائيًا بعد 10 ثوانٍ.</p></div>
+   {banner.image_url&&<img src={banner.image_url} alt="" loading="eager" decoding="async" fetchPriority="high" className="max-h-72 w-full object-cover"/>}
+   <div className="p-6 sm:p-8"><span className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-xs font-black text-blue-800"><Megaphone size={14}/> إعلان من My Car</span><h2 id="mycar-entry-banner-title" className="mt-4 text-2xl font-black text-slate-950">{banner.title}</h2><p className="mt-3 whitespace-pre-line text-sm leading-8 text-slate-600">{banner.body}</p>{banner.button_label&&banner.button_url&&<a href={banner.button_url} onClick={()=>setVisible(false)} className="mt-5 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-blue-700 px-6 font-black text-white hover:bg-blue-800">{banner.button_label}<ExternalLink size={16}/></a>}<p className="mt-4 text-[11px] text-slate-400">سيُغلق الإعلان تلقائيًا بعد {banner.duration_seconds} ثانية.</p></div>
   </section>
  </div>
 }

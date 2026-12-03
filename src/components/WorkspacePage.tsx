@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { ArrowLeft, Building2, CarFront, Wrench, ClipboardList, FileText, ImagePlus, LogOut, MessageCircle, Plus, RefreshCw, X, Clock3, CheckCircle2, XCircle, Send, Trash2, Megaphone, Bot, UserRound, AlertTriangle, Pencil, CalendarClock, Eye, CreditCard, Bell } from 'lucide-react'
+import { ArrowLeft, Building2, CarFront, MapPin, Wrench, ClipboardList, FileText, ImagePlus, LogOut, MessageCircle, Plus, RefreshCw, X, Clock3, CheckCircle2, XCircle, Send, Trash2, Megaphone, Bot, UserRound, AlertTriangle, Pencil, CalendarClock, Eye, CreditCard, Bell } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { vehicleCatalog } from '../data/vehicleCatalog'
 import PlatformBrand from './PlatformBrand'
@@ -25,7 +25,7 @@ type RentalRequest = { id: string; title: string; details: string | null; vehicl
 type SubmittedOffer = { id: string; monthly_price_egp: number; yearly_price_egp: number | null; vehicle_count: number; message: string | null; status: 'submitted' | 'accepted' | 'rejected' | 'withdrawn' | string; created_at: string; updated_at: string; source: 'company' | 'employee'; rental_requests: { id: string; title: string; vehicle_type: string; quantity: number; governorate: string; status: string; seats?: number | null } | null }
 
 const names: Record<Role, string> = { company: 'مساحة الشركة', owner: 'مساحة مالك السيارة', supplier: 'مساحة مورد الأسطول' }
-const governorates = ['الإسكندرية','القاهرة','الجيزة']
+const governorates = ['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج']
 const vehicleTypes = ['سيدان','SUV','ميكروباص','ميني باص','أتوبيس','نقل خفيف','نقل ثقيل','فان','أخرى']
 
 function matchesRentalRequestVehicleType(vehicleType: string, requestType: string) {
@@ -124,6 +124,13 @@ export default function WorkspacePage({ role, employeeView = false }: { role: Ro
   const [discountLoading, setDiscountLoading] = useState(false)
   const [discountFeedback, setDiscountFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
   const [photoPreviews, setPhotoPreviews] = useState<{ file: File; url: string }[]>([])
+  const [addressPickerOpen, setAddressPickerOpen] = useState(false)
+  const [vehicleAddress, setVehicleAddress] = useState('')
+  const [manualArea, setManualArea] = useState('')
+  const [manualGovernorate, setManualGovernorate] = useState('')
+  const [locationLookupLoading, setLocationLookupLoading] = useState(false)
+  const [addressPickerError, setAddressPickerError] = useState('')
+  const [addressPickerStep, setAddressPickerStep] = useState<'choice' | 'manual'>('choice')
   const [invalidVehicleFields, setInvalidVehicleFields] = useState<string[]>([])
   const [showVehicleValidation, setShowVehicleValidation] = useState(false)
   const [deleteVehicleTarget, setDeleteVehicleTarget] = useState<Vehicle | null>(null)
@@ -581,6 +588,7 @@ export default function WorkspacePage({ role, employeeView = false }: { role: Ro
       formElement.reset()
       photoPreviews.forEach(photo => URL.revokeObjectURL(photo.url))
       setPhotoPreviews([])
+      setVehicleAddress('')
       setSelectedMake(''); setSelectedModel(''); setInferredType(''); setInferredSeats(5); setProfileConfidence('low')
       setSaving(false)
       setSavingStage('')
@@ -1051,7 +1059,7 @@ export default function WorkspacePage({ role, employeeView = false }: { role: Ro
     <label className="vehicle-form-field text-sm font-bold">عدد المقاعد *<input name="seats" type="number" required min={2} max={60} value={inferredSeats} onChange={event => setInferredSeats(Number(event.target.value))} className={vehicleFieldClass('seats')}/>{selectedModel && selectedModel !== 'أخرى / موديل غير موجود' && <span className="mt-1 block text-xs font-medium text-slate-500">{profileConfidence === 'high' ? 'تقدير مبني على فئة الموديل.' : profileConfidence === 'medium' ? 'عدد مقاعد مقترح حسب الفئة الشائعة للموديل؛ راجعه حسب تجهيز سيارتك.' : 'لم نحدد هذا الموديل بدقة؛ تحقق من عدد المقاعد الفعلي.'}</span>}</label>
     <div className="sm:col-span-2 mt-3 flex items-center gap-3"><span className="grid h-9 w-9 place-items-center rounded-xl bg-blue-50 text-blue-700"><Building2 size={18}/></span><div><h3 className="text-sm font-black text-slate-900">الموقع والأسعار</h3><p className="mt-0.5 text-xs font-medium text-slate-500">أين توجد السيارة وما تكلفة تأجيرها؟</p></div><span className="h-px flex-1 bg-slate-100"/></div>
     <label className="vehicle-form-field text-sm font-bold">المحافظة *<select name="governorate" required className={vehicleFieldClass('governorate')}><option value="">اختر المحافظة</option>{governorates.map(g=><option key={g}>{g}</option>)}</select></label>
-    <label className="vehicle-form-field text-sm font-bold">العنوان التفصيلي *<input name="address" required maxLength={300} className={vehicleFieldClass('address')} placeholder="المنطقة والشارع"/></label>
+    <label className="vehicle-form-field text-sm font-bold">عنوان السيارة *<input name="address" required maxLength={180} readOnly value={vehicleAddress} onClick={event => { if (!vehicleAddress && event.currentTarget.value) setVehicleAddress(event.currentTarget.value); setAddressPickerStep('choice'); setAddressPickerError(''); setAddressPickerOpen(true) }} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setAddressPickerStep('choice'); setAddressPickerOpen(true) } }} className={vehicleFieldClass('address')+' cursor-pointer'} placeholder="اضغط لاختيار المنطقة والمحافظة" aria-haspopup="dialog" aria-expanded={addressPickerOpen}/><span className="mt-1 block text-xs font-medium text-slate-500">يمكنك تحديد موقعك أو كتابة المنطقة والمحافظة يدويًا. لا نحتاج إلى عنوانك التفصيلي.</span></label>
     <label className="vehicle-form-field text-sm font-bold">السعر الشهري بالجنيه *<input name="monthly_price_egp" type="number" required min={0} step="0.01" className={vehicleFieldClass('monthly_price_egp')}/></label>
     <label className="vehicle-form-field text-sm font-bold">السعر السنوي بالجنيه (اختياري)<input name="yearly_price_egp" type="number" min={0} step="0.01" className={vehicleFieldClass('yearly_price_egp')}/></label>
     <div className="sm:col-span-2 mt-3 flex items-center gap-3"><span className="grid h-9 w-9 place-items-center rounded-xl bg-blue-50 text-blue-700"><Wrench size={18}/></span><div><h3 className="text-sm font-black text-slate-900">التجهيزات والصور</h3><p className="mt-0.5 text-xs font-medium text-slate-500">ساعد الشركات على معرفة حالة وتجهيزات سيارتك</p></div><span className="h-px flex-1 bg-slate-100"/></div>
@@ -1082,7 +1090,7 @@ export default function WorkspacePage({ role, employeeView = false }: { role: Ro
     <PlatformLoading fadeOut />
     {role === 'company' && <CompanyPageSidebar active={companyActiveSection} employeeView={employeeView} />}
     <main dir="rtl" className={`mc-workspace-main min-h-screen bg-[#f3f6fb] ${role === 'owner' ? 'mc-owner-workspace-main' : ''} ${role === 'company' ? 'mc-company-workspace-main' : ''}`}>
-    {role === 'supplier' && <aside className="mc-workspace-sidebar"><div className="mc-sidebar-brand"><PlatformBrand compact/><span className="mc-sidebar-tag">مساحة العمل</span></div>{sideNavigation}<div className="mc-sidebar-promo"><CarFront size={27}/><strong>كل خدمات السيارات في مكان واحد</strong><p>إدارة أسهل وفرص تشغيل أكثر مع CarHome.</p><a href="/workspace/catalog">استكشف الكتالوج ←</a></div></aside>}
+    {role === 'supplier' && <aside className="mc-workspace-sidebar"><div className="mc-sidebar-brand"><PlatformBrand compact/><span className="mc-sidebar-tag">مساحة العمل</span></div>{sideNavigation}<div className="mc-sidebar-promo"><CarFront size={27}/><strong>كل خدمات السيارات في مكان واحد</strong><p>إدارة أسهل وفرص تشغيل أكثر مع My Car عربيتي.</p><a href="/workspace/catalog">استكشف الكتالوج ←</a></div></aside>}
     <div className="mc-workspace-content min-w-0">
       {role !== 'owner' && <>
       <header className={`mc-workspace-topbar ${role === 'supplier' ? 'mc-supplier-topbar' : role === 'company' ? 'mc-company-topbar' : ''}`}>
@@ -1101,7 +1109,7 @@ export default function WorkspacePage({ role, employeeView = false }: { role: Ro
 
       </>}
       {reviewStatusNotice}
-      {!isAccountPage && !isVehicleForm && !isRequestForm && isWorkspaceHome && (role === 'owner' || role === 'supplier') && <div className="mb-5"><PromotionalCarousel role={role === 'owner' ? 'individual_owner' : 'fleet_supplier'} /></div>}
+      {!isAccountPage && !isVehicleForm && !isRequestForm && isWorkspaceHome && (role === 'owner' || role === 'supplier') && <div className="mt-8 mb-5"><PromotionalCarousel role={role === 'owner' ? 'individual_owner' : 'fleet_supplier'} /></div>}
       <div className={`mc-workspace-page ${role === 'company' && (isRequestList || isRequestForm) ? 'mc-company-rental-requests-page' : ''}`}>
     {isAccountPage ? <AccountProfilePage role={role} /> : <>{dashboard}{feedback}</>}
     {isAccountPage ? null : isVehicleForm ? vehicleForm : isRequestForm ? requestForm : role === 'company' ? <>{!isWorkspaceHome && !isCompanyVehicles && !isRequestList ? <section className="mc-company-dark-card mt-6 rounded-3xl bg-slate-950 p-7 text-white"><h2 className="text-2xl font-extrabold">إدارة احتياجات تأجير السيارات</h2><p className="mt-3 text-sm leading-7 text-slate-300">أنشئ طلبات التأجير، وتابع الطلبات والعروض، واستعرض السيارات المعتمدة.</p><div className="mt-5 flex flex-wrap gap-3"><a className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-white px-5 font-extrabold text-slate-950" href="/workspace/company/requests/new"><Plus size={18}/> إنشاء طلب</a><a className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-white/30 px-5 font-bold text-white" href="/workspace/company/requests"><ClipboardList size={18}/> طلباتي</a><a className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-white/30 px-5 font-bold text-white" href="/workspace/catalog"><CarFront size={18}/> السيارات المتاحة</a></div></section> : <div className="mt-6 flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-extrabold">{isCompanyVehicles ? 'السيارات المعتمدة المتاحة' : 'طلبات التأجير'}</h2>{isRequestList && <a className={primaryClass} href="/workspace/company/requests/new"><Plus size={17}/> طلب جديد</a>}</div>}
@@ -1256,6 +1264,50 @@ export default function WorkspacePage({ role, employeeView = false }: { role: Ro
           <div className="mt-4 rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm leading-6 text-orange-900"><strong>معلومة مهمة:</strong> الباقة المجانية تتيح حساب مالك الشركة فقط، وإضافة المديرين والموظفين متاحة مع الباقات المدفوعة.</div>
           <a href="/workspace/company/subscriptions" className="mt-5 inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-700 to-sky-600 px-5 py-3.5 text-sm font-black text-white shadow-lg shadow-blue-900/20 transition hover:-translate-y-0.5 hover:shadow-xl">اشترك في باقة الآن <ArrowLeft size={18}/></a>
           <p className="mt-3 text-center text-xs text-slate-400">ستغلق هذه الرسالة تلقائيًا خلال 10 ثوانٍ.</p>
+        </div>
+      </section>
+    </div>}
+    {addressPickerOpen && <div className="fixed inset-0 z-[180] grid place-items-center bg-slate-950/65 p-4 backdrop-blur-sm" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget && !locationLookupLoading) setAddressPickerOpen(false) }}>
+      <section role="dialog" aria-modal="true" aria-labelledby="vehicle-address-title" className="w-full max-w-lg overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl">
+        <div className="bg-gradient-to-l from-[#08284c] via-[#0d477d] to-[#087eae] p-5 text-white sm:p-6"><div className="flex items-center justify-between gap-3"><div><p className="text-xs font-bold text-cyan-100">خصوصية عنوانك أولًا</p><h2 id="vehicle-address-title" className="mt-1 text-xl font-black">حدد موقع السيارة</h2></div><button type="button" onClick={() => setAddressPickerOpen(false)} disabled={locationLookupLoading} className="grid h-9 w-9 place-items-center rounded-full border border-white/25 bg-white/10" aria-label="إغلاق"><X size={18}/></button></div><p className="mt-3 text-sm leading-6 text-blue-100">سنحفظ المنطقة والمحافظة فقط، ولن نحفظ إحداثيات موقعك أو عنوانك الدقيق.</p></div>
+        <div className="space-y-3 p-5 sm:p-6">
+          {addressPickerStep === 'choice' ? <>
+            <button type="button" disabled={locationLookupLoading} onClick={() => {
+              setAddressPickerError('')
+              if (!navigator.geolocation) { setAddressPickerError('ميزة تحديد الموقع غير مدعومة على هذا الجهاز. يمكنك كتابة العنوان يدويًا.'); return }
+              setLocationLookupLoading(true)
+              navigator.geolocation.getCurrentPosition(async position => {
+                try {
+                  const url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=10&accept-language=ar&lat='+encodeURIComponent(String(position.coords.latitude))+'&lon='+encodeURIComponent(String(position.coords.longitude))
+                  const response = await fetch(url, { headers: { Accept: 'application/json' } })
+                  if (!response.ok) throw new Error('تعذر تحديد المنطقة حاليًا.')
+                  const result = await response.json() as { address?: Record<string,string> }
+                  const a = result.address || {}
+                  const area = a.suburb || a.neighbourhood || a.city_district || a.town || a.village || a.city || a.county
+                  const rawGovernorate = a.state || a.region
+                  const aliases: Record<string, string> = { 'Alexandria Governorate': 'الإسكندرية', Alexandria: 'الإسكندرية', 'Cairo Governorate': 'القاهرة', Cairo: 'القاهرة', 'Giza Governorate': 'الجيزة', Giza: 'الجيزة', 'Dakahlia Governorate': 'الدقهلية', 'Red Sea Governorate': 'البحر الأحمر', 'Beheira Governorate': 'البحيرة', 'Faiyum Governorate': 'الفيوم', 'Gharbia Governorate': 'الغربية', 'Ismailia Governorate': 'الإسماعيلية', 'Monufia Governorate': 'المنوفية', 'Minya Governorate': 'المنيا', 'Qalyubia Governorate': 'القليوبية', 'New Valley Governorate': 'الوادي الجديد', 'Suez Governorate': 'السويس', 'Aswan Governorate': 'أسوان', 'Asyut Governorate': 'أسيوط', 'Beni Suef Governorate': 'بني سويف', 'Port Said Governorate': 'بورسعيد', 'Damietta Governorate': 'دمياط', 'Sharqia Governorate': 'الشرقية', 'South Sinai Governorate': 'جنوب سيناء', 'Kafr el-Sheikh Governorate': 'كفر الشيخ', 'Matrouh Governorate': 'مطروح', 'Luxor Governorate': 'الأقصر', 'Qena Governorate': 'قنا', 'North Sinai Governorate': 'شمال سيناء', 'Sohag Governorate': 'سوهاج' }
+                  const governorate = aliases[rawGovernorate] || rawGovernorate
+                  if (!area || !governorate) throw new Error('لم نتمكن من استخراج المنطقة والمحافظة. يمكنك إدخالهما يدويًا.')
+                  const addressInput = document.querySelector<HTMLInputElement>('form input[name="address"]')
+                  const governorateInput = document.querySelector<HTMLSelectElement>('form select[name="governorate"]')
+                  if (addressInput) { addressInput.value = area; addressInput.dispatchEvent(new Event('input', { bubbles: true })) }
+                  if (governorateInput) { const option = Array.from(governorateInput.options).find(item => item.value === governorate || item.textContent?.trim() === governorate); if (option) { governorateInput.value = option.value; governorateInput.dispatchEvent(new Event('change', { bubbles: true })) } }
+                  setVehicleAddress(area); setAddressPickerOpen(false)
+                } catch (caught) { setAddressPickerError(caught instanceof Error ? caught.message : 'تعذر تحديد موقعك. حاول مرة أخرى أو أدخل العنوان يدويًا.') }
+                finally { setLocationLookupLoading(false) }
+              }, error => {
+                setLocationLookupLoading(false)
+                setAddressPickerError(error.code === error.PERMISSION_DENIED ? 'لم تسمح بالوصول إلى الموقع. يمكنك تفعيل الإذن أو كتابة العنوان يدويًا.' : 'تعذر قراءة موقع الجهاز. حاول مرة أخرى أو أدخل العنوان يدويًا.')
+              }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 })
+            }} className="flex min-h-16 w-full items-center gap-3 rounded-2xl border border-blue-200 bg-blue-50 p-4 text-right transition hover:border-blue-400 hover:bg-blue-100 disabled:opacity-60"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-blue-700 text-white"><MapPin size={22}/></span><span className="min-w-0 flex-1"><b className="block text-sm font-black text-blue-950">{locationLookupLoading ? 'جارٍ تحديد المنطقة والمحافظة...' : 'استخدام موقع الجهاز الحالي'}</b><span className="mt-1 block text-xs leading-5 text-blue-800">استخراج المنطقة والمحافظة فقط</span></span>{locationLookupLoading && <RefreshCw className="animate-spin text-blue-700" size={18}/>}</button>
+            <button type="button" onClick={() => { setManualArea(''); setManualGovernorate(''); setAddressPickerStep('manual'); setAddressPickerError('') }} className="flex min-h-16 w-full items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-right transition hover:border-orange-300 hover:bg-orange-50"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-orange-100 text-orange-700"><Pencil size={21}/></span><span><b className="block text-sm font-black text-slate-900">كتابة العنوان يدويًا</b><span className="mt-1 block text-xs text-slate-500">اختر المحافظة واكتب المنطقة بنفسك</span></span></button>
+          </> : <>
+            <label className="block text-sm font-bold text-slate-700">المحافظة *<select value={manualGovernorate} onChange={event => setManualGovernorate(event.target.value)} className={fieldClass}><option value="">اختر المحافظة</option>{governorates.map(g=><option key={g} value={g}>{g}</option>)}</select></label>
+            <label className="block text-sm font-bold text-slate-700">المنطقة *<input value={manualArea} onChange={event => setManualArea(event.target.value)} maxLength={140} className={fieldClass} placeholder="مثال: سموحة، مدينة نصر، الشيخ زايد"/></label>
+            <div className="flex gap-2"><button type="button" onClick={() => setAddressPickerStep('choice')} className="min-h-11 rounded-xl border border-slate-200 px-4 text-sm font-bold text-slate-600">رجوع</button><button type="button" disabled={!manualArea.trim() || !manualGovernorate} onClick={() => { const addressInput = document.querySelector<HTMLInputElement>('form input[name="address"]'); const governorateInput = document.querySelector<HTMLSelectElement>('form select[name="governorate"]'); if (addressInput) { addressInput.value = manualArea.trim(); addressInput.dispatchEvent(new Event('input', { bubbles: true })) } if (governorateInput) { governorateInput.value = manualGovernorate; governorateInput.dispatchEvent(new Event('change', { bubbles: true })) } setVehicleAddress(manualArea.trim()); setAddressPickerOpen(false) }} className="min-h-11 flex-1 rounded-xl bg-orange-500 px-4 text-sm font-black text-white hover:bg-orange-600 disabled:opacity-50">حفظ العنوان</button></div>
+          </>}
+          {addressPickerError && <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs font-semibold leading-6 text-amber-900">{addressPickerError}</p>}
+          <p className="rounded-xl bg-slate-50 p-3 text-[11px] leading-5 text-slate-500">عند اختيار الموقع الحالي، تُرسل الإحداثيات مؤقتًا إلى خدمة خرائط OpenStreetMap لتحويلها إلى اسم المنطقة والمحافظة فقط، ولا تُحفظ الإحداثيات داخل بيانات السيارة.</p>
         </div>
       </section>
     </div>}

@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 
 type Brand = { platform_name: string; tagline: string; logo_url: string | null }
-const fallback: Brand = { platform_name: 'My Car عربيتي', tagline: 'المنصة الأولى لتسويق السيارات للشركات في مصر', logo_url: 'https://bxmfykzckjoecvpoqlag.supabase.co/storage/v1/object/public/platform-assets/branding/logo-1792916619080.png' }
+const fallbackLogoUrl = 'https://bxmfykzckjoecvpoqlag.supabase.co/storage/v1/object/public/platform-assets/branding/logo-1792916619080.png'
+const fallback: Brand = { platform_name: 'My Car عربيتي', tagline: 'المنصة الأولى لتسويق السيارات للشركات في مصر', logo_url: fallbackLogoUrl }
 
 export default function PlatformBrand({ compact = false }: { compact?: boolean }) {
   const [brand, setBrand] = useState<Brand>(fallback)
@@ -17,13 +18,13 @@ export default function PlatformBrand({ compact = false }: { compact?: boolean }
     window.addEventListener('platform-settings-updated', load)
     return () => { active = false; window.removeEventListener('platform-settings-updated', load) }
   }, [])
-  const wordmark = <span className="inline-flex flex-wrap items-baseline gap-x-2" dir="ltr"><span className="font-black tracking-tight text-[#123456]">My Car</span><span dir="rtl" className="font-black tracking-tight text-cyan-600">عربيتي</span></span>
+  const wordmark = <span className="inline-flex flex-wrap items-baseline gap-x-2" dir="ltr"><span className="font-black tracking-tight text-[#063b78]">My Car</span><span dir="rtl" className="font-black tracking-tight text-[#f97316]">عربيتي</span></span>
   if (compact) return <span className="inline-flex items-center gap-2 text-sm">
-    <img src={brand.logo_url || fallback.logo_url || ''} alt="" className="h-7 w-7 rounded object-contain" onError={event => { event.currentTarget.style.display = 'none' }}/>
+    <img src={brand.logo_url || fallbackLogoUrl} alt="My Car عربيتي" className="h-7 w-7 rounded object-contain" onError={event => { const image = event.currentTarget; if (image.src !== fallbackLogoUrl) image.src = fallbackLogoUrl; else image.style.display = 'none' }}/>
     {wordmark}
   </span>
   return <span className="inline-flex items-center gap-3">
-    <img src={brand.logo_url || fallback.logo_url || ''} alt={brand.platform_name} className="h-11 w-11 rounded-lg object-contain" onError={event => { event.currentTarget.style.display = 'none' }}/>
+    <img src={brand.logo_url || fallbackLogoUrl} alt={brand.platform_name} className="h-11 w-11 rounded-lg object-contain" onError={event => { event.currentTarget.style.display = 'none' }}/>
     <span><span className="block text-lg leading-tight">{wordmark}</span><span className="mt-1 block text-xs font-medium text-slate-500">{brand.tagline}</span></span>
   </span>
 }

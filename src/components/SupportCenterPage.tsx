@@ -206,7 +206,7 @@ export default function SupportCenterPage({ admin = false, supportPhone = null, 
 
   return <>{admin && <AdminPageNavigation/>}<main dir="rtl" className="min-h-screen bg-[#f3f7fc] px-3 py-4 text-slate-900 sm:px-6 lg:px-8">
     <div className="mx-auto max-w-[1440px]">
-      <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+      <header className="mc-unified-platform-header mc-admin-workspace-header flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
         <div className="flex items-center gap-3"><PlatformBrand/><span className="hidden rounded-full bg-blue-50 px-3 py-2 text-xs font-extrabold text-blue-800 sm:inline-flex"><Headset size={15} className="ml-2"/> {admin ? 'إدارة الدعم الفني' : 'مركز الدعم الفني'}</span></div>
         <div className="flex items-center gap-2"><a href={admin ? '/workspace/admin' : '/workspace'} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 px-3 text-sm font-bold text-slate-700 hover:bg-slate-50"><ArrowRight size={16}/> العودة</a><AccountNotifications/></div>
       </header>

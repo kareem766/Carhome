@@ -1,0 +1,993 @@
+/* Premium shared workspace chrome: deep navy, warm orange accent, and glass depth.
+   Scoped to authenticated platform headers/navigation; the public homepage is untouched. */
+:root {
+  --mc-chrome-navy: #071a30;
+  --mc-chrome-navy-2: #102d4c;
+  --mc-chrome-orange: #ffad24;
+  --mc-chrome-cyan: #67d9ef;
+}
+.mc-unified-platform-header,
+.mc-owner-persistent-bar,
+.mc-platform-topbar,
+.mc-supplier-topbar,
+.mc-workspace-topbar.mc-company-topbar {
+  color: #f8fbff !important;
+  background: linear-gradient(112deg, #06172b 0%, #0b2541 52%, #123b5c 100%) !important;
+  border: 0 !important;
+  border-top: 2px solid var(--mc-chrome-orange) !important;
+  border-bottom: 1px solid rgba(120, 190, 226, .32) !important;
+  box-shadow: 0 12px 30px rgba(3, 15, 29, .22), inset 0 1px 0 rgba(255,255,255,.06) !important;
+  backdrop-filter: blur(18px);
+}
+.mc-unified-platform-header::after,
+.mc-owner-persistent-bar::after,
+.mc-platform-topbar::after {
+  content: "";
+  position: absolute;
+  inset-inline: 4%;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,173,36,.75), rgba(103,217,239,.55), transparent);
+  pointer-events: none;
+}
+.mc-unified-platform-header,
+.mc-owner-persistent-bar,
+.mc-platform-topbar { position: sticky; }
+.mc-unified-platform-header :is(a, strong, b, small, span),
+.mc-owner-persistent-bar :is(a, strong, b, small, span),
+.mc-platform-topbar :is(a, strong, b, small, span),
+.mc-supplier-topbar :is(a, strong, b, small, span),
+.mc-workspace-topbar.mc-company-topbar :is(a, strong, b, small, span) {
+  color: #f4f8ff !important;
+}
+.mc-unified-platform-header :is(small, p),
+.mc-owner-persistent-bar small,
+.mc-platform-topbar small,
+.mc-supplier-topbar small {
+  color: #b8cbe0 !important;
+}
+.mc-unified-platform-header .mc-platform-page-nav,
+.mc-platform-page-nav,
+.mc-owner-main-links {
+  background: linear-gradient(180deg, #102b49 0%, #0a2038 100%) !important;
+  border-color: rgba(120,190,226,.22) !important;
+}
+.mc-platform-page-nav::before {
+  background: rgba(255,255,255,.08) !important;
+  border-color: rgba(255,255,255,.18) !important;
+  color: #c8d9eb !important;
+  box-shadow: none !important;
+}
+.mc-platform-page-nav a,
+.mc-owner-main-link,
+.mc-supplier-navigation-link,
+.mc-employee-nav-cta {
+  min-height: 44px;
+  color: #d7e5f4 !important;
+  background: rgba(255,255,255,.055) !important;
+  border: 1px solid rgba(164,196,225,.2) !important;
+  border-radius: 12px !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.04) !important;
+}
+.mc-platform-page-nav a:hover,
+.mc-owner-main-link:hover,
+.mc-supplier-navigation-link:hover,
+.mc-employee-nav-cta:hover {
+  color: #fff !important;
+  background: rgba(255,255,255,.13) !important;
+  border-color: rgba(255,173,36,.55) !important;
+}
+.mc-platform-page-nav a.is-active,
+.mc-owner-main-link.is-active,
+.mc-owner-main-link[aria-current="page"],
+.mc-supplier-navigation-link.is-active,
+.mc-platform-page-nav a[aria-current="page"] {
+  color: #10243a !important;
+  background: linear-gradient(135deg, #ffd16b 0%, #ffad24 100%) !important;
+  border-color: #ffd16b !important;
+  box-shadow: 0 5px 16px rgba(255,173,36,.22), inset 0 1px 0 rgba(255,255,255,.5) !important;
+}
+.mc-owner-bar-brand,
+.mc-platform-brand { color: #fff !important; }
+.mc-owner-bar-mark {
+  border-color: rgba(255,190,80,.72) !important;
+  background: linear-gradient(145deg,#173b5b,#071a30) !important;
+  color: #ffd16b !important;
+  box-shadow: 0 0 18px rgba(255,173,36,.16) !important;
+}
+.mc-platform-brand img {
+  border-color: rgba(255,190,80,.5) !important;
+  background: #fff !important;
+}
+.mc-platform-brand strong b,
+.mc-unified-platform-header .text-cyan-300 {
+  color: #ffbd4a !important;
+}
+.mc-platform-header-actions > :is(button,a),
+.mc-owner-bar-action,
+.mc-supplier-topbar .mc-top-icon,
+.mc-workspace-topbar.mc-company-topbar .mc-company-top-action {
+  color: #f4f8ff !important;
+  background: rgba(255,255,255,.09) !important;
+  border: 1px solid rgba(183,207,231,.28) !important;
+  box-shadow: none !important;
+}
+.mc-platform-header-actions > :is(button,a):hover,
+.mc-owner-bar-action:hover,
+.mc-supplier-topbar .mc-top-icon:hover,
+.mc-workspace-topbar.mc-company-topbar .mc-company-top-action:hover {
+  color: #10243a !important;
+  background: #ffbd4a !important;
+  border-color: #ffbd4a !important;
+}
+.mc-unified-platform-header .relative > button,
+.mc-platform-header-actions > div > button {
+  border-color: rgba(255,190,80,.5) !important;
+}
+@media (max-width: 760px) {
+  .mc-unified-platform-header,
+  .mc-owner-persistent-bar,
+  .mc-platform-topbar,
+  .mc-supplier-topbar,
+  .mc-workspace-topbar.mc-company-topbar {
+    box-shadow: 0 9px 24px rgba(3,15,29,.2) !important;
+  }
+  .mc-platform-page-nav { padding-inline: .55rem !important; }
+}
+
+/* Fresh preview build trigger — no visual or functional change. */
+
+
+/* Preview rebuild request: refresh Vercel deployment for this branch. */
+
+
+/* Payment-page signature artwork: visible orange orbital rings and layered light
+   applied to authenticated workspace headers only (never the public homepage). */
+.mc-unified-platform-header,
+header.mc-owner-persistent-bar,
+header.mc-platform-topbar,
+header.mc-supplier-topbar,
+header.mc-workspace-topbar.mc-company-topbar {
+  position: relative !important;
+  isolation: isolate !important;
+  overflow: hidden !important;
+  background-color: #06264a !important;
+  background-image:
+    radial-gradient(ellipse at 92% 120%, rgba(255,151,35,.22) 0, rgba(255,151,35,.08) 23%, transparent 48%),
+    radial-gradient(ellipse at 8% 115%, rgba(28,116,203,.32) 0, transparent 42%),
+    linear-gradient(112deg, #002653 0%, #063b78 52%, #001e49 100%) !important;
+  border-top: 0 !important;
+  border-bottom: 2px solid rgba(255,151,35,.92) !important;
+  box-shadow: 0 14px 34px rgba(0,20,48,.30), inset 0 -1px 0 rgba(255,255,255,.12) !important;
+}
+.mc-unified-platform-header::before,
+header.mc-owner-persistent-bar::before,
+header.mc-platform-topbar::before,
+header.mc-supplier-topbar::before,
+header.mc-workspace-topbar.mc-company-topbar::before {
+  content: "" !important;
+  position: absolute !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  left: -76px !important;
+  right: auto !important;
+  top: -112px !important;
+  width: 250px !important;
+  height: 250px !important;
+  border: 10px solid rgba(249,115,22,.96) !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  box-shadow:
+    0 0 0 12px rgba(249,115,22,.10),
+    0 0 34px rgba(249,115,22,.26),
+    inset 0 0 28px rgba(249,115,22,.10) !important;
+  transform: none !important;
+  opacity: .95 !important;
+}
+.mc-unified-platform-header::after,
+header.mc-owner-persistent-bar::after,
+header.mc-platform-topbar::after,
+header.mc-supplier-topbar::after,
+header.mc-workspace-topbar.mc-company-topbar::after {
+  content: "" !important;
+  position: absolute !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  left: 7% !important;
+  right: 7% !important;
+  bottom: 0 !important;
+  top: auto !important;
+  height: 3px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(90deg, transparent, #f97316 18%, #ffb547 48%, rgba(103,217,239,.85) 78%, transparent) !important;
+  box-shadow: 0 0 16px rgba(249,115,22,.42) !important;
+}
+.mc-unified-platform-header > *,
+header.mc-owner-persistent-bar > *,
+header.mc-platform-topbar > *,
+header.mc-supplier-topbar > *,
+header.mc-workspace-topbar.mc-company-topbar > * {
+  position: relative;
+  z-index: 1;
+}
+@media (max-width: 760px) {
+  .mc-unified-platform-header::before,
+  header.mc-owner-persistent-bar::before,
+  header.mc-platform-topbar::before,
+  header.mc-supplier-topbar::before,
+  header.mc-workspace-topbar.mc-company-topbar::before {
+    left: -112px !important;
+    top: -132px !important;
+    width: 230px !important;
+    height: 230px !important;
+    border-width: 9px !important;
+  }
+}
+
+
+/* Navigation hierarchy: make the page switcher unmistakable and visually distinct. */
+.mc-platform-page-nav,
+.mc-owner-main-links,
+.mc-platform-page-nav.mc-platform-page-nav--employee {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: .55rem !important;
+  margin-top: .8rem !important;
+  padding: .7rem .8rem !important;
+  border: 1px solid rgba(143,190,225,.28) !important;
+  border-radius: 16px !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 8px 22px rgba(0,14,36,.16) !important;
+}
+.mc-platform-page-nav::before,
+.mc-owner-main-links::before {
+  content: "التنقل بين صفحات حسابك";
+  display: inline-flex;
+  flex: 0 0 100%;
+  align-items: center;
+  width: fit-content;
+  min-height: 25px;
+  padding: .18rem .65rem;
+  border: 1px solid rgba(255,173,36,.35) !important;
+  border-radius: 999px;
+  background: rgba(255,173,36,.12) !important;
+  color: #ffd58a !important;
+  font-size: .68rem;
+  font-weight: 900;
+  letter-spacing: .01em;
+}
+.mc-platform-page-nav a,
+.mc-owner-main-link,
+.mc-supplier-navigation-link,
+.mc-employee-nav-cta {
+  min-height: 42px !important;
+  padding: .58rem .9rem !important;
+  border-radius: 11px !important;
+  font-size: .82rem !important;
+  font-weight: 850 !important;
+  white-space: nowrap;
+  transition: transform .18s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease !important;
+}
+.mc-platform-page-nav a:hover,
+.mc-owner-main-link:hover,
+.mc-supplier-navigation-link:hover,
+.mc-employee-nav-cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 16px rgba(0,0,0,.16) !important;
+}
+.mc-platform-page-nav a.is-active,
+.mc-owner-main-link.is-active,
+.mc-owner-main-link[aria-current="page"],
+.mc-supplier-navigation-link.is-active,
+.mc-platform-page-nav a[aria-current="page"] {
+  box-shadow: 0 6px 16px rgba(255,173,36,.25), inset 0 1px 0 rgba(255,255,255,.58) !important;
+}
+.mc-platform-page-nav--employee::before { content: "التنقل بين صفحات حساب الموظف"; }
+.mc-platform-promo-banner,
+.mc-promo-banner,
+.mc-platform-homepage-banner,
+.mc-workspace-promo-banner,
+[data-platform-promo-banner="true"] {
+  margin-top: 1.25rem !important;
+}
+.mc-platform-promo-banner:first-child,
+.mc-promo-banner:first-child,
+.mc-platform-homepage-banner:first-child,
+.mc-workspace-promo-banner:first-child {
+  margin-top: 1.25rem !important;
+}
+@media (max-width: 640px) {
+  .mc-platform-page-nav,
+  .mc-owner-main-links,
+  .mc-platform-page-nav.mc-platform-page-nav--employee {
+    gap: .42rem !important;
+    margin-top: .7rem !important;
+    padding: .6rem !important;
+  }
+  .mc-platform-page-nav a,
+  .mc-owner-main-link,
+  .mc-supplier-navigation-link,
+  .mc-employee-nav-cta {
+    min-height: 40px !important;
+    padding: .52rem .72rem !important;
+    font-size: .76rem !important;
+  }
+}
+
+/* Compact legal/support links: one tidy, responsive row. */
+.mc-global-platform-footer nav {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: .45rem !important;
+}
+.mc-global-platform-footer nav a {
+  min-height: 32px !important;
+  padding: .35rem .7rem !important;
+  gap: .35rem !important;
+  border-radius: 9px !important;
+  font-size: .72rem !important;
+  line-height: 1.2 !important;
+  white-space: nowrap;
+}
+.mc-global-platform-footer nav a svg {
+  width: 13px !important;
+  height: 13px !important;
+}
+
+
+/* Keep every workspace page-navigation item fully visible on every route and viewport.
+   Override narrow/overflowing page wrappers without changing the public homepage. */
+.mc-platform-page-nav,
+.mc-owner-main-links,
+.mc-company-mobile-nav,
+.mc-company-mobile-more-menu {
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-content: flex-start !important;
+  align-items: center !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+  white-space: normal !important;
+}
+.mc-platform-page-nav,
+.mc-owner-main-links {
+  position: relative !important;
+  z-index: 2 !important;
+  padding-block: .8rem !important;
+  row-gap: .55rem !important;
+}
+.mc-platform-page-nav > a,
+.mc-owner-main-links > a,
+.mc-company-mobile-nav > a,
+.mc-company-mobile-more > summary,
+.mc-company-mobile-more-menu > a {
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  flex: 0 1 auto !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: max-content !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 40px !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  line-height: 1.45 !important;
+  text-align: center !important;
+  overflow-wrap: anywhere !important;
+}
+.mc-platform-page-nav::before,
+.mc-owner-main-links::before {
+  position: static !important;
+  flex: 0 0 100% !important;
+  width: fit-content !important;
+  max-width: 100% !important;
+  white-space: normal !important;
+}
+.mc-unified-platform-header,
+header.mc-owner-persistent-bar,
+header.mc-platform-topbar,
+header.mc-supplier-topbar,
+header.mc-workspace-topbar.mc-company-topbar {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+.mc-unified-platform-header > div,
+header.mc-owner-persistent-bar > div,
+header.mc-platform-topbar > div,
+header.mc-supplier-topbar > div,
+header.mc-workspace-topbar.mc-company-topbar > div {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+.mc-workspace-content,
+.mc-workspace-main,
+.mc-workspace-page {
+  min-width: 0 !important;
+}
+.mc-company-mobile-nav {
+  gap: .45rem !important;
+  padding: .65rem !important;
+}
+.mc-company-mobile-more {
+  position: relative !important;
+  flex: 0 1 auto !important;
+  min-width: max-content !important;
+}
+.mc-company-mobile-more-menu {
+  position: static !important;
+}
+@media (max-width: 760px) {
+  .mc-platform-page-nav,
+  .mc-owner-main-links,
+  .mc-company-mobile-nav {
+    gap: .4rem !important;
+    padding: .65rem !important;
+  }
+  .mc-platform-page-nav > a,
+  .mc-owner-main-links > a,
+  .mc-company-mobile-nav > a,
+  .mc-company-mobile-more > summary,
+  .mc-company-mobile-more-menu > a {
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+    padding: .48rem .62rem !important;
+    font-size: .74rem !important;
+  }
+}
+
+
+/* Restore the original single-row page switcher; polish the tabs, not a container card. */
+.mc-platform-page-nav,
+.mc-owner-main-links,
+.mc-company-mobile-nav {
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: .5rem !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin-top: .65rem !important;
+  padding: .25rem 0 .55rem !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  white-space: nowrap !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  scrollbar-width: none !important;
+  -webkit-overflow-scrolling: touch;
+}
+.mc-platform-page-nav::-webkit-scrollbar,
+.mc-owner-main-links::-webkit-scrollbar,
+.mc-company-mobile-nav::-webkit-scrollbar {
+  display: none !important;
+}
+.mc-platform-page-nav::before,
+.mc-owner-main-links::before {
+  content: none !important;
+  display: none !important;
+}
+.mc-platform-page-nav > a,
+.mc-owner-main-links > a,
+.mc-company-mobile-nav > a,
+.mc-company-mobile-more > summary {
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  flex: 0 0 auto !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: max-content !important;
+  max-width: none !important;
+  min-height: 42px !important;
+  padding: .58rem .95rem !important;
+  white-space: nowrap !important;
+  overflow: visible !important;
+  border-radius: 999px !important;
+  font-size: .8rem !important;
+  font-weight: 850 !important;
+  line-height: 1.2 !important;
+}
+.mc-platform-page-nav > a:hover,
+.mc-owner-main-links > a:hover,
+.mc-company-mobile-nav > a:hover {
+  transform: translateY(-1px);
+}
+@media (max-width: 760px) {
+  .mc-platform-page-nav,
+  .mc-owner-main-links,
+  .mc-company-mobile-nav {
+    gap: .42rem !important;
+    padding-block: .2rem .5rem !important;
+  }
+  .mc-platform-page-nav > a,
+  .mc-owner-main-links > a,
+  .mc-company-mobile-nav > a,
+  .mc-company-mobile-more > summary {
+    min-height: 40px !important;
+    padding: .52rem .78rem !important;
+    font-size: .76rem !important;
+  }
+}
+
+
+/* Apply the approved premium navigation-strip treatment consistently to company
+   and company-employee navigation without changing its existing tab layout. */
+.mc-company-mobile-nav {
+  color: #f8fafc !important;
+  background: linear-gradient(180deg, #0b2b49 0%, #071c33 100%) !important;
+  border-top: 1px solid rgba(245,166,35,.28) !important;
+  border-bottom: 1px solid rgba(245,166,35,.32) !important;
+  box-shadow: 0 8px 22px rgba(4,19,38,.12) !important;
+}
+.mc-company-mobile-nav .mc-company-mobile-link,
+.mc-company-mobile-nav .mc-company-mobile-more > summary {
+  color: #f8fbff !important;
+  background: rgba(255,255,255,.12) !important;
+  border: 1px solid rgba(255,255,255,.25) !important;
+  font-weight: 900 !important;
+}
+.mc-company-mobile-nav .mc-company-mobile-link:hover,
+.mc-company-mobile-nav .mc-company-mobile-more > summary:hover {
+  color: #fff !important;
+  background: rgba(255,255,255,.22) !important;
+  border-color: rgba(255,190,75,.85) !important;
+}
+.mc-company-mobile-nav .mc-company-mobile-link.is-active,
+.mc-company-mobile-nav .mc-company-mobile-link[aria-current="page"] {
+  color: #172b42 !important;
+  -webkit-text-fill-color: #172b42 !important;
+  background: linear-gradient(135deg,#ffd477 0%,#f5a623 100%) !important;
+  border-color: #ffe1a3 !important;
+  box-shadow: inset 0 -2px 0 rgba(111,65,0,.18), 0 4px 12px rgba(0,0,0,.18) !important;
+}
+.mc-company-mobile-nav .mc-company-mobile-link.is-active svg,
+.mc-company-mobile-nav .mc-company-mobile-link[aria-current="page"] svg {
+  color: #172b42 !important;
+}
+.mc-company-mobile-more-menu {
+  color: #f8fafc !important;
+  background: #071c33 !important;
+  border: 1px solid rgba(245,166,35,.35) !important;
+  box-shadow: 0 14px 34px rgba(0,0,0,.28) !important;
+}
+.mc-company-mobile-more-menu .mc-company-mobile-link {
+  background: rgba(255,255,255,.08) !important;
+}
+.mc-sidebar-nav .mc-sidebar-link.is-active {
+  color: #172b42 !important;
+  background: linear-gradient(135deg,#ffd477 0%,#f5a623 100%) !important;
+  border-color: #ffe1a3 !important;
+}
+@media (max-width: 760px) {
+  .mc-company-mobile-nav {
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .mc-company-mobile-nav .mc-company-mobile-link,
+  .mc-company-mobile-nav .mc-company-mobile-more > summary {
+    min-height: 44px !important;
+    font-weight: 900 !important;
+  }
+}
+
+
+/* Admin account: preserve the existing sidebar navigation and align its active
+   state and accents with the same approved navy-and-orange navigation identity. */
+.mc-admin-sidebar {
+  color: #f8fafc !important;
+  background: linear-gradient(180deg,#0b2b49 0%,#071c33 100%) !important;
+  border-color: rgba(245,166,35,.38) !important;
+  box-shadow: 0 10px 30px rgba(4,19,38,.24) !important;
+}
+.mc-admin-sidebar .mc-admin-sidebar-inner a {
+  color: #eaf2fb !important;
+  border: 1px solid transparent !important;
+}
+.mc-admin-sidebar .mc-admin-sidebar-inner a:hover {
+  color: #fff !important;
+  background: rgba(255,255,255,.12) !important;
+  border-color: rgba(255,190,75,.55) !important;
+}
+.mc-admin-sidebar .mc-admin-sidebar-inner a[aria-current="page"] {
+  color: #172b42 !important;
+  -webkit-text-fill-color: #172b42 !important;
+  background: linear-gradient(135deg,#ffd477 0%,#f5a623 100%) !important;
+  border-color: #ffe1a3 !important;
+  box-shadow: inset 0 -2px 0 rgba(111,65,0,.18),0 4px 12px rgba(0,0,0,.18) !important;
+}
+.mc-admin-sidebar .mc-admin-sidebar-inner a[aria-current="page"] svg {
+  color: #172b42 !important;
+}
+.mc-admin-sidebar .mc-admin-sidebar-inner section > p {
+  color: #ffd477 !important;
+}
+.mc-admin-sidebar .mc-admin-mobile-toggle {
+  color: #fff !important;
+  border-color: rgba(255,190,75,.55) !important;
+  background: rgba(255,255,255,.08) !important;
+}
+
+
+/* Admin workspace topbars use the same approved owner-account premium chrome.
+   Keep the existing admin navigation/sidebar and all admin page actions intact. */
+.mc-admin-workspace-header {
+  position: relative !important;
+  isolation: isolate !important;
+  overflow: hidden !important;
+  min-width: 0;
+  color: #f8fbff !important;
+  background-color: #06264a !important;
+  background-image:
+    radial-gradient(ellipse at 92% 120%, rgba(255,151,35,.22) 0, rgba(255,151,35,.08) 23%, transparent 48%),
+    radial-gradient(ellipse at 8% 115%, rgba(28,116,203,.32) 0, transparent 42%),
+    linear-gradient(112deg, #002653 0%, #063b78 52%, #001e49 100%) !important;
+  border: 0 !important;
+  border-bottom: 2px solid rgba(255,151,35,.92) !important;
+  box-shadow: 0 14px 34px rgba(0,20,48,.30), inset 0 -1px 0 rgba(255,255,255,.12) !important;
+}
+.mc-admin-workspace-header::before {
+  content: "" !important;
+  position: absolute !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  left: -76px !important;
+  top: -112px !important;
+  width: 250px !important;
+  height: 250px !important;
+  border: 10px solid rgba(249,115,22,.96) !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  box-shadow: 0 0 0 12px rgba(249,115,22,.10), 0 0 34px rgba(249,115,22,.26), inset 0 0 28px rgba(249,115,22,.10) !important;
+  opacity: .95 !important;
+}
+.mc-admin-workspace-header::after {
+  content: "" !important;
+  position: absolute !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  left: 7% !important;
+  right: 7% !important;
+  bottom: 0 !important;
+  height: 3px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(90deg, transparent, #f97316 18%, #ffb547 48%, rgba(103,217,239,.85) 78%, transparent) !important;
+  box-shadow: 0 0 16px rgba(249,115,22,.42) !important;
+}
+.mc-admin-workspace-header > * {
+  position: relative;
+  z-index: 1;
+}
+.mc-admin-workspace-header :is(h1,h2,p,.text-slate-500,.text-slate-600,.text-slate-900,.text-slate-950) {
+  color: #f4f8ff !important;
+}
+.mc-admin-workspace-header :is(a,button) {
+  color: #f4f8ff !important;
+  border-color: rgba(183,207,231,.34) !important;
+  background: rgba(255,255,255,.09) !important;
+}
+.mc-admin-workspace-header :is(a,button):hover {
+  color: #10243a !important;
+  border-color: #ffbd4a !important;
+  background: #ffbd4a !important;
+}
+@media (max-width: 760px) {
+  .mc-admin-workspace-header::before {
+    left: -112px !important;
+    top: -132px !important;
+    width: 230px !important;
+    height: 230px !important;
+    border-width: 9px !important;
+  }
+}
+
+
+/* Remove the unintended top gap above authenticated workspace chrome.
+   Keep the public homepage untouched and pin all workspace headers to the viewport top. */
+body:has(.mc-unified-platform-header),
+body:has(.mc-admin-workspace-header) {
+  padding-top: 0 !important;
+}
+.mc-unified-platform-header,
+header.mc-owner-persistent-bar,
+header.mc-platform-topbar,
+header.mc-supplier-topbar,
+header.mc-workspace-topbar.mc-company-topbar,
+.mc-admin-workspace-header {
+  top: 0 !important;
+  margin-block-start: 0 !important;
+}
+.mc-supplier-sticky-chrome {
+  top: 0 !important;
+  margin-block-start: 0 !important;
+  padding-block-start: 0 !important;
+}
+
+
+/* Keep authenticated navigation behind the full-screen loading veil.
+   The original header remains mounted in its normal position and is revealed
+   automatically when the loader disappears. */
+.mc-unified-platform-header,
+header.mc-owner-persistent-bar,
+header.mc-platform-topbar,
+header.mc-supplier-topbar,
+.mc-admin-workspace-header {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 9980 !important;
+}
+
+/* Fresh preview build trigger — no visual or functional change. */
+
+
+/* My Car unified brand tokens: blue follows the saved platform primary color,
+   while orange is reserved for primary actions and subtle card ornamentation. */
+:root {
+  --mc-brand-blue: var(--platform-primary, #063b78);
+  --mc-brand-blue-deep: #002653;
+  --mc-brand-orange: #f97316;
+  --mc-brand-orange-light: #ffbd4a;
+}
+
+/* The authenticated header and all blue action surfaces share one exact blue token. */
+.mc-unified-platform-header,
+header.mc-owner-persistent-bar,
+header.mc-platform-topbar,
+header.mc-supplier-topbar,
+header.mc-workspace-topbar.mc-company-topbar,
+.mc-admin-workspace-header {
+  background-image:
+    radial-gradient(ellipse at 92% 120%, rgba(255,151,35,.22) 0, rgba(255,151,35,.08) 23%, transparent 48%),
+    radial-gradient(ellipse at 8% 115%, rgba(28,116,203,.32) 0, transparent 42%),
+    linear-gradient(112deg, #002653 0%, var(--mc-brand-blue) 52%, #001e49 100%) !important;
+}
+
+
+/* Dark navy card variants receive the same premium treatment, scoped strictly
+   to authenticated workspace pages so the public homepage remains unchanged. */
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="bg-[#102b47]"][class*="rounded-"],
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="from-[#102b47]"][class*="rounded-"],
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="bg-[#071d3d]"][class*="rounded-"],
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="from-[#071d3d]"][class*="rounded-"],
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="bg-[#102b47]"][class*="rounded-"],
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="from-[#102b47]"][class*="rounded-"],
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="bg-[#071d3d]"][class*="rounded-"],
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="from-[#071d3d]"][class*="rounded-"] {
+  background-color: var(--mc-brand-blue) !important;
+  background-image: radial-gradient(circle at 100% 0%,rgba(249,115,22,.18),transparent 38%),linear-gradient(135deg,var(--mc-brand-blue) 0%,#002653 100%) !important;
+  border-color: rgba(249,115,22,.34) !important;
+  box-shadow: 0 12px 30px rgba(0,24,58,.18),inset 0 1px 0 rgba(255,255,255,.10) !important;
+}
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="bg-[#102b47]"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="from-[#102b47]"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="bg-[#071d3d]"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="from-[#071d3d]"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="bg-[#102b47]"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="from-[#102b47]"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="bg-[#071d3d]"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="from-[#071d3d]"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800) {
+  color: #f8fbff !important;
+  -webkit-text-fill-color: #f8fbff !important;
+}
+
+/* Loading headers stay above the full-screen loading veil and remain in normal flow. */
+.mc-loading-workspace-header {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 10001 !important;
+  width: 100%;
+}
+
+
+/* Keep solid blue utility surfaces aligned with the brand only inside workspaces. */
+body:has(.mc-unified-platform-header) .bg-blue-500,
+body:has(.mc-unified-platform-header) .bg-blue-600,
+body:has(.mc-unified-platform-header) .bg-blue-900,
+body:has(.mc-admin-workspace-header) .bg-blue-500,
+body:has(.mc-admin-workspace-header) .bg-blue-600,
+body:has(.mc-admin-workspace-header) .bg-blue-900 {
+  background-color: var(--mc-brand-blue) !important;
+}
+body:has(.mc-unified-platform-header) .text-blue-600,
+body:has(.mc-unified-platform-header) .text-blue-700,
+body:has(.mc-unified-platform-header) .text-blue-800,
+body:has(.mc-admin-workspace-header) .text-blue-600,
+body:has(.mc-admin-workspace-header) .text-blue-700,
+body:has(.mc-admin-workspace-header) .text-blue-800 {
+  color: var(--mc-brand-blue) !important;
+}
+body:has(.mc-unified-platform-header) .border-blue-500,
+body:has(.mc-unified-platform-header) .border-blue-600,
+body:has(.mc-unified-platform-header) .border-blue-700,
+body:has(.mc-unified-platform-header) .border-blue-800,
+body:has(.mc-admin-workspace-header) .border-blue-500,
+body:has(.mc-admin-workspace-header) .border-blue-600,
+body:has(.mc-admin-workspace-header) .border-blue-700,
+body:has(.mc-admin-workspace-header) .border-blue-800 {
+  border-color: var(--mc-brand-blue) !important;
+}
+
+/* Extended authenticated-workspace coverage; avoid public landing page and pale blue utility surfaces. */
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="bg-blue-600"][class*="rounded-"],
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="bg-blue-700"][class*="rounded-"],
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="bg-blue-800"][class*="rounded-"],
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="bg-blue-900"][class*="rounded-"],
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="bg-indigo-600"][class*="rounded-"],
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="bg-indigo-700"][class*="rounded-"],
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="bg-indigo-800"][class*="rounded-"],
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="bg-indigo-900"][class*="rounded-"],
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="bg-sky-600"][class*="rounded-"],
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="bg-sky-700"][class*="rounded-"],
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="bg-sky-800"][class*="rounded-"],
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="bg-sky-900"][class*="rounded-"],
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="from-blue-600"][class*="rounded-"],
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="from-blue-700"][class*="rounded-"],
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="from-blue-800"][class*="rounded-"],
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="from-indigo-600"][class*="rounded-"],
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="from-indigo-700"][class*="rounded-"],
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="from-indigo-800"][class*="rounded-"],
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="bg-blue-600"][class*="rounded-"],
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="bg-blue-700"][class*="rounded-"],
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="bg-blue-800"][class*="rounded-"],
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="bg-blue-900"][class*="rounded-"],
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="bg-indigo-600"][class*="rounded-"],
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="bg-indigo-700"][class*="rounded-"],
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="bg-indigo-800"][class*="rounded-"],
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="bg-indigo-900"][class*="rounded-"],
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="bg-sky-600"][class*="rounded-"],
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="bg-sky-700"][class*="rounded-"],
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="bg-sky-800"][class*="rounded-"],
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="bg-sky-900"][class*="rounded-"],
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="from-blue-600"][class*="rounded-"],
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="from-blue-700"][class*="rounded-"],
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="from-blue-800"][class*="rounded-"],
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="from-indigo-600"][class*="rounded-"],
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="from-indigo-700"][class*="rounded-"],
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="from-indigo-800"][class*="rounded-"] {
+  background-color: var(--mc-brand-blue) !important;
+  background-image: radial-gradient(circle at 100% 0%,rgba(249,115,22,.18),transparent 38%),linear-gradient(135deg,var(--mc-brand-blue) 0%,#002653 100%) !important;
+  border-color: rgba(249,115,22,.34) !important;
+  box-shadow: 0 12px 30px rgba(0,24,58,.18),inset 0 1px 0 rgba(255,255,255,.10) !important;
+}
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="bg-blue-600"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="bg-blue-700"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="bg-blue-800"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="bg-blue-900"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="bg-indigo-600"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="bg-indigo-700"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="bg-indigo-800"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="bg-indigo-900"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="bg-sky-600"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="bg-sky-700"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="bg-sky-800"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="bg-sky-900"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="from-blue-600"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="from-blue-700"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="from-blue-800"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="from-indigo-600"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="from-indigo-700"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-unified-platform-header) main :is(div,section,article)[class*="from-indigo-800"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="bg-blue-600"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="bg-blue-700"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="bg-blue-800"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="bg-blue-900"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="bg-indigo-600"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="bg-indigo-700"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="bg-indigo-800"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="bg-indigo-900"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="bg-sky-600"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="bg-sky-700"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="bg-sky-800"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="bg-sky-900"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="from-blue-600"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="from-blue-700"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="from-blue-800"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="from-indigo-600"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="from-indigo-700"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800),
+body:has(.mc-admin-workspace-header) main :is(div,section,article)[class*="from-indigo-800"][class*="rounded-"] :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800) {
+  color: #f8fbff !important;
+  -webkit-text-fill-color: #f8fbff !important;
+}
+body:has(.mc-unified-platform-header) main :is(button,a[role="button"],a)[class*="bg-blue-500"],
+body:has(.mc-unified-platform-header) main :is(button,a[role="button"],a)[class*="bg-blue-600"],
+body:has(.mc-unified-platform-header) main :is(button,a[role="button"],a)[class*="bg-blue-700"],
+body:has(.mc-unified-platform-header) main :is(button,a[role="button"],a)[class*="bg-blue-800"],
+body:has(.mc-unified-platform-header) main :is(button,a[role="button"],a)[class*="bg-indigo-500"],
+body:has(.mc-unified-platform-header) main :is(button,a[role="button"],a)[class*="bg-indigo-600"],
+body:has(.mc-unified-platform-header) main :is(button,a[role="button"],a)[class*="bg-indigo-700"],
+body:has(.mc-unified-platform-header) main :is(button,a[role="button"],a)[class*="bg-indigo-800"],
+body:has(.mc-admin-workspace-header) main :is(button,a[role="button"],a)[class*="bg-blue-500"],
+body:has(.mc-admin-workspace-header) main :is(button,a[role="button"],a)[class*="bg-blue-600"],
+body:has(.mc-admin-workspace-header) main :is(button,a[role="button"],a)[class*="bg-blue-700"],
+body:has(.mc-admin-workspace-header) main :is(button,a[role="button"],a)[class*="bg-blue-800"],
+body:has(.mc-admin-workspace-header) main :is(button,a[role="button"],a)[class*="bg-indigo-500"],
+body:has(.mc-admin-workspace-header) main :is(button,a[role="button"],a)[class*="bg-indigo-600"],
+body:has(.mc-admin-workspace-header) main :is(button,a[role="button"],a)[class*="bg-indigo-700"],
+body:has(.mc-admin-workspace-header) main :is(button,a[role="button"],a)[class*="bg-indigo-800"] {
+  background: linear-gradient(135deg,#ffbd4a 0%,#f97316 100%) !important;
+  border-color: rgba(249,115,22,.72) !important;
+  color: #172b42 !important;
+  -webkit-text-fill-color: #172b42 !important;
+  box-shadow: 0 7px 18px rgba(249,115,22,.18),inset 0 1px 0 rgba(255,255,255,.32) !important;
+}
+body:has(.mc-unified-platform-header) main :is(button,a[role="button"],a)[class*="bg-blue-500"]:hover,
+body:has(.mc-unified-platform-header) main :is(button,a[role="button"],a)[class*="bg-blue-600"]:hover,
+body:has(.mc-unified-platform-header) main :is(button,a[role="button"],a)[class*="bg-blue-700"]:hover,
+body:has(.mc-unified-platform-header) main :is(button,a[role="button"],a)[class*="bg-blue-800"]:hover,
+body:has(.mc-unified-platform-header) main :is(button,a[role="button"],a)[class*="bg-indigo-500"]:hover,
+body:has(.mc-unified-platform-header) main :is(button,a[role="button"],a)[class*="bg-indigo-600"]:hover,
+body:has(.mc-unified-platform-header) main :is(button,a[role="button"],a)[class*="bg-indigo-700"]:hover,
+body:has(.mc-unified-platform-header) main :is(button,a[role="button"],a)[class*="bg-indigo-800"]:hover,
+body:has(.mc-admin-workspace-header) main :is(button,a[role="button"],a)[class*="bg-blue-500"]:hover,
+body:has(.mc-admin-workspace-header) main :is(button,a[role="button"],a)[class*="bg-blue-600"]:hover,
+body:has(.mc-admin-workspace-header) main :is(button,a[role="button"],a)[class*="bg-blue-700"]:hover,
+body:has(.mc-admin-workspace-header) main :is(button,a[role="button"],a)[class*="bg-blue-800"]:hover,
+body:has(.mc-admin-workspace-header) main :is(button,a[role="button"],a)[class*="bg-indigo-500"]:hover,
+body:has(.mc-admin-workspace-header) main :is(button,a[role="button"],a)[class*="bg-indigo-600"]:hover,
+body:has(.mc-admin-workspace-header) main :is(button,a[role="button"],a)[class*="bg-indigo-700"]:hover,
+body:has(.mc-admin-workspace-header) main :is(button,a[role="button"],a)[class*="bg-indigo-800"]:hover {
+  background: linear-gradient(135deg,#ffd477 0%,#fb923c 100%) !important;
+  border-color: #fb923c !important;
+}
+
+
+/* Accessible keyboard focus for the unified workspace navigation. */
+body:has(.mc-unified-platform-header) :is(
+  .mc-unified-platform-header a,
+  .mc-unified-platform-header button,
+  .mc-owner-main-links a,
+  .mc-company-mobile-nav a,
+  .mc-company-mobile-more summary,
+  .mc-workspace-sidebar a,
+  .mc-workspace-sidebar button
+):focus-visible,
+body:has(.mc-admin-workspace-header) :is(
+  .mc-admin-workspace-header a,
+  .mc-admin-workspace-header button,
+  .mc-admin-sidebar a,
+  .mc-admin-sidebar button
+):focus-visible {
+  outline: 3px solid #ffd16b !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 5px rgba(8, 31, 56, .82) !important;
+  scroll-margin-block: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body:has(.mc-unified-platform-header) :is(
+    .mc-owner-main-links a,
+    .mc-company-mobile-nav a,
+    .mc-company-mobile-more summary,
+    .mc-workspace-sidebar a,
+    .mc-workspace-sidebar button
+  ),
+  body:has(.mc-admin-workspace-header) :is(
+    .mc-admin-sidebar a,
+    .mc-admin-sidebar button
+  ) {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

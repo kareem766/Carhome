@@ -11,6 +11,7 @@ const loadingRoutes: Array<[string, string]> = [
   ['/workspace/admin/payment-information', 'بيانات الدفع والتحويل'],
   ['/workspace/admin/subscription-plans', 'خطط الاشتراكات'],
   ['/workspace/admin/company-subscriptions', 'اشتراكات الشركات'],
+  ['/payment/checkout', 'تأكيد عملية الدفع'],
   ['/workspace/admin/discount-codes', 'أكواد الخصم'],
   ['/workspace/admin/advertising-plans', 'إدارة باقات الإعلانات'],
   ['/workspace/admin/communications', 'مركز الاتصالات'],
@@ -26,6 +27,7 @@ const loadingRoutes: Array<[string, string]> = [
   ['/workspace/owner/employee-requests', 'طلبات الموظفين'],
   ['/workspace/company/requests/new', 'طلب سيارة جديد'],
   ['/workspace/admin/promotional-slides', 'إدارة العروض الترويجية'],
+  ['/workspace/admin/homepage-banners', 'بانرات الصفحة الرئيسية'],
   ['/workspace/admin/automation-review', 'مركز المراجعة الذكية'],
   ['/workspace/admin/employee-requests', 'مراجعة طلبات الموظفين'],
   ['/workspace/admin', 'لوحة تحكم الإدارة'],
@@ -85,7 +87,7 @@ export default function PlatformLoading({ pageName, fadeOut = false }: PlatformL
   return (
     <div
       dir="rtl"
-      className={`fixed inset-0 z-[9999] flex items-center justify-center bg-white/72 px-5 backdrop-blur-[5px] ${fadeOut ? "animate-[mc-platform-loader-fade_520ms_ease-out_forwards]" : ""}`}
+      className={`fixed inset-0 z-[9990] flex items-center justify-center bg-white/72 px-5 backdrop-blur-[5px] ${fadeOut ? "animate-[mc-platform-loader-fade_520ms_ease-out_forwards]" : ""}`}
       role="status"
       aria-live="polite"
       aria-label={`جاري تحميل ${currentPage}`}
@@ -118,7 +120,7 @@ export default function PlatformLoading({ pageName, fadeOut = false }: PlatformL
           100% { transform: translateX(-150%); }
         }
         @media (prefers-reduced-motion: reduce) {
-          .animate-\[brand-breathe_1\.9s_ease-in-out_infinite\],
+          .animate-\[brand-breathe_2\.4s_ease-in-out_infinite\],
           .animate-\[loading-glide_1\.35s_ease-in-out_infinite\] { animation: none !important; }
         }
       `}</style>

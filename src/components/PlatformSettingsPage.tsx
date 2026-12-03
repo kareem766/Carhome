@@ -34,7 +34,7 @@ const defaults: PlatformSettings = {
   id: true, platform_name: 'My Car عربيتي', tagline: 'المنصة الأولى لتسويق السيارات للشركات في مصر',
   description: 'منصة تسويقية رقمية لعرض وتسويق السيارات للشركات في مصر، تربط الشركات بملاك السيارات وموردي الأساطيل من خلال الكتالوج والطلبات والعروض.',
   logo_url: null, favicon_url: null, support_email: '', support_phone: '', website_url: '', address: '',
-  footer_text: 'جميع الحقوق محفوظة.', announcement_text: '', primary_color: '#1d4ed8',
+  footer_text: 'جميع الحقوق محفوظة.', announcement_text: '', primary_color: '#063b78',
   secondary_color: '#0f172a', registration_enabled: true, owner_registration_enabled: true,
   company_registration_enabled: true, supplier_registration_enabled: true, maintenance_mode: false,
   partner_logos: [], partner_ticker_seconds: 28,
@@ -144,7 +144,7 @@ export default function PlatformSettingsPage() {
 
   return <main dir="rtl" className="mc-platform-settings-main min-h-screen bg-[radial-gradient(ellipse_at_top_right,_rgba(37,99,235,0.10),_transparent_36%),linear-gradient(180deg,#f8fafc_0%,#eef2ff_100%)] px-3 py-5 sm:px-6 sm:py-8">
     <div className="mx-auto max-w-6xl">
-      <header className="sticky top-3 z-20 flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-white/80 bg-white/90 p-4 shadow-[0_18px_55px_-30px_rgba(15,23,42,0.35)] backdrop-blur-xl sm:p-6">
+      <header className="mc-unified-platform-header mc-admin-workspace-header sticky top-3 z-20 flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-white/80 bg-white/90 p-4 shadow-[0_18px_55px_-30px_rgba(15,23,42,0.35)] backdrop-blur-xl sm:p-6">
         <div><PlatformBrand compact /><h1 className="mt-1 text-2xl font-extrabold text-slate-900">هوية المنصة وإعداداتها العامة</h1><p className="mt-2 text-sm leading-6 text-slate-500">تعديل الاسم والشعار ومعلومات التواصل ومظهر المنصة وخيارات التسجيل من مكان واحد.</p></div>
         <a href="/workspace/admin" className="inline-flex items-center gap-2 rounded-xl border px-4 py-3 text-sm font-bold"><ArrowRight size={17}/> العودة للوحة الإدارة</a>
       </header>
@@ -207,6 +207,36 @@ export default function PlatformSettingsPage() {
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <label className={labelClass}>اللون الأساسي<div className="mt-2 flex items-center gap-3"><input type="color" value={settings.primary_color} onChange={e=>update('primary_color',e.target.value)} className="h-12 w-16 cursor-pointer rounded-lg border p-1"/><code>{settings.primary_color}</code></div></label>
             <label className={labelClass}>اللون الثانوي<div className="mt-2 flex items-center gap-3"><input type="color" value={settings.secondary_color} onChange={e=>update('secondary_color',e.target.value)} className="h-12 w-16 cursor-pointer rounded-lg border p-1"/><code>{settings.secondary_color}</code></div></label>
+            <div className="sm:col-span-2 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <strong className="text-sm font-extrabold text-slate-800">معاينة مباشرة للهوية البصرية</strong>
+                <span className="text-xs font-semibold text-slate-500">تتحدث مع تغيير الألوان قبل الحفظ</span>
+              </div>
+              <div dir="rtl" className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+                <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 text-white" style={{background:`linear-gradient(110deg, ${settings.secondary_color} 0%, ${settings.primary_color} 100%)`}}>
+                  <div className="flex items-center gap-2">
+                    {settings.logo_url && <img src={settings.logo_url} alt="" className="h-9 w-9 rounded-lg bg-white p-1 object-contain"/>}
+                    <span className="font-black">{settings.platform_name}</span>
+                  </div>
+                  <span className="text-xs font-bold text-white/85">{settings.tagline}</span>
+                  <span className="rounded-lg px-4 py-2 text-xs font-black text-white shadow-sm" style={{background:'#f97316'}}>ابدأ الآن</span>
+                </div>
+                <div className="grid gap-3 p-4 sm:grid-cols-2">
+                  <div className="rounded-xl p-4 text-white" style={{background:`linear-gradient(135deg, ${settings.secondary_color}, ${settings.primary_color})`}}>
+                    <span className="text-xs font-bold text-white/80">بطاقة مميزة</span>
+                    <p className="mt-2 font-extrabold">تسويق السيارات للشركات</p>
+                    <span className="mt-3 inline-flex rounded-md px-3 py-1 text-xs font-black text-white" style={{background:'#f97316'}}>إجراء رئيسي</span>
+                  </div>
+                  <div className="rounded-xl border border-slate-200 bg-white p-4">
+                    <span className="text-xs font-bold text-slate-500">بطاقة محتوى</span>
+                    <p className="mt-2 font-extrabold text-slate-800">معاينة تباين الألوان</p>
+                    <span className="mt-3 inline-flex rounded-md px-3 py-1 text-xs font-black text-white" style={{background:settings.primary_color}}>اللون الأساسي</span>
+                  </div>
+                </div>
+                <div className="border-t border-slate-200 bg-slate-50 px-4 py-3 text-center text-xs font-semibold text-slate-500">{settings.footer_text || 'نص التذييل'}</div>
+              </div>
+              <p className="mt-2 text-xs leading-5 text-slate-500">المعاينة تعرض الاسم والوصف والألوان ونص التذييل الحالي. التغييرات لا تُطبق على الموقع إلا بعد الحفظ.</p>
+            </div>
             {([
               ['registration_enabled','السماح بإنشاء حسابات جديدة'],
               ['owner_registration_enabled','تسجيل ملاك السيارات'],

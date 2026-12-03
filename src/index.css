@@ -44,7 +44,7 @@ a {
 }
 
 :focus-visible {
-  outline: 3px solid #2474E8;
+  outline: 3px solid #f97316;
   outline-offset: 3px;
 }
 @keyframes catalogFloat {
@@ -64,19 +64,19 @@ a {
 /* Platform identity: colors are driven by the saved platform settings on every route. */
 .bg-blue-700,
 .bg-blue-800 {
-  background-color: var(--platform-primary, #1d4ed8) !important;
+  background-color: var(--platform-primary, #063b78) !important;
 }
 .text-blue-700,
 .text-blue-800 {
-  color: var(--platform-primary, #1d4ed8) !important;
+  color: var(--platform-primary, #063b78) !important;
 }
 .border-blue-700,
 .border-blue-800 {
-  border-color: var(--platform-primary, #1d4ed8) !important;
+  border-color: var(--platform-primary, #063b78) !important;
 }
 .hover\:bg-blue-800:hover,
 .hover\:bg-blue-700:hover {
-  background-color: var(--platform-primary, #1d4ed8) !important;
+  background-color: var(--platform-primary, #063b78) !important;
 }
 .text-navy {
   color: var(--platform-secondary, #0f172a) !important;
@@ -139,13 +139,13 @@ main :is(.bg-slate-950, .bg-slate-900, .bg-gray-950, .bg-gray-900, .bg-indigo-95
 
 /* My Car design system: restrained navy, clear blue accents, and consistent controls. */
 :root {
-  --platform-primary: #2459a9;
+  --platform-primary: #063b78;
   --platform-secondary: #14263f;
   --surface: #ffffff;
   --surface-muted: #f6f8fc;
   --line: #e2e8f0;
   --text-muted: #64748b;
-  --focus-ring: rgba(36, 89, 169, 0.16);
+  --focus-ring: rgba(6, 59, 120, 0.18);
 }
 body {
   color: #243247;
@@ -936,7 +936,7 @@ main.min-h-screen :is(input, select, textarea):disabled {
     border-radius: 999px;
     background: #eff6ff;
     padding: .25rem .65rem;
-    color: #2459a9;
+    color: #063b78;
     font-size: .72rem;
     font-weight: 800;
   }
@@ -1106,7 +1106,7 @@ main.min-h-screen :is(input, select, textarea):disabled {
   border-color: rgba(37, 99, 235, .24);
   background: #eaf2ff;
   color: #124f9b;
-  box-shadow: inset 0 -2px 0 #2459a9;
+  box-shadow: inset 0 -2px 0 #063b78;
 }
 
 
@@ -1116,7 +1116,7 @@ main.min-h-screen :is(input, select, textarea):disabled {
   .mc-company-mobile-nav{position:sticky;top:0;z-index:90;display:flex;align-items:center;gap:.35rem;overflow-x:auto;overscroll-behavior-x:contain;border-bottom:1px solid #dbe6f2;background:rgba(248,251,255,.97);padding:.55rem .7rem;scrollbar-width:none;backdrop-filter:blur(14px)}
   .mc-company-mobile-nav::-webkit-scrollbar{display:none}
   .mc-company-mobile-link{display:inline-flex;min-height:44px;flex:0 0 auto;align-items:center;justify-content:center;gap:.4rem;border:1px solid #e3eaf3;border-radius:11px;background:#fff;padding:.55rem .8rem;color:#526982;font-size:.75rem;font-weight:850;white-space:nowrap;text-decoration:none}
-  .mc-company-mobile-link.is-active{border-color:#b9d7fa;background:#e7f1ff;color:#124f99;box-shadow:inset 0 -2px 0 #2459a9}
+  .mc-company-mobile-link.is-active{border-color:#b9d7fa;background:#e7f1ff;color:#124f99;box-shadow:inset 0 -2px 0 #063b78}
   .mc-company-mobile-link:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
 }
 
@@ -3036,17 +3036,17 @@ main :is(section,article,div)[class*="rounded-"][class*="p-"]:is(
 
 /* Force the company subscription submit action to retain its blue surface and white label. */
 .mc-company-page-with-sidebar #company-payment button.mc-company-subscription-submit {
-  background: linear-gradient(90deg, #1d4ed8 0%, #1e40af 100%) !important;
-  background-color: #1d4ed8 !important;
-  border: 1px solid #1e40af !important;
+  background: linear-gradient(110deg, #f97316 0%, #ea580c 100%) !important;
+  background-color: #f97316 !important;
+  border: 1px solid #ea580c !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
 }
 .mc-company-page-with-sidebar #company-payment button.mc-company-subscription-submit:hover:not(:disabled) {
-  background: linear-gradient(90deg, #1e40af 0%, #1e3a8a 100%) !important;
+  background: linear-gradient(110deg, #ea580c 0%, #c2410c 100%) !important;
 }
 .mc-company-page-with-sidebar #company-payment button.mc-company-subscription-submit:disabled {
-  background: linear-gradient(90deg, #1d4ed8 0%, #1e40af 100%) !important;
+  background: linear-gradient(110deg, #f97316 0%, #ea580c 100%) !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
 }
@@ -3166,4 +3166,393 @@ main button.mc-payment-submit-button:hover:not(:disabled) {
   color: #0f172a !important;
   -webkit-text-fill-color: #0f172a !important;
   background-color: #ffffff !important;
+}
+
+
+/* Unified premium My Car chrome — consistent navy, cyan and orange identity. */
+.mc-unified-platform-header,
+.mc-owner-persistent-bar,
+.mc-platform-topbar,
+.mc-supplier-topbar {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #fff !important;
+  background: linear-gradient(112deg,#06172d 0%,#0a2b4b 58%,#103b5d 100%) !important;
+  border: 0 !important;
+  border-bottom: 1px solid rgba(255,173,10,.38) !important;
+  box-shadow: 0 10px 28px rgba(4,19,38,.22), inset 0 -1px 0 rgba(255,255,255,.06) !important;
+}
+.mc-unified-platform-header::before,
+.mc-owner-persistent-bar::before,
+.mc-platform-topbar::before,
+.mc-supplier-topbar::before::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -48px;
+  right: -5%;
+  width: min(48vw,620px);
+  height: 150px;
+  border-radius: 0 0 0 100%;
+  transform: skewX(-18deg);
+  background: linear-gradient(115deg,rgba(255,173,10,.95),rgba(255,173,10,.16) 62%,transparent);
+  opacity: .9;
+  pointer-events: none;
+}
+.mc-owner-bar-brand,
+.mc-owner-bar-brand strong,
+.mc-owner-bar-brand small,
+.mc-platform-brand strong,
+.mc-platform-brand strong b,
+.mc-platform-brand small,
+.mc-supplier-brand .mc-brand-lockup .mc-brand-name {
+  color: #fff !important;
+}
+.mc-owner-bar-mark {
+  border-color: rgba(255,173,10,.8) !important;
+  background: linear-gradient(145deg,#f5a623,#c87508) !important;
+  color: #08213b !important;
+  box-shadow: 0 5px 18px rgba(255,173,10,.2) !important;
+}
+.mc-owner-main-link,
+.mc-platform-header-actions > button,
+.mc-platform-header-actions > a,
+.mc-owner-bar-action,
+.mc-supplier-topbar .mc-top-icon {
+  color: #f5f8fc !important;
+  border-color: rgba(255,255,255,.18) !important;
+  background: rgba(255,255,255,.085) !important;
+}
+.mc-owner-main-link:hover,
+.mc-platform-header-actions > button:hover,
+.mc-platform-header-actions > a:hover,
+.mc-owner-bar-action:hover,
+.mc-supplier-topbar .mc-top-icon:hover {
+  color: #fff !important;
+  border-color: rgba(255,173,10,.75) !important;
+  background: rgba(255,173,10,.14) !important;
+}
+.mc-owner-main-link.is-active {
+  color: #fff !important;
+  border-color: rgba(255,173,10,.9) !important;
+  background: linear-gradient(135deg,rgba(255,173,10,.28),rgba(255,255,255,.08)) !important;
+  box-shadow: inset 0 -3px 0 #ffad0a !important;
+}
+.mc-platform-page-nav,
+.mc-supplier-navigation {
+  background: linear-gradient(180deg,#0b2b49,#071c33) !important;
+  border-color: rgba(255,173,10,.25) !important;
+}
+.mc-platform-page-nav::before {
+  color: #ffca69 !important;
+  border-color: rgba(255,173,10,.42) !important;
+  background: rgba(255,173,10,.1) !important;
+}
+.mc-platform-page-nav a,
+.mc-supplier-navigation-link {
+  color: #e8f1fb !important;
+  border-color: rgba(255,255,255,.15) !important;
+  background: rgba(255,255,255,.065) !important;
+}
+.mc-platform-page-nav a.is-active,
+.mc-supplier-navigation-link.is-active {
+  color: #fff !important;
+  border-color: rgba(255,173,10,.8) !important;
+  background: linear-gradient(135deg,rgba(255,173,10,.25),rgba(255,255,255,.08)) !important;
+  box-shadow: inset 0 -3px 0 #ffad0a !important;
+}
+@media(max-width:760px) {
+  .mc-unified-platform-header::before,
+  .mc-owner-persistent-bar::before,
+  .mc-platform-topbar::before,
+  .mc-supplier-topbar::before::before { width:72vw; height:112px; top:-40px; }
+}
+
+
+/* Final cascade correction: workspace sticky headers must win over legacy header.sticky rules. */
+header.mc-unified-platform-header,
+header.mc-unified-platform-header.sticky,
+header.mc-owner-persistent-bar,
+header.mc-platform-topbar,
+header.mc-supplier-topbar {
+  color: #f8fafc !important;
+  background: linear-gradient(112deg, #06172d 0%, #0a2b4b 58%, #123e60 100%) !important;
+  border: 0 !important;
+  border-bottom: 2px solid #e99a18 !important;
+  box-shadow: 0 10px 30px rgba(4, 19, 38, .24) !important;
+  backdrop-filter: none !important;
+  overflow: visible !important;
+}
+header.mc-unified-platform-header.sticky::before,
+header.mc-unified-platform-header::before,
+header.mc-owner-persistent-bar::before,
+header.mc-platform-topbar::before,
+header.mc-supplier-topbar::before::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  right: 0;
+  width: min(42%, 520px);
+  height: 100%;
+  border: 0;
+  border-radius: 0 0 0 72%;
+  background: linear-gradient(120deg, rgba(245, 158, 11, .24), rgba(245, 158, 11, .07) 60%, transparent);
+  box-shadow: none;
+  pointer-events: none;
+}
+header.mc-unified-platform-header > *,
+header.mc-owner-persistent-bar > *,
+header.mc-platform-topbar > *,
+header.mc-supplier-topbar > * > * {
+  position: relative;
+  z-index: 1;
+}
+.mc-platform-page-nav,
+.mc-platform-page-nav--employee,
+.mc-platform-page-nav--supplier,
+.mc-supplier-navigation {
+  color: #f8fafc !important;
+  background: linear-gradient(180deg, #0b2b49 0%, #071c33 100%) !important;
+  border: 0 !important;
+  border-bottom: 1px solid rgba(245, 158, 11, .32) !important;
+  box-shadow: 0 8px 22px rgba(4, 19, 38, .12) !important;
+}
+.mc-platform-page-nav a,
+.mc-platform-page-nav--supplier a,
+.mc-platform-page-nav--employee a,
+.mc-supplier-navigation-link {
+  color: #eaf2fb !important;
+  border: 1px solid rgba(255,255,255,.16) !important;
+  background: rgba(255,255,255,.07) !important;
+}
+.mc-platform-page-nav a:hover,
+.mc-platform-page-nav--supplier a:hover,
+.mc-platform-page-nav--employee a:hover,
+.mc-supplier-navigation-link:hover,
+.mc-platform-page-nav a.is-active,
+.mc-platform-page-nav--supplier a.is-active,
+.mc-platform-page-nav--employee a.is-active,
+.mc-supplier-navigation-link.is-active {
+  color: #fff !important;
+  border-color: #f5a623 !important;
+  background: linear-gradient(135deg, rgba(245,166,35,.28), rgba(255,255,255,.08)) !important;
+  box-shadow: inset 0 -3px 0 #f5a623 !important;
+}
+.mc-global-platform-footer {
+  color: #eaf2fb !important;
+  background: linear-gradient(112deg, #06172d 0%, #0a2b4b 58%, #123e60 100%) !important;
+  border-top: 3px solid #f5a623 !important;
+  box-shadow: 0 -10px 28px rgba(4,19,38,.10) !important;
+}
+.mc-global-platform-footer a {
+  color: #fff !important;
+}
+.mc-global-platform-footer a:hover {
+  color: #ffd27a !important;
+}
+@media (max-width: 760px) {
+  header.mc-unified-platform-header::before,
+  header.mc-owner-persistent-bar::before,
+  header.mc-platform-topbar::before,
+  header.mc-supplier-topbar::before::before {
+    width: 72%;
+  }
+}
+
+/* Deployment refresh: keep this branch's latest premium chrome build in sync with Vercel. */
+
+
+/* Navigation clarity repair: stronger tab contrast on premium dark workspace chrome.
+   Scoped to authenticated workspace navigation; the public homepage remains untouched. */
+.mc-owner-main-links {
+  background: transparent !important;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.mc-owner-main-link,
+.mc-platform-page-nav a,
+.mc-platform-page-nav--supplier a,
+.mc-platform-page-nav--employee a,
+.mc-supplier-navigation-link {
+  color: #f8fbff !important;
+  background: rgba(255,255,255,.14) !important;
+  border: 1px solid rgba(255,255,255,.30) !important;
+  text-shadow: 0 1px 1px rgba(0,0,0,.18);
+  opacity: 1 !important;
+  font-weight: 900 !important;
+}
+.mc-owner-main-link:hover,
+.mc-platform-page-nav a:hover,
+.mc-platform-page-nav--supplier a:hover,
+.mc-platform-page-nav--employee a:hover,
+.mc-supplier-navigation-link:hover {
+  color: #ffffff !important;
+  background: rgba(255,255,255,.23) !important;
+  border-color: rgba(255,190,75,.9) !important;
+}
+.mc-owner-main-link.is-active,
+.mc-owner-main-link[aria-current="page"],
+.mc-platform-page-nav a.is-active,
+.mc-platform-page-nav--supplier a.is-active,
+.mc-platform-page-nav--employee a.is-active,
+.mc-supplier-navigation-link.is-active {
+  color: #172b42 !important;
+  -webkit-text-fill-color: #172b42 !important;
+  background: linear-gradient(135deg,#ffd477 0%,#f5a623 100%) !important;
+  border: 1px solid #ffe1a3 !important;
+  box-shadow: inset 0 -2px 0 rgba(111,65,0,.18), 0 4px 12px rgba(0,0,0,.18) !important;
+  text-shadow: none !important;
+}
+.mc-owner-main-link.is-active svg,
+.mc-owner-main-link[aria-current="page"] svg {
+  color: #172b42 !important;
+  opacity: 1 !important;
+}
+.mc-platform-page-nav::before {
+  color: #ffe0a1 !important;
+  background: rgba(255,173,10,.18) !important;
+  border-color: rgba(255,196,96,.62) !important;
+  text-shadow: none !important;
+}
+.mc-employee-nav-cta {
+  color: #172b42 !important;
+  -webkit-text-fill-color: #172b42 !important;
+  background: linear-gradient(135deg,#ffe0a1,#f5a623) !important;
+  border: 1px solid #ffe1a3 !important;
+  font-weight: 950 !important;
+}
+.mc-employee-nav-cta svg { color: #172b42 !important; }
+.mc-supplier-navigation {
+  background: linear-gradient(180deg,#0b2b49 0%,#071c33 100%) !important;
+}
+@media (max-width: 760px) {
+  .mc-owner-main-links,
+  .mc-platform-page-nav,
+  .mc-platform-page-nav--supplier,
+  .mc-platform-page-nav--employee,
+  .mc-supplier-navigation-inner {
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .mc-owner-main-link,
+  .mc-platform-page-nav a,
+  .mc-platform-page-nav--supplier a,
+  .mc-platform-page-nav--employee a,
+  .mc-supplier-navigation-link,
+  .mc-employee-nav-cta {
+    min-height: 44px !important;
+    padding-inline: .82rem !important;
+    font-size: .78rem !important;
+  }
+}
+
+
+/* Deployment trigger: navigation contrast repair is ready for preview verification. */
+
+/* Public homepage contrast and unified blue card system */
+.mc-home-hero-section .mc-home-copy h1,
+.mc-home-hero-section .mc-home-copy>p,
+.mc-home-hero-section .mc-home-copy .mc-brand-name{ text-shadow:0 2px 14px rgba(0,0,0,.38) }
+.mc-home-hero-section .mc-home-user-banner{filter:drop-shadow(0 22px 34px rgba(0,0,0,.58)) contrast(1.04) saturate(.94)}
+.mc-home-hero-section .mc-account-choice{background:linear-gradient(145deg,#0a2b50 0%,#063b78 58%,#05294f 100%)!important;border-color:rgba(110,181,255,.48)!important;color:#f8fbff!important;box-shadow:0 16px 38px rgba(0,12,30,.38),inset 0 1px 0 rgba(255,255,255,.10)}
+.mc-home-hero-section .mc-account-choice>span:first-child{position:relative;isolation:isolate;background:transparent!important}
+.mc-home-hero-section .mc-account-choice>span:first-child>img{z-index:0;display:block}
+.mc-home-hero-section .mc-account-choice .mc-account-choice-image-overlay{z-index:1;background:linear-gradient(180deg,rgba(3,18,38,.04) 0%,rgba(3,18,38,.12) 52%,rgba(3,18,38,.58) 100%)!important}
+.mc-home-hero-section .mc-account-choice>span:first-child>span.z-10{z-index:3;background:linear-gradient(90deg,#fcd34d,#ffad0a)!important}
+.mc-home-hero-section .mc-account-choice>span:first-child>img{filter:saturate(.82) brightness(.78)}
+.mc-home-hero-section .mc-account-choice-copy{background:linear-gradient(145deg,#0a2b50 0%,#063b78 58%,#05294f 100%)}
+.mc-home-hero-section .mc-account-choice-company{border-color:rgba(255,173,10,.72)!important;box-shadow:0 16px 38px rgba(0,12,30,.38),0 0 0 1px rgba(255,173,10,.18)}
+.mc-home-hero-section .mc-account-choice-copy .mc-account-choice-title,
+.mc-home-hero-section .mc-account-choice-copy>span:nth-child(2){color:#f8fbff!important}
+@media(prefers-reduced-transparency:reduce){.mc-home-hero-section>div[aria-hidden="true"]{opacity:1}}
+
+
+/* Premium orange detailing for the remaining blue homepage cards */
+.mc-home-journey-panel{position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba(255,173,10,.28);background-image:radial-gradient(ellipse at 4% 0%,rgba(255,173,10,.13),transparent 34%),linear-gradient(110deg,#102b47 0%,#123b65 58%,#102b47 100%)}
+.mc-home-journey-panel:before{content:"";position:absolute;top:0;right:2rem;width:7rem;height:3px;border-radius:0 0 999px 999px;background:linear-gradient(90deg,transparent,#ffad0a,#ffd477);box-shadow:0 0 18px rgba(255,173,10,.42);pointer-events:none}
+.mc-home-journey-card{position:relative;isolation:isolate;overflow:hidden;border-color:rgba(255,255,255,.18);background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025));transition:border-color .2s ease,background .2s ease}
+.mc-home-journey-card:before{content:"";position:absolute;top:0;right:1rem;width:2.6rem;height:2px;border-radius:0 0 999px 999px;background:linear-gradient(90deg,#ffad0a,#ffd477);box-shadow:0 0 12px rgba(255,173,10,.32);pointer-events:none}
+.mc-home-journey-card>span:first-child{display:inline-flex;align-items:center;justify-content:center;min-width:2rem;min-height:2rem;padding:.2rem .55rem;border:1px solid rgba(255,173,10,.42);border-radius:.75rem;background:rgba(255,173,10,.12);color:#ffd477}
+.mc-home-journey-card:hover{border-color:rgba(255,173,10,.42);background:linear-gradient(145deg,rgba(255,173,10,.09),rgba(255,255,255,.035))}
+.mc-home-final-cta{position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba(255,173,10,.28);background-image:radial-gradient(ellipse at 96% 0%,rgba(255,173,10,.16),transparent 34%),linear-gradient(110deg,#102b47 0%,#174a82 100%)}
+.mc-home-final-cta:before{content:"";position:absolute;top:0;right:2rem;width:5rem;height:3px;border-radius:0 0 999px 999px;background:linear-gradient(90deg,transparent,#ffad0a,#ffd477);box-shadow:0 0 16px rgba(255,173,10,.4);pointer-events:none}
+@media(prefers-reduced-motion:reduce){.mc-home-journey-card{transition:none}}
+
+
+/* Orange premium accents for every blue card on the public homepage */
+.mc-home-hero-section .mc-account-choice,
+.mc-home-hero-section .mc-employee-choice{
+  position:relative;
+  isolation:isolate;
+}
+.mc-home-hero-section .mc-account-choice:after,
+.mc-home-hero-section .mc-employee-choice:after{
+  content:"";
+  position:absolute;
+  z-index:4;
+  top:0;
+  right:1.35rem;
+  width:4.25rem;
+  height:3px;
+  border-radius:0 0 999px 999px;
+  background:linear-gradient(90deg,transparent,#ffad0a,#ffd477);
+  box-shadow:0 0 14px rgba(255,173,10,.34);
+  pointer-events:none;
+}
+.mc-home-hero-section .mc-account-choice:hover,
+.mc-home-hero-section .mc-employee-choice:hover{
+  border-color:rgba(255,173,10,.68)!important;
+}
+#services aside[aria-label="تنبيه مهم بشأن دور المنصة"]{
+  position:relative;
+  isolation:isolate;
+  border-color:rgba(255,173,10,.55);
+  background-image:radial-gradient(ellipse at 3% 0%,rgba(255,173,10,.12),transparent 32%),linear-gradient(135deg,#102b47 0%,#153b61 58%,#0b223b 100%);
+}
+#services aside[aria-label="تنبيه مهم بشأن دور المنصة"]:after{
+  content:"";
+  position:absolute;
+  top:0;
+  right:2rem;
+  width:5rem;
+  height:3px;
+  border-radius:0 0 999px 999px;
+  background:linear-gradient(90deg,transparent,#ffad0a,#ffd477);
+  box-shadow:0 0 16px rgba(255,173,10,.38);
+  pointer-events:none;
+}
+@media(prefers-reduced-motion:reduce){
+  .mc-home-hero-section .mc-account-choice,
+  .mc-home-hero-section .mc-employee-choice{transition:none}
+}
+
+
+/* Catalog premium subscription CTA: override the shared gradient reset with a dedicated,
+   high-specificity orange button treatment and white text/icon contrast. */
+.mc-catalog-main a.mc-catalog-premium-cta,
+.mc-catalog-main a.mc-catalog-premium-cta:visited,
+.mc-catalog-main a.mc-catalog-premium-cta:hover,
+.mc-catalog-main a.mc-catalog-premium-cta:focus-visible {
+  background-color: #ea580c !important;
+  background-image: linear-gradient(110deg, #c2410c 0%, #ea580c 58%, #f97316 100%) !important;
+  border-color: #fcd34d !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  box-shadow: 0 12px 28px rgba(124,45,18,.38), 0 0 0 2px rgba(252,211,77,.22) !important;
+}
+.mc-catalog-main a.mc-catalog-premium-cta:hover {
+  background-color: #c2410c !important;
+  background-image: linear-gradient(110deg, #9a3412 0%, #c2410c 58%, #ea580c 100%) !important;
+  transform: translateY(-2px);
+}
+.mc-catalog-main a.mc-catalog-premium-cta :is(span, strong, svg) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+.mc-catalog-main a.mc-catalog-premium-cta:focus-visible {
+  outline: 3px solid #fcd34d !important;
+  outline-offset: 4px !important;
 }
