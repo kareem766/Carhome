@@ -19,7 +19,7 @@ export default function EmployeeWorkspaceHeader({active='home'}:{active?:ActiveP
  const resolvedActive = routeActive?.key || active
  return <header dir="rtl" className="mc-owner-persistent-bar mc-unified-platform-header">
   <a href="/workspace/employee" aria-label="My Car عربيتي - مساحة الموظف المستقل" className="mc-owner-bar-brand">
-   <span className="mc-owner-bar-mark"><CarFront size={21}/></span>
+   <span className="mc-owner-bar-mark"><img src="https://bxmfykzckjoecvpoqlag.supabase.co/storage/v1/object/public/platform-assets/branding/logo-1792916619080.png" alt="My Car عربيتي" className="h-full w-full object-contain" /></span>
    <span><strong>My Car <span className="text-cyan-300">عربيتي</span></strong><small>مساحة الموظف المستقل</small></span>
   </a>
   <nav aria-label="التنقل داخل مساحة الموظف المستقل" className="mc-owner-main-links">
