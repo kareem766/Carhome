@@ -1082,7 +1082,7 @@ export default function WorkspacePage({ role, employeeView = false }: { role: Ro
     <PlatformLoading fadeOut />
     {role === 'company' && <CompanyPageSidebar active={companyActiveSection} employeeView={employeeView} />}
     <main dir="rtl" className={`mc-workspace-main min-h-screen bg-[#f3f6fb] ${role === 'owner' ? 'mc-owner-workspace-main' : ''} ${role === 'company' ? 'mc-company-workspace-main' : ''}`}>
-    {role === 'supplier' && <aside className="mc-workspace-sidebar"><div className="mc-sidebar-brand"><PlatformBrand compact/><span className="mc-sidebar-tag">مساحة العمل</span></div>{sideNavigation}<div className="mc-sidebar-promo"><CarFront size={27}/><strong>كل خدمات السيارات في مكان واحد</strong><p>إدارة أسهل وفرص تشغيل أكثر مع CarHome.</p><a href="/workspace/catalog">استكشف الكتالوج ←</a></div></aside>}
+    {role === 'supplier' && <aside className="mc-workspace-sidebar"><div className="mc-sidebar-brand"><PlatformBrand compact/><span className="mc-sidebar-tag">مساحة العمل</span></div>{sideNavigation}<div className="mc-sidebar-promo"><CarFront size={27}/><strong>كل خدمات السيارات في مكان واحد</strong><p>إدارة أسهل وفرص تشغيل أكثر مع My Car عربيتي.</p><a href="/workspace/catalog">استكشف الكتالوج ←</a></div></aside>}
     <div className="mc-workspace-content min-w-0">
       {role !== 'owner' && <>
       <header className={`mc-workspace-topbar ${role === 'supplier' ? 'mc-supplier-topbar' : role === 'company' ? 'mc-company-topbar' : ''}`}>
