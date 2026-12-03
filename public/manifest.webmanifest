@@ -12,7 +12,7 @@
   "theme_color": "#142D4E",
   "icons": [
     {
-      "src": "/carhome-icon.svg",
+      "src": "https://bxmfykzckjoecvpoqlag.supabase.co/storage/v1/object/public/platform-assets/branding/logo-1792916619080.png",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
