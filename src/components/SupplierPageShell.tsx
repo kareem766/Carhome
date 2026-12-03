@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { CarFront, MessageCircle, RefreshCw } from 'lucide-react'
+import { MessageCircle, RefreshCw } from 'lucide-react'
 import AccountNotifications from './AccountNotifications'
 import SupplierNavigation from './SupplierNavigation'
 
