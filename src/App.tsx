@@ -313,6 +313,31 @@ export default function App() {
     }
   }, [])
 
+
+  useEffect(() => {
+    if (!supabase || !authUser?.id) return
+    let channel: ReturnType<typeof supabase.channel> | null = null
+    let cancelled = false
+    const connectPresence = async () => {
+      try {
+        const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(authUser.id))
+        const presenceKey = Array.from(new Uint8Array(digest)).map(byte => byte.toString(16).padStart(2, '0')).join('')
+        if (cancelled) return
+        channel = supabase!.channel('mycar-live-users', { config: { presence: { key: presenceKey } } })
+        channel.subscribe(status => {
+          if (status === 'SUBSCRIBED') void channel?.track({ role: String(authUser.user_metadata?.organization_type || 'unknown') })
+        })
+      } catch (error) {
+        console.warn('Live user presence could not start:', error)
+      }
+    }
+    void connectPresence()
+    return () => {
+      cancelled = true
+      if (channel) void supabase?.removeChannel(channel)
+    }
+  }, [authUser?.id, authUser?.user_metadata?.organization_type])
+
   useEffect(() => {
     let active = true
     async function loadSettings() {
@@ -612,7 +637,7 @@ export default function App() {
       {settings.announcement_text && <div className="px-4 py-2 text-center text-sm font-bold text-white" style={{backgroundColor:settings.primary_color}}>{settings.announcement_text}</div>}
       <section className="mc-home-hero-section relative isolate overflow-hidden bg-[#061b36] text-white">
         <div className="absolute inset-0 -z-20 bg-cover bg-center" style={{backgroundImage:"url(https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=2200&q=90)"}}/>
-        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#063b78]/68 via-[#0b4f8a]/30 to-[#002653]/82"/>
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(110deg,rgba(2,13,29,.90)_0%,rgba(4,35,68,.80)_48%,rgba(0,20,48,.92)_100%)]"/>
         <header className="mx-auto flex max-w-[1400px] items-center justify-between gap-3 px-4 py-4 sm:px-8 sm:py-6">
           {authUser && <button aria-label={mobileNavOpen ? "إغلاق القائمة" : "فتح القائمة"} aria-expanded={mobileNavOpen} aria-controls="mobile-main-navigation" onClick={()=>setMobileNavOpen(value=>!value)} className="order-3 grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-white/20 text-white hover:bg-white/10 sm:hidden">{mobileNavOpen ? <X size={23}/> : <Menu size={23}/>}</button>}
           <div className="mc-brand-group order-1 flex min-w-0 items-center gap-3 sm:order-1"><div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#ffad0a]/70 bg-white/10 p-1 sm:h-16 sm:w-16">{<img src={settings.logo_url || "https://bxmfykzckjoecvpoqlag.supabase.co/storage/v1/object/public/platform-assets/branding/logo-1792916619080.png"} alt={`${settings.platform_name || "My Car"} logo`} className="h-full w-full object-contain" onError={event => { const image = event.currentTarget; const fallback = "https://bxmfykzckjoecvpoqlag.supabase.co/storage/v1/object/public/platform-assets/branding/logo-1792916619080.png"; if (image.src !== fallback) image.src = fallback; else image.style.display = "none" }} />}</div><div className="mc-brand-lockup text-right"><div className="mc-brand-name">{(settings.platform_name || "My Car عربيتي") === "My Car عربيتي" ? <><span dir="ltr">My Car</span><span className="mc-brand-arabic">عربيتي</span></> : settings.platform_name || "My Car عربيتي"}</div><div className="mc-brand-tagline">المنصة الأولى لتسويق السيارات للشركات في مصر</div></div></div>
