@@ -19,7 +19,7 @@ export default function PlatformBrand({ compact = false }: { compact?: boolean }
   }, [])
   const wordmark = <span className="inline-flex flex-wrap items-baseline gap-x-2" dir="ltr"><span className="font-black tracking-tight text-[#063b78]">My Car</span><span dir="rtl" className="font-black tracking-tight text-[#f97316]">عربيتي</span></span>
   if (compact) return <span className="inline-flex items-center gap-2 text-sm">
-    <img src={brand.logo_url || fallback.logo_url || ''} alt="" className="h-7 w-7 rounded object-contain" onError={event => { event.currentTarget.style.display = 'none' }}/>
+    <img src={brand.logo_url || fallback.logo_url || ''} alt="My Car عربيتي" className="h-7 w-7 rounded object-contain" onError={event => { event.currentTarget.style.display = 'none' }}/>
     {wordmark}
   </span>
   return <span className="inline-flex items-center gap-3">
