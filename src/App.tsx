@@ -451,24 +451,6 @@ export default function App() {
   }
 
   const path = window.location.pathname
-  const isWorkspaceLoadingRoute = path.startsWith('/workspace') || ['/assistant', '/messages', '/support', '/services', '/automotive-services'].includes(path)
-  const loadingChrome = isWorkspaceLoadingRoute && (!authLoaded || Boolean(authUser))
-    ? !authLoaded || !authUser
-      ? <header dir="rtl" className="mc-unified-platform-header mc-loading-workspace-header"><a href="/" className="flex items-center gap-3 px-5 py-4 text-white"><span className="grid h-11 w-11 place-items-center overflow-hidden rounded-xl border border-orange-300/50 bg-white/10 p-1"><img src="https://bxmfykzckjoecvpoqlag.supabase.co/storage/v1/object/public/platform-assets/branding/logo-1792916619080.png" alt="My Car عربيتي" className="h-full w-full object-contain"/></span><span><strong className="block text-base font-black">My Car عربيتي</strong><small className="text-white/75">جارٍ تجهيز مساحة العمل</small></span></a></header>
-      : isPlatformAdmin
-        ? <header dir="rtl" className="mc-admin-workspace-header mc-loading-workspace-header"><a href="/workspace/admin" className="flex items-center gap-3 px-5 py-4 text-white"><span className="grid h-11 w-11 place-items-center overflow-hidden rounded-xl border border-orange-300/50 bg-white/10 p-1"><img src="https://bxmfykzckjoecvpoqlag.supabase.co/storage/v1/object/public/platform-assets/branding/logo-1792916619080.png" alt="My Car عربيتي" className="h-full w-full object-contain"/></span><span><strong className="block text-base font-black">My Car عربيتي</strong><small className="text-white/75">لوحة تحكم الإدارة</small></span></a></header>
-        : authUser.user_metadata?.organization_type === 'fleet_supplier'
-          ? <SupplierPageShell><div aria-hidden="true" className="min-h-1" /></SupplierPageShell>
-          : authUser.user_metadata?.organization_type === 'employee'
-            ? <EmployeeWorkspaceHeader active={path.includes('/requests') ? 'requests' : path.includes('/messages') ? 'messages' : path.includes('/account') ? 'account' : path.includes('/notifications') ? 'notifications' : 'home'} />
-            : authUser.user_metadata?.organization_type === 'company_employee'
-              ? <CompanyPersistentBar employeeView />
-              : authUser.user_metadata?.organization_type === 'company'
-                ? <CompanyPersistentBar />
-                : authUser.user_metadata?.organization_type === 'individual_owner'
-                  ? <OwnerPersistentBar />
-                  : null
-    : null
   useEffect(() => {
     if (authUser?.app_metadata?.must_change_password === true) {
       if (path !== '/first-login-password') window.location.replace('/first-login-password')
@@ -506,9 +488,9 @@ export default function App() {
   }, [authLoaded, authUser, path])
   // Wait for saved platform identity to load before painting any route.
   // This prevents a default-theme flash before persisted brand colors are applied.
-  if (!settingsLoaded) return <>{loadingChrome}<PlatformLoading /></>
+  if (!settingsLoaded) return <PlatformLoading />
   // During maintenance, resolve the signed-in user's trusted admin status before deciding access.
-  if (settings.maintenance_mode && !authLoaded) return <>{loadingChrome}<PlatformLoading /></>
+  if (settings.maintenance_mode && !authLoaded) return <PlatformLoading />
   // Maintenance is a platform-wide access gate: only users in platform_admins may enter.
   // Keep legal pages and authentication callbacks available; admins bypass the gate entirely.
   const maintenanceAllowedPaths = ['/privacy', '/terms', '/auth/callback', '/reset-password', '/first-login-password']
