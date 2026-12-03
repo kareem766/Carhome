@@ -947,3 +947,45 @@ body:has(.mc-admin-workspace-header) main :is(button,a[role="button"],a)[class*=
   background: linear-gradient(135deg,#ffd477 0%,#fb923c 100%) !important;
   border-color: #fb923c !important;
 }
+
+
+/* Accessible keyboard focus for the unified workspace navigation. */
+body:has(.mc-unified-platform-header) :is(
+  .mc-unified-platform-header a,
+  .mc-unified-platform-header button,
+  .mc-owner-main-links a,
+  .mc-company-mobile-nav a,
+  .mc-company-mobile-more summary,
+  .mc-workspace-sidebar a,
+  .mc-workspace-sidebar button
+):focus-visible,
+body:has(.mc-admin-workspace-header) :is(
+  .mc-admin-workspace-header a,
+  .mc-admin-workspace-header button,
+  .mc-admin-page-navigation a,
+  .mc-admin-page-navigation button
+):focus-visible {
+  outline: 3px solid #ffd16b !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 5px rgba(8, 31, 56, .82) !important;
+  scroll-margin-block: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body:has(.mc-unified-platform-header) :is(
+    .mc-owner-main-links a,
+    .mc-company-mobile-nav a,
+    .mc-company-mobile-more summary,
+    .mc-workspace-sidebar a,
+    .mc-workspace-sidebar button
+  ),
+  body:has(.mc-admin-workspace-header) :is(
+    .mc-admin-page-navigation a,
+    .mc-admin-page-navigation button
+  ) {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
