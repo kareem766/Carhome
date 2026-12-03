@@ -962,8 +962,8 @@ body:has(.mc-unified-platform-header) :is(
 body:has(.mc-admin-workspace-header) :is(
   .mc-admin-workspace-header a,
   .mc-admin-workspace-header button,
-  .mc-admin-page-navigation a,
-  .mc-admin-page-navigation button
+  .mc-admin-sidebar a,
+  .mc-admin-sidebar button
 ):focus-visible {
   outline: 3px solid #ffd16b !important;
   outline-offset: 3px !important;
@@ -980,8 +980,8 @@ body:has(.mc-admin-workspace-header) :is(
     .mc-workspace-sidebar button
   ),
   body:has(.mc-admin-workspace-header) :is(
-    .mc-admin-page-navigation a,
-    .mc-admin-page-navigation button
+    .mc-admin-sidebar a,
+    .mc-admin-sidebar button
   ) {
     scroll-behavior: auto !important;
     transition-duration: .01ms !important;
