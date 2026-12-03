@@ -3046,7 +3046,7 @@ main :is(section,article,div)[class*="rounded-"][class*="p-"]:is(
   background: linear-gradient(110deg, #ea580c 0%, #c2410c 100%) !important;
 }
 .mc-company-page-with-sidebar #company-payment button.mc-company-subscription-submit:disabled {
-  background: linear-gradient(90deg, #1d4ed8 0%, #1e40af 100%) !important;
+  background: linear-gradient(110deg, #f97316 0%, #ea580c 100%) !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
 }
