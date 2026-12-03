@@ -670,7 +670,7 @@ export default function App() {
                   className={`mc-account-choice group relative isolate flex min-w-0 flex-col overflow-hidden rounded-[1.35rem] border bg-[#071d3d] text-white no-underline shadow-[0_18px_45px_rgba(0,0,0,.32)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_22px_50px_rgba(245,164,0,.2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300 sm:rounded-[2rem] ${style === 'company' ? 'mc-account-choice-company' : 'border-white/25'}`}>
                   <span className="relative block aspect-[.92/1] overflow-hidden sm:aspect-[.9/1]">
                     <img src={image} alt="" aria-hidden="true" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"/>
-                    <span className="absolute inset-0 bg-gradient-to-t from-[#06172a]/35 via-transparent to-[#06172a]/10"/>
+                    <span aria-hidden="true" className="mc-account-choice-image-overlay absolute inset-0 bg-gradient-to-t from-[#06172a]/35 via-transparent to-[#06172a]/10"/>
                     {style === 'company' && <span className="absolute right-2 top-2 z-10 inline-flex items-center gap-1 rounded-full border border-amber-100/90 bg-gradient-to-l from-amber-300 to-[#ffad0a] px-2.5 py-1.5 text-[9px] font-black leading-none text-[#102b47] shadow-[0_5px_18px_rgba(0,0,0,.35)] sm:right-3 sm:top-3 sm:px-3 sm:py-2 sm:text-xs"><Star size={12} fill="currentColor"/> الأكثر طلبًا</span>}
                   </span>
                   <span className="mc-account-choice-copy relative flex min-h-[6.8rem] flex-1 flex-col justify-center px-2.5 pb-3 pt-3 text-right sm:min-h-[9rem] sm:px-5 sm:pb-5 sm:pt-4">
