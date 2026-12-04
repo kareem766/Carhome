@@ -91,7 +91,7 @@ export default function EmployeeRegistrationPage() {
     <div className="mx-auto mb-4 max-w-2xl"><a href="/register" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-blue-100 bg-white px-4 text-sm font-extrabold text-blue-800 shadow-sm"><ArrowRight size={18}/> الرجوع لاختيار نوع الحساب</a></div>
     <section className="mx-auto max-w-2xl overflow-hidden rounded-3xl border border-white bg-white shadow-xl">
       <header className="bg-gradient-to-l from-[#102b47] to-[#176b9a] p-7 text-white">
-        <div className="flex items-center justify-between"><PlatformBrand/><UserRound size={30}/></div>
+        <div className="flex items-center justify-between"><PlatformBrand lightWordmark/><UserRound size={30}/></div>
         <h1 className="mt-6 text-3xl font-black">حساب الموظفين</h1>
         <p className="mt-2 text-sm leading-7 text-blue-100">اطلب سيارة شهرية بسائق وتابع العروض المقدمة من ملاك السيارات وموردي الأساطيل.</p>
       </header>
@@ -121,7 +121,7 @@ export default function EmployeeRegistrationPage() {
           <span className="text-xs font-medium text-slate-400">آمن وسريع</span>
         </button>
         <div className="flex items-center gap-3 text-xs font-bold text-slate-400 sm:col-span-2"><span className="h-px flex-1 bg-slate-200"/><span>أو بالإيميل</span><span className="h-px flex-1 bg-slate-200"/></div>
-        <button disabled={busy} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 font-black text-white shadow-lg shadow-blue-900/10 transition hover:bg-blue-800 disabled:opacity-50 sm:col-span-2">{busy?'جارٍ إنشاء الحساب...':'إنشاء حساب الموظف'}<ArrowRight size={18}/></button>
+        <button disabled={busy} style={{ backgroundColor: "#1d4ed8", color: "#ffffff" }} className="!bg-[#1d4ed8] !text-white inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 font-black shadow-lg shadow-blue-900/10 transition hover:!bg-[#1e40af] disabled:opacity-50 sm:col-span-2">{busy?'جارٍ إنشاء الحساب...':'إنشاء حساب الموظف'}<ArrowRight size={18}/></button>
         <a href="/register" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 text-sm font-bold text-slate-600 sm:col-span-2"><ArrowRight size={17}/> الرجوع لاختيار نوع الحساب</a>
       </form>
     </section>
