@@ -50,4 +50,4 @@ A single recent Auth API log entry showed GET /user returning HTTP 500 with `Unh
 - Mobile/desktop visual QA and regression checks.
 
 ## Status
-IN PROGRESS — not launch-approved. No fixes have been committed yet; defects must be reproduced and fixed only on this QA branch, with regression checks before any PR to main.
+IN PROGRESS — not launch-approved. UI fixes for account-menu outside-tap dismissal, notification-panel contrast/layering, and the anchored RTL notification popover have been committed on this QA branch. The Vercel build passed for the UI-fix head before this documentation update. User-driven manual verification across account roles and remaining launch-readiness test phases are still outstanding.
