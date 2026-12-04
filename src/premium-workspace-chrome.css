@@ -991,3 +991,10 @@ body:has(.mc-admin-workspace-header) :is(
     animation-iteration-count: 1 !important;
   }
 }
+
+
+/* The unified admin review center header should scroll with the page, not remain pinned. */
+.mc-admin-main .mc-admin-workspace-header {
+  position: static !important;
+  top: auto !important;
+}
