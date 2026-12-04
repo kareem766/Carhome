@@ -91,7 +91,7 @@ export default function EmployeeRegistrationPage() {
     <div className="mx-auto mb-4 max-w-2xl"><a href="/register" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-blue-100 bg-white px-4 text-sm font-extrabold text-blue-800 shadow-sm"><ArrowRight size={18}/> الرجوع لاختيار نوع الحساب</a></div>
     <section className="mx-auto max-w-2xl overflow-hidden rounded-3xl border border-white bg-white shadow-xl">
       <header className="bg-gradient-to-l from-[#102b47] to-[#176b9a] p-7 text-white">
-        <div className="flex items-center justify-between"><PlatformBrand/><UserRound size={30}/></div>
+        <div className="flex items-center justify-between"><PlatformBrand lightWordmark/><UserRound size={30}/></div>
         <h1 className="mt-6 text-3xl font-black">حساب الموظفين</h1>
         <p className="mt-2 text-sm leading-7 text-blue-100">اطلب سيارة شهرية بسائق وتابع العروض المقدمة من ملاك السيارات وموردي الأساطيل.</p>
       </header>
