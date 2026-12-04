@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import { Bot, Building2, CarFront, ClipboardList, FileText, LogOut, MessageCircle, Plus, Search, UserRound, Users, Wrench, CreditCard, BellRing, Bell } from 'lucide-react'
 import PlatformBrand from './PlatformBrand'
 import { supabase } from '../lib/supabase'
@@ -46,6 +47,29 @@ export default function CompanyPageSidebar({ active, employeeView = false }: { a
   const secondaryMobileLinks = visibleLinks.filter(link => !['overview', 'requests', 'new-request', 'catalog', 'messages'].includes(link.id))
   const activeLinkId = activeRouteLink?.id || active
   const isSecondaryActive = secondaryMobileLinks.some(link => link.id === activeLinkId)
+  const [moreOpen, setMoreOpen] = useState(isSecondaryActive)
+  const moreMenuRef = useRef<HTMLDetailsElement | null>(null)
+
+  useEffect(() => {
+    if (isSecondaryActive) setMoreOpen(true)
+  }, [isSecondaryActive])
+
+  useEffect(() => {
+    function closeMoreMenu(event: PointerEvent) {
+      if (moreMenuRef.current && !moreMenuRef.current.contains(event.target as Node)) {
+        setMoreOpen(false)
+      }
+    }
+    function closeMoreMenuOnEscape(event: KeyboardEvent) {
+      if (event.key === 'Escape') setMoreOpen(false)
+    }
+    document.addEventListener('pointerdown', closeMoreMenu)
+    document.addEventListener('keydown', closeMoreMenuOnEscape)
+    return () => {
+      document.removeEventListener('pointerdown', closeMoreMenu)
+      document.removeEventListener('keydown', closeMoreMenuOnEscape)
+    }
+  }, [])
   return <>
     <aside dir="rtl" className="mc-workspace-sidebar mc-company-shared-sidebar" aria-label="قائمة مساحة العمل">
       <div className="mc-sidebar-brand">
@@ -75,8 +99,8 @@ export default function CompanyPageSidebar({ active, employeeView = false }: { a
     </aside>
     <nav dir="rtl" aria-label="التنقل داخل مساحة الشركة" className="mc-company-mobile-nav">
       {primaryMobileLinks.map(renderMobileLink)}
-      <details open={isSecondaryActive} className="mc-company-mobile-more">
-        <summary aria-label="المزيد من صفحات الشركة"><span>المزيد</span></summary>
+      <details ref={moreMenuRef} open={moreOpen} className="mc-company-mobile-more">
+        <summary aria-label="المزيد من صفحات الشركة" onClick={event => { event.preventDefault(); setMoreOpen(value => !value) }}><span>المزيد</span></summary>
         <div className="mc-company-mobile-more-menu">
           {secondaryMobileLinks.map(renderMobileLink)}
         </div>
