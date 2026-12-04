@@ -2,7 +2,9 @@ import { Headset, ShieldCheck, FileText } from 'lucide-react'
 
 export default function PlatformGlobalFooter() {
   const pathname = window.location.pathname
-  if (pathname === '/') return null
+  // The business-services page has its own complete footer; avoid rendering the
+  // platform-wide footer there so visitors see only one footer.
+  if (pathname === '/' || pathname === '/business-services') return null
 
   // Signed-in workspaces keep the footer compact: only the three utility links.
   // Public informational pages retain the platform identity and Alexandria location.
