@@ -38,6 +38,7 @@ export default function AccountNotifications() {
   const [showEntryBanner, setShowEntryBanner] = useState(true)
   const [platformAdmin, setPlatformAdmin] = useState(false)
   const accountButtonRef = useRef<HTMLButtonElement>(null)
+  const accountMenuRef = useRef<HTMLDivElement>(null)
   const [accountMenuPosition, setAccountMenuPosition] = useState({ top: 0, right: 16 })
   const unreadCount = notifications.filter(item => !item.read_at).length
 
@@ -97,6 +98,27 @@ export default function AccountNotifications() {
   useEffect(() => {
     if (notificationsOpen) void loadNotifications()
   }, [notificationsOpen, loadNotifications])
+
+  // The account menu is rendered in a portal, so close it when a pointer lands
+  // anywhere outside both the trigger and the menu itself (all account roles).
+  useEffect(() => {
+    if (!open) return
+    function closeAccountMenuOnOutsidePointer(event: PointerEvent) {
+      const target = event.target
+      if (!(target instanceof Node)) return
+      if (accountButtonRef.current?.contains(target) || accountMenuRef.current?.contains(target)) return
+      setOpen(false)
+    }
+    function closeAccountMenuOnEscape(event: KeyboardEvent) {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('pointerdown', closeAccountMenuOnOutsidePointer)
+    document.addEventListener('keydown', closeAccountMenuOnEscape)
+    return () => {
+      document.removeEventListener('pointerdown', closeAccountMenuOnOutsidePointer)
+      document.removeEventListener('keydown', closeAccountMenuOnEscape)
+    }
+  }, [open])
 
   // Load the unread count as soon as the account menu mounts and keep it in sync
   // with database-generated notifications while the user is signed in.
@@ -221,7 +243,7 @@ export default function AccountNotifications() {
       </div>}
       <a href="/messages" className="mt-3 flex items-center justify-center gap-2 rounded-xl bg-sky-50 px-3 py-2.5 text-sm font-bold text-sky-800 hover:bg-sky-100"><MessageCircle size={16}/> الانتقال إلى المحادثات</a>
     </div>}
-    {open && createPortal(<div style={{ position: 'fixed', top: accountMenuPosition.top, right: accountMenuPosition.right, width: 'min(20rem, calc(100vw - 1.5rem))', zIndex: 9999 }} className="mc-account-menu max-h-[min(80vh,34rem)] overflow-y-auto rounded-2xl border border-sky-200 bg-white text-right text-slate-800 shadow-[0_16px_44px_rgba(15,23,42,.24),0_0_0_1px_rgba(56,139,253,.14)]">
+    {open && createPortal(<div ref={accountMenuRef} style={{ position: 'fixed', top: accountMenuPosition.top, right: accountMenuPosition.right, width: 'min(20rem, calc(100vw - 1.5rem))', zIndex: 9999 }} className="mc-account-menu max-h-[min(80vh,34rem)] overflow-y-auto rounded-2xl border border-sky-200 bg-white text-right text-slate-800 shadow-[0_16px_44px_rgba(15,23,42,.24),0_0_0_1px_rgba(56,139,253,.14)]">
       <div className="mc-account-identity bg-gradient-to-l from-[#071d35] via-[#103b67] to-[#126a9c] p-4 text-white"><div className="flex items-center gap-3"><AccountAvatar name={identity.name} size="large"/><div className="min-w-0"><p className="!text-white truncate text-sm font-black">{identity.name}</p><p className="mt-1 !text-blue-50 truncate text-[11px]">{platformAdmin ? 'مدير المنصة' : identity.role}</p></div></div><p className="mt-3 !text-blue-50 break-all text-[11px]">{identity.email}</p>{identity.organization && <p className="mt-1 !text-cyan-50 truncate text-xs font-bold">{identity.organization}</p>}</div>
       <div className="grid gap-1 p-2">
         <a href={platformAdmin ? '/workspace/admin' : identity.role === 'حساب موظف' ? '/workspace/employee/account' : identity.role === 'مالك سيارة' ? '/workspace/owner/account' : identity.role === 'مورد أسطول' ? '/workspace/supplier/account' : identity.role === 'حساب شركة' ? '/workspace/company/account' : '/workspace'} onClick={()=>setOpen(false)} className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-bold text-slate-700 hover:bg-sky-50 hover:text-blue-800"><CircleUserRound size={17}/> {platformAdmin ? 'لوحة الإدارة' : 'بيانات الحساب'} {!platformAdmin && <span className="mr-auto text-xs text-slate-400">تعديل</span>}</a>
