@@ -1121,8 +1121,8 @@ export default function WorkspacePage({ role, employeeView = false }: { role: Ro
               </div>
             </div>
             <div className="relative mt-3.5 flex justify-center border-t border-white/[0.09] pt-3">
-              <a href="/workspace/advertising-plans" className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-[#f0d9aa]/60 bg-gradient-to-b from-[#e8d1a2] to-[#c5a36c] px-6 text-xs font-black text-[#182235] shadow-[0_5px_16px_rgba(0,0,0,0.22)] transition duration-200 hover:-translate-y-0.5 hover:brightness-105 hover:shadow-[0_8px_20px_rgba(0,0,0,0.28)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f0d9aa] focus-visible:ring-offset-2 focus-visible:ring-offset-[#101b2c] sm:text-sm">
-                اكتشف الباقات المميزة <ArrowLeft size={15} strokeWidth={2.5}/>
+              <a href="/workspace/advertising-plans" aria-label="اكتشف باقات الإعلان المميزة" className="group inline-flex min-h-12 w-full max-w-[290px] items-center justify-center gap-3 rounded-xl border border-[#ffd2a6]/80 bg-gradient-to-r from-[#ff8a00] via-[#ff7417] to-[#f4511e] px-6 text-sm font-black text-white shadow-[0_8px_24px_rgba(244,81,30,0.38)] ring-1 ring-white/15 transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 hover:shadow-[0_12px_30px_rgba(244,81,30,0.48)] active:translate-y-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#101b2c] sm:text-[15px]">
+                <span>اكتشف الباقات المميزة</span><span className="grid h-7 w-7 place-items-center rounded-full bg-white/20 transition-transform group-hover:-translate-x-1"><ArrowLeft size={16} strokeWidth={2.8}/></span>
               </a>
             </div>
           </div>
