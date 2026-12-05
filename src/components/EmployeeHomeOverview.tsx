@@ -3,11 +3,12 @@ import { ArrowLeft, BellRing, Bot, CalendarClock, CarFront, CheckCircle2, Clipbo
 type RequestSummary = { id: string; status: string }
 type OfferSummary = { id: string; request_id: string; status: string }
 
-export default function EmployeeHomeOverview({ accountType, companyName, requests, offers }: {
+export default function EmployeeHomeOverview({ accountType, companyName, requests, offers, onCreateRequest }: {
   accountType: 'independent' | 'company_member' | null
   companyName: string
   requests: RequestSummary[]
   offers: OfferSummary[]
+  onCreateRequest?: () => void
 }) {
   const pending = requests.filter((item) => item.status === 'pending_review').length
   const published = requests.filter((item) => item.status === 'open').length
@@ -32,7 +33,7 @@ export default function EmployeeHomeOverview({ accountType, companyName, request
           <div className="mt-4 inline-flex items-center gap-2 rounded-xl border border-white/15 bg-[#06182b]/25 px-3 py-2 text-xs font-bold text-white/90"><CheckCircle2 size={15} className="text-emerald-300" />{accountLabel}</div>
         </div>
         <div className="flex shrink-0 flex-col gap-3 sm:flex-row lg:flex-col">
-          <a href="#new-request" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#ffad0a] px-5 text-sm font-black text-[#132b43] shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-amber-300"><Plus size={18} /> إنشاء طلب سيارة جديد</a>
+          {accountType==='independent'?<button type="button" onClick={onCreateRequest} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#ffad0a] px-5 text-sm font-black text-[#132b43] shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-amber-300"><Plus size={18}/> إنشاء طلب سيارة جديد</button>:<a href="#new-request" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#ffad0a] px-5 text-sm font-black text-[#132b43] shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-amber-300"><Plus size={18}/> إنشاء طلب سيارة جديد</a>}
           <a href="/workspace/employee/requests" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-5 text-sm font-extrabold text-white transition hover:bg-white/15">متابعة طلباتي <ArrowLeft size={17} /></a>
         </div>
       </div>
@@ -49,7 +50,7 @@ export default function EmployeeHomeOverview({ accountType, companyName, request
       </article>)}
     </div>
     <div className="grid gap-3 sm:grid-cols-3">
-      <a href="#new-request" className="group flex items-center gap-3 rounded-2xl border border-orange-200/80 bg-gradient-to-l from-orange-50 to-white p-4 transition hover:-translate-y-0.5 hover:shadow-md"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-orange-100 text-orange-700"><CarFront size={21} /></span><span className="min-w-0 flex-1"><strong className="block text-sm font-black text-slate-900">اطلب سيارة</strong><span className="mt-1 block text-xs text-slate-500">ابدأ طلبًا شهريًا جديدًا</span></span><ArrowLeft size={17} className="text-orange-700 transition group-hover:-translate-x-1" /></a>
+      {accountType==='independent'?<button type="button" onClick={onCreateRequest} className="group flex items-center gap-3 rounded-2xl border border-orange-200/80 bg-gradient-to-l from-orange-50 to-white p-4 text-right transition hover:-translate-y-0.5 hover:shadow-md"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-orange-100 text-orange-700"><CarFront size={21}/></span><span className="min-w-0 flex-1"><strong className="block text-sm font-black text-slate-900">اطلب سيارة</strong><span className="mt-1 block text-xs text-slate-500">ابدأ طلبًا شهريًا جديدًا</span></span><ArrowLeft size={17} className="text-orange-700 transition group-hover:-translate-x-1"/></button>:<a href="#new-request" className="group flex items-center gap-3 rounded-2xl border border-orange-200/80 bg-gradient-to-l from-orange-50 to-white p-4 transition hover:-translate-y-0.5 hover:shadow-md"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-orange-100 text-orange-700"><CarFront size={21}/></span><span className="min-w-0 flex-1"><strong className="block text-sm font-black text-slate-900">اطلب سيارة</strong><span className="mt-1 block text-xs text-slate-500">ابدأ طلبًا شهريًا جديدًا</span></span><ArrowLeft size={17} className="text-orange-700 transition group-hover:-translate-x-1"/></a>}
       <a href="/workspace/employee/messages" className="group flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-700"><MessageCircle size={21} /></span><span className="min-w-0 flex-1"><strong className="block text-sm font-black text-slate-900">المراسلات</strong><span className="mt-1 block text-xs text-slate-500">تابع التواصل مع مقدمي العروض</span></span><ArrowLeft size={17} className="text-slate-400 transition group-hover:-translate-x-1 group-hover:text-blue-700" /></a>
       <a href="/assistant" className="group flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-cyan-50 text-cyan-700"><Bot size={21} /></span><span className="min-w-0 flex-1"><strong className="block text-sm font-black text-slate-900">مساعد My Car</strong><span className="mt-1 block text-xs text-slate-500">مساعدة وإجابات لخطواتك</span></span><ArrowLeft size={17} className="text-slate-400 transition group-hover:-translate-x-1 group-hover:text-blue-700" /></a>
     </div>
