@@ -178,12 +178,12 @@ export default function CompanyDashboardPage({ employeeView = false }: { employe
 
       <div className="mc-company-dashboard-content mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
         <PromotionalCarousel role={employeeView ? 'company_employee' : 'company'} />
-        <section className="mc-company-dark-hero relative isolate overflow-hidden rounded-[28px] bg-gradient-to-l from-[#071d38] via-[#103d6b] to-[#087eae] p-5 text-white shadow-[0_22px_55px_-28px_rgba(5,36,75,.55)] sm:p-8">
+        <section className={"mc-company-dark-hero relative isolate overflow-hidden rounded-[28px] border p-5 text-white sm:p-8 " + (employeeView ? "border-white/15 bg-gradient-to-l from-[#071d38] via-[#103d6b] to-[#087eae] shadow-[0_22px_55px_-28px_rgba(5,36,75,.55)]" : "border-[#ff9b36]/90 bg-[radial-gradient(ellipse_at_top_left,rgba(255,153,51,.18),transparent_38%),linear-gradient(110deg,#06172e_0%,#0a2b50_48%,#075b82_100%)] shadow-[0_0_0_1px_rgba(255,153,51,.28),0_0_18px_rgba(255,140,35,.42),0_0_42px_rgba(255,140,35,.2),0_22px_55px_-28px_rgba(5,36,75,.7)]")}>
           <div aria-hidden="true" className="pointer-events-none absolute -left-12 -top-16 -z-10 h-64 w-64 rounded-full border-[30px] border-white/5" />
           <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 right-1/3 -z-10 h-64 w-64 rounded-full bg-cyan-300/10 blur-3xl" />
           <div className="relative flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div className="max-w-2xl">
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-extrabold text-cyan-100"><Building2 size={14} /> مركز إدارة احتياجات النقل والتشغيل</span>
+              <span className={"inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-extrabold " + (employeeView ? "border border-white/20 bg-white/10 text-cyan-100" : "border border-[#ffb15c]/45 bg-[#ff9b36]/10 text-[#ffd6ad] shadow-[0_0_16px_rgba(255,153,51,.12)]")}><Building2 size={14} /> إدارة احتياجات النقل والتشغيل</span>
               <h2 className="mt-4 text-2xl font-black leading-tight sm:text-3xl">أهلًا بك في مساحة {organization?.name || 'شركتك'}</h2>
               <p className="mt-3 max-w-2xl text-sm leading-7 text-blue-100">{employeeView ? "تابع طلبات السيارات الخاصة بشركتك، وراجع عروض الملاك وموردي الأساطيل، واستكشف السيارات المعروضة من مساحة عملك." : "كل ما تحتاجه شركتك لاكتشاف السيارات المعروضة، ونشر طلبات السيارات، ومقارنة عروض الملاك وموردي الأساطيل، ومتابعة الاشتراك وإدارة فريق العمل — من لوحة واحدة واضحة."}</p>
               <div className="mt-4 flex flex-wrap gap-2">
@@ -192,12 +192,12 @@ export default function CompanyDashboardPage({ employeeView = false }: { employe
               </div>
             </div>
             <div className="flex shrink-0 flex-wrap gap-2">
-              <a href="/workspace/company/requests/new" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-5 text-sm font-black text-[#123b68] shadow-lg transition hover:-translate-y-0.5 hover:bg-cyan-50"><Plus size={18} /> إنشاء طلب سيارات</a>
+              <a href="/workspace/company/requests/new" className={"inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-sm font-black transition hover:-translate-y-0.5 " + (employeeView ? "bg-white text-[#123b68] shadow-lg hover:bg-cyan-50" : "border border-[#ffd09a]/70 bg-gradient-to-b from-[#ffb347] to-[#ff8a1c] text-[#172b42] shadow-[0_8px_24px_rgba(255,139,28,.3),0_0_18px_rgba(255,153,51,.22)] hover:from-[#ffc36b] hover:to-[#ff9b36]")}><Plus size={18} /> إنشاء طلب سيارات</a>
               <a href="/workspace/catalog" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 text-sm font-extrabold text-white transition hover:bg-white/15"><CarFront size={18} /> استكشاف السيارات</a>
             </div>
           </div>
           <div className="relative mt-6 grid grid-cols-2 gap-2 border-t border-white/15 pt-4 text-xs sm:grid-cols-4">
-            <div className="rounded-xl bg-white/5 p-3"><span className="block text-blue-100">طلباتك المسجلة</span><strong className="mt-1 block text-xl font-black tabular-nums">{loading ? '—' : stats.totalRequests.toLocaleString('ar-EG')}</strong></div>
+            <div className={"rounded-xl border p-3 " + (employeeView ? "border-white/10 bg-white/5" : "border-white/10 bg-white/[0.075] shadow-[inset_0_1px_0_rgba(255,255,255,.07)] backdrop-blur-sm")}><span className="block text-blue-100">طلباتك المسجلة</span><strong className="mt-1 block text-xl font-black tabular-nums">{loading ? '—' : stats.totalRequests.toLocaleString('ar-EG')}</strong></div>
             <div className="rounded-xl bg-white/5 p-3"><span className="block text-blue-100">العروض الواردة</span><strong className="mt-1 block text-xl font-black tabular-nums">{loading ? '—' : stats.totalOffers.toLocaleString('ar-EG')}</strong></div>
             <div className="rounded-xl bg-white/5 p-3"><span className="block text-blue-100">طلبات نشطة</span><strong className="mt-1 block text-xl font-black tabular-nums">{loading ? '—' : stats.activeRequests.toLocaleString('ar-EG')}</strong></div>
             <div className="rounded-xl bg-white/5 p-3"><span className="block text-blue-100">سيارات متاحة بالمنصة</span><strong className="mt-1 block text-xl font-black tabular-nums">{loading || catalogCount === null ? '—' : catalogCount.toLocaleString('ar-EG')}</strong></div>
