@@ -1102,34 +1102,22 @@ export default function WorkspacePage({ role, employeeView = false }: { role: Ro
         <div className="flex items-center justify-between gap-3"><div><h3 className="font-extrabold text-slate-950">{role==='company'?'السيارات المتاحة حديثًا':'أحدث طلبات الشركات'}</h3><p className="mt-1 text-xs text-slate-500">{role==='company'?'سيارات معتمدة وجاهزة للاستعراض':'فرص تشغيل منشورة على المنصة'}</p></div><a href={role==='company'?'/workspace/catalog':role==='supplier'?'/workspace/supplier/requests':'/workspace/owner/requests'} className="text-xs font-extrabold text-blue-700">عرض الكل ←</a></div>
         {role==='company' ? <div className="mt-3 grid gap-2 sm:grid-cols-2">{vehicles.slice(0,4).map(v=><article key={v.id} className="rounded-xl border border-slate-100 bg-slate-50 p-3"><div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-lg bg-white text-blue-700"><CarFront size={20}/></span><div className="min-w-0"><strong className="block truncate text-sm">{v.make} {v.model}</strong><span className="text-xs text-slate-500">{v.model_year} · {v.governorate}</span></div></div><p className="mt-2 text-xs font-bold text-blue-800">{Number(v.monthly_price_egp).toLocaleString('ar-EG')} جنيه / شهر</p></article>)}{vehicles.length===0&&<p className="col-span-2 py-6 text-center text-sm text-slate-500">لا توجد سيارات معتمدة للعرض حاليًا.</p>}</div> : <div className="mt-4 divide-y divide-slate-100">{requests.slice(0,4).map(r=><div key={r.id} className="py-3"><strong className="block text-sm text-slate-800">{r.title}</strong><span className="mt-1 block text-xs text-slate-500">{r.vehicle_type} · {r.quantity} سيارة · {r.governorate} · {r.duration_months} شهر</span></div>)}{requests.length===0&&<p className="py-6 text-center text-sm text-slate-500">لا توجد طلبات مفتوحة حاليًا.</p>}</div>}
       </section>
-      <section className={role === 'owner' ? "group relative isolate overflow-hidden rounded-[1.8rem] border border-[#315987] bg-[#071a33] p-5 text-white shadow-[0_22px_55px_rgba(3,15,35,0.34)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_28px_64px_rgba(3,15,35,0.42)] sm:p-7" : "rounded-2xl border border-cyan-200/70 bg-gradient-to-br from-[#0e3260] via-[#0b2b50] to-[#071a32] p-5 text-white shadow-sm " + (role === "company" ? "mc-company-dark-card" : "")}>
+      <section className={role === 'owner' ? "relative overflow-hidden rounded-2xl border border-[#294766] bg-[#0b2340] p-4 text-white shadow-[0_8px_22px_rgba(3,15,35,0.16)] sm:p-5" : "rounded-2xl border border-cyan-200/70 bg-gradient-to-br from-[#0e3260] via-[#0b2b50] to-[#071a32] p-5 text-white shadow-sm " + (role === "company" ? "mc-company-dark-card" : "")}>
         {role === 'owner' ? <>
-          <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_88%_8%,rgba(249,115,22,0.22),transparent_34%),linear-gradient(125deg,#123d70_0%,#092548_48%,#06152b_100%)]"/>
-          <div className="pointer-events-none absolute -right-16 -top-24 -z-10 h-64 w-64 rounded-full border border-white/10"/>
-          <div className="pointer-events-none absolute -right-7 -top-16 -z-10 h-48 w-48 rounded-full border border-white/[0.07]"/>
-          <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-l from-amber-300 via-orange-500 to-orange-600"/>
-          <div className="relative grid gap-6 sm:grid-cols-[1fr_auto] sm:items-center">
-            <div className="min-w-0">
-              <div className="inline-flex items-center gap-2 rounded-full border border-orange-300/30 bg-orange-400/10 px-3 py-1.5 text-[11px] font-extrabold text-orange-200 shadow-[0_4px_18px_rgba(249,115,22,0.08)]">
-                <Sparkles size={13} strokeWidth={2.5}/> باقات إعلانية مميزة
-              </div>
-              <h3 className="mt-4 text-[22px] font-black leading-[1.35] tracking-tight text-white sm:text-[27px]">خلي سيارتك تكون في المقدمة</h3>
-              <p className="mt-2 max-w-lg text-sm font-medium leading-7 text-slate-200">اكتشف باقات الإعلان المميزة لزيادة ظهور سياراتك أمام الشركات.</p>
-              <div className="mt-5 flex flex-wrap items-center gap-3">
-                <a href="/workspace/advertising-plans" style={{backgroundColor:'#F97316',color:'#FFFFFF',borderColor:'#FB923C'}} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border px-5 text-sm font-black shadow-[0_9px_24px_rgba(249,115,22,0.34)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_13px_30px_rgba(249,115,22,0.44)] focus:outline-none focus-visible:ring-4 focus-visible:ring-orange-300/50">
-                  استكشف باقات الإعلانات <ArrowLeft size={17} strokeWidth={2.5}/>
-                </a>
-                <span className="text-xs font-semibold text-blue-200">ظهور أقوى لسياراتك أمام الشركات</span>
-              </div>
+          <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(115deg,rgba(24,67,105,0.55),transparent_58%)]"/>
+          <div className="relative flex items-center gap-3 sm:gap-4">
+            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/[0.08] text-amber-300 sm:h-12 sm:w-12">
+              <Megaphone size={23} strokeWidth={1.9}/>
             </div>
-            <div className="relative mx-auto flex h-36 w-36 shrink-0 items-center justify-center sm:mx-0 sm:h-44 sm:w-44">
-              <div className="absolute inset-1 rounded-full border border-orange-300/25"/>
-              <div className="absolute inset-4 rounded-full border border-white/10"/>
-              <div className="absolute inset-7 rounded-[2rem] bg-gradient-to-br from-orange-400/25 via-orange-500/10 to-transparent shadow-[0_0_48px_rgba(249,115,22,0.15)]"/>
-              <div className="relative grid h-[76px] w-[76px] place-items-center rounded-[1.65rem] border border-orange-200/35 bg-gradient-to-br from-orange-400 to-orange-600 text-white shadow-[0_14px_35px_rgba(249,115,22,0.35)] sm:h-[88px] sm:w-[88px]">
-                <Megaphone size={39} strokeWidth={1.8}/>
+            <div className="min-w-0 flex-1">
+              <div className="mb-1 inline-flex items-center gap-1.5 text-[10px] font-bold text-amber-300 sm:text-[11px]">
+                <Sparkles size={12} strokeWidth={2}/> باقات إعلانية مميزة
               </div>
-              <span className="absolute -bottom-1 right-0 rounded-full border border-white/15 bg-[#102f54] px-3 py-1.5 text-[10px] font-extrabold text-orange-200 shadow-lg">تميّز • ظهور • فرص</span>
+              <h3 className="text-base font-extrabold leading-6 text-white sm:text-lg">خلي سيارتك تكون في المقدمة</h3>
+              <p className="mt-1 text-xs leading-5 text-slate-300 sm:text-sm">اكتشف باقات الإعلان المميزة لزيادة ظهور سياراتك أمام الشركات.</p>
+              <a href="/workspace/advertising-plans" className="mt-3 inline-flex min-h-9 items-center justify-center gap-2 rounded-lg border border-amber-400 bg-amber-400 px-4 py-2 text-xs font-extrabold text-[#14263b] shadow-sm transition-colors hover:border-amber-300 hover:bg-amber-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-200 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b2340] sm:text-sm">
+                استكشف باقات الإعلانات <ArrowLeft size={15} strokeWidth={2.4}/>
+              </a>
             </div>
           </div>
         </> : <>
