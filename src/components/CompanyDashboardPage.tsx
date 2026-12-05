@@ -183,6 +183,12 @@ export default function CompanyDashboardPage({ employeeView = false }: { employe
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 opacity-40" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px)', backgroundSize: '34px 34px', maskImage: 'linear-gradient(110deg,black,transparent 72%)' }} />
             <div aria-hidden="true" className="pointer-events-none absolute -bottom-36 right-[28%] -z-10 h-80 w-80 rounded-full bg-sky-400/30 blur-[82px]" />
             <div aria-hidden="true" className="pointer-events-none absolute right-8 top-0 h-1 w-28 rounded-b-full bg-gradient-to-l from-orange-300 via-orange-500 to-transparent" />
+            <div aria-hidden="true" className="pointer-events-none absolute -left-10 top-10 h-44 w-44 rounded-full border border-orange-300/25" />
+            <div aria-hidden="true" className="pointer-events-none absolute -left-5 top-[4.25rem] h-32 w-32 rounded-full border border-orange-200/15" />
+            <div aria-hidden="true" className="pointer-events-none absolute left-10 top-[5.7rem] h-2 w-2 rounded-full bg-orange-300 shadow-[0_0_0_5px_rgba(255,173,66,.10)]" />
+            <div aria-hidden="true" className="pointer-events-none absolute bottom-0 left-0 h-px w-2/5 bg-gradient-to-r from-transparent via-orange-300/70 to-transparent" />
+            <div aria-hidden="true" className="pointer-events-none absolute bottom-5 right-5 hidden h-14 w-14 rotate-45 border-b border-r border-orange-300/30 sm:block" />
+            <div aria-hidden="true" className="pointer-events-none absolute right-12 top-12 hidden h-1.5 w-1.5 rounded-full bg-orange-200/90 sm:block" />
           </>}
           <div aria-hidden="true" className="pointer-events-none absolute -left-12 -top-16 -z-10 h-64 w-64 rounded-full border-[30px] border-white/5" />
           <div className="relative flex flex-col justify-between gap-7 xl:flex-row xl:items-center">
