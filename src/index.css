@@ -3600,3 +3600,74 @@ header.mc-supplier-topbar > * > * {
   border-color: #d8e6f5 !important;
   color: #526b86 !important;
 }
+
+
+/* Premium owner welcome card: real high-resolution automotive photography. */
+.mc-dashboard .mc-dashboard-hero.mc-owner-dashboard-hero {
+  position: relative;
+  isolation: isolate;
+  min-height: 330px;
+  overflow: hidden;
+  background-color: #071b35 !important;
+  background-image:
+    linear-gradient(90deg, rgba(4,19,39,.98) 0%, rgba(7,34,65,.94) 37%, rgba(8,43,79,.70) 58%, rgba(7,54,91,.08) 100%),
+    url('https://images.unsplash.com/photo-1760713170685-b67abc3be5ad?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=90&w=2400') !important;
+  background-repeat: no-repeat, no-repeat !important;
+  background-size: cover, cover !important;
+  background-position: center, 70% center !important;
+  border: 1px solid rgba(255,181,46,.55) !important;
+  box-shadow: 0 24px 65px -24px rgba(3,24,55,.65), inset 0 1px 0 rgba(255,255,255,.14) !important;
+}
+.mc-dashboard .mc-dashboard-hero.mc-owner-dashboard-hero:after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 0;
+  height: 4px;
+  background: linear-gradient(90deg, transparent 0%, #ff9a1f 48%, #ffc45b 72%, transparent 100%);
+  opacity: .95;
+}
+.mc-dashboard .mc-dashboard-hero.mc-owner-dashboard-hero > .relative {
+  min-height: 270px;
+  align-items: flex-end;
+}
+.mc-dashboard .mc-dashboard-hero.mc-owner-dashboard-hero h2 {
+  color: #fff !important;
+  text-shadow: 0 2px 18px rgba(0,0,0,.38);
+}
+.mc-dashboard .mc-dashboard-hero.mc-owner-dashboard-hero p {
+  color: #edf6ff !important;
+  text-shadow: 0 2px 12px rgba(0,0,0,.45);
+}
+.mc-dashboard .mc-dashboard-hero.mc-owner-dashboard-hero .mc-owner-dashboard-cta,
+.mc-dashboard .mc-dashboard-hero.mc-owner-dashboard-hero .mc-owner-dashboard-cta:link,
+.mc-dashboard .mc-dashboard-hero.mc-owner-dashboard-hero .mc-owner-dashboard-cta:visited,
+.mc-dashboard .mc-dashboard-hero.mc-owner-dashboard-hero .mc-owner-dashboard-cta:hover {
+  min-height: 58px !important;
+  padding-inline: 28px !important;
+  background: linear-gradient(105deg, #ffd064 0%, #ffad24 48%, #ff8517 100%) !important;
+  border: 1px solid rgba(255,232,177,.95) !important;
+  border-radius: 16px !important;
+  color: #102b49 !important;
+  -webkit-text-fill-color: #102b49 !important;
+  font-weight: 900 !important;
+  opacity: 1 !important;
+  box-shadow: 0 14px 32px rgba(255,137,20,.35), inset 0 1px 0 rgba(255,255,255,.55) !important;
+}
+.mc-dashboard .mc-dashboard-hero.mc-owner-dashboard-hero .mc-owner-dashboard-cta svg {
+  color: #102b49 !important;
+  stroke: #102b49 !important;
+}
+@media(max-width:760px) {
+  .mc-dashboard .mc-dashboard-hero.mc-owner-dashboard-hero {
+    min-height: 320px;
+    background-image:
+      linear-gradient(90deg, rgba(4,19,39,.98) 0%, rgba(7,34,65,.90) 48%, rgba(8,43,79,.55) 100%),
+      url('https://images.unsplash.com/photo-1760713170685-b67abc3be5ad?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=90&w=1800') !important;
+    background-position: center, 68% center !important;
+  }
+  .mc-dashboard .mc-dashboard-hero.mc-owner-dashboard-hero > .relative {
+    min-height: 260px;
+    gap: 22px;
+  }
+}
