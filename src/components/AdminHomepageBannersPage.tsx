@@ -44,7 +44,21 @@ const destinations:DestinationGroup[]=[
   {value:'/workspace/catalog',label:'كتالوج السيارات'}
  ]}
 ]
-export default function AdminHomepageBannersPage(){
+const REQUIRED_BANNER_WIDTH=1920
+const REQUIRED_BANNER_HEIGHT=640
+async function readImageDimensions(file:File):Promise<{width:number;height:number}>{
+ const objectUrl=URL.createObjectURL(file)
+ try{
+  const image=new Image()
+  const dimensions=await new Promise<{width:number;height:number}>((resolve,reject)=>{
+   image.onload=()=>resolve({width:image.naturalWidth,height:image.naturalHeight})
+   image.onerror=()=>reject(new Error('تعذر قراءة أبعاد الصورة.'))
+   image.src=objectUrl
+  })
+  return dimensions
+ }finally{URL.revokeObjectURL(objectUrl)}
+}
+\nexport default function AdminHomepageBannersPage(){
  const [authorized,setAuthorized]=useState(false),[loading,setLoading]=useState(true),[saving,setSaving]=useState(false)
  const [items,setItems]=useState<Banner[]>([]),[editing,setEditing]=useState<Banner|null>(null)
  const [title,setTitle]=useState(''),[imageUrl,setImageUrl]=useState(''),[imageFile,setImageFile]=useState<File|null>(null),[clickUrl,setClickUrl]=useState('')
@@ -64,19 +78,26 @@ export default function AdminHomepageBannersPage(){
  }
  useEffect(()=>{void load()},[])
  function reset(){setEditing(null);setTitle('');setImageUrl('');setImageFile(null);setClickUrl('');setAudiences(['individual_owner','fleet_supplier']);setOrder('0')}
- function selectImage(event:ChangeEvent<HTMLInputElement>){
-  const file=event.target.files?.[0]||null
+ async function selectImage(event:ChangeEvent<HTMLInputElement>){
+  const input=event.currentTarget
+  const file=input.files?.[0]||null
   if(!file){setImageFile(null);return}
-  if(!['image/jpeg','image/png','image/webp'].includes(file.type)){setError('ارفع صورة JPG أو PNG أو WebP فقط.');event.target.value='';return}
-  if(file.size>2*1024*1024){setError('حجم الصورة يجب ألا يتجاوز 2 ميجابايت.');event.target.value='';return}
-  setError('');setImageFile(file)
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)){setImageFile(null);setError('ارفع صورة JPG أو PNG أو WebP فقط.');input.value='';return}
+  if(file.size>2*1024*1024){setImageFile(null);setError('حجم الصورة يجب ألا يتجاوز 2 ميجابايت.');input.value='';return}
+  try{
+   const dimensions=await readImageDimensions(file)
+   if(dimensions.width!==REQUIRED_BANNER_WIDTH||dimensions.height!==REQUIRED_BANNER_HEIGHT){
+    setImageFile(null);setError(`تم رفض الصورة. المقاس الإلزامي للبانر الإعلاني هو 1920×640 بكسل، بينما مقاس الصورة المختارة ${dimensions.width}×${dimensions.height} بكسل.`);input.value='';return
+   }
+   setError('');setImageFile(file)
+  }catch{setImageFile(null);setError('تعذر قراءة أبعاد الصورة. اختر ملف صورة صالحًا وحاول مرة أخرى.');input.value=''}
  }
  function edit(row:Banner){setEditing(row);setTitle(row.title);setImageUrl(row.image_url);setImageFile(null);setClickUrl(row.click_url||'');setAudiences(row.audience_roles);setOrder(String(row.display_order))}
  async function save(event:FormEvent){
   event.preventDefault()
   if(!supabase)return
   if(!title.trim()||(!imageUrl&&!imageFile)||!audiences.length){setError('أضف عنوانًا وصورة وحدد حسابًا واحدًا على الأقل.');return}
-  setSaving(true);setError('');setNotice('')
+  if(imageFile){try{const dimensions=await readImageDimensions(imageFile);if(dimensions.width!==REQUIRED_BANNER_WIDTH||dimensions.height!==REQUIRED_BANNER_HEIGHT){setImageFile(null);setError(`تم إلغاء الرفع. يجب أن يكون مقاس البانر 1920×640 بكسل بالضبط، والصورة الحالية ${dimensions.width}×${dimensions.height} بكسل.`);return}}catch{setImageFile(null);setError('تعذر التحقق من أبعاد الصورة قبل الرفع. اختر الصورة مرة أخرى.');return}}\n  setSaving(true);setError('');setNotice('')
   const {data:{user}}=await supabase.auth.getUser()
   if(!user){setSaving(false);setError('انتهت جلسة الدخول. سجل الدخول مرة أخرى.');return}
   let finalUrl=imageUrl
@@ -102,7 +123,7 @@ export default function AdminHomepageBannersPage(){
  <div className="grid gap-6 lg:grid-cols-[.9fr_1.1fr]">
  <section className="rounded-3xl border bg-white p-5 shadow-sm"><h2 className="mb-4 text-xl font-black">{editing?'تعديل البانر':'إضافة بانر جديد'}</h2><form onSubmit={save} className="space-y-4">
  <label className="block text-sm font-bold">اسم البانر<input required maxLength={140} value={title} onChange={e=>setTitle(e.target.value)} className="mt-2 min-h-12 w-full rounded-xl border px-4 font-normal"/></label>
- <label className="block text-sm font-bold">صورة البانر<input type="file" accept="image/jpeg,image/png,image/webp" onChange={selectImage} className="mt-2 block w-full rounded-xl border border-dashed p-3 text-sm font-normal"/></label>
+ <label className="block text-sm font-bold">صورة البانر<input type="file" accept="image/jpeg,image/png,image/webp" onChange={selectImage} className="mt-2 block w-full rounded-xl border border-dashed p-3 text-sm font-normal"/><span className="mt-2 block text-xs font-bold text-blue-700">المقاس الإلزامي: 1920×640 بكسل بالضبط. لن يقبل النظام أي اختلاف في الأبعاد.</span></label>
  {(imageFile||imageUrl)&&<div className="overflow-hidden rounded-xl border bg-slate-50 p-2"><img src={imageFile?URL.createObjectURL(imageFile):imageUrl} alt="معاينة البانر" className="max-h-56 w-full rounded-lg object-contain"/><button type="button" onClick={()=>{setImageFile(null);setImageUrl('')}} className="mt-2 text-xs font-bold text-rose-700">إزالة الصورة</button></div>}
  <label className="block text-sm font-bold">الصفحة المستهدفة عند الضغط<select value={destinations.some(group=>group.options.some(option=>option.value===clickUrl))?clickUrl:''} onChange={e=>setClickUrl(e.target.value)} className="mt-2 min-h-12 w-full rounded-xl border bg-white px-4 font-normal"><option value="">بدون انتقال</option>{destinations.map(group=><optgroup key={group.group} label={group.group}>{group.options.map(option=><option key={group.group+option.value} value={option.value}>{option.label}</option>)}</optgroup>)}</select><span className="mt-2 block text-xs font-normal text-slate-500">اختر صفحة من صفحات الحسابات أو استخدم رابطًا مخصصًا بالأسفل.</span></label>
  <label className="block text-sm font-bold">رابط مخصص (اختياري)<input type="text" value={destinations.some(group=>group.options.some(option=>option.value===clickUrl))?'':clickUrl} onChange={e=>setClickUrl(e.target.value)} placeholder="/workspace/provider-employee-requests أو https://example.com" className="mt-2 min-h-12 w-full rounded-xl border px-4 font-normal"/></label>
