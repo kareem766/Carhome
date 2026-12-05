@@ -58,7 +58,8 @@ async function readImageDimensions(file:File):Promise<{width:number;height:numbe
   return dimensions
  }finally{URL.revokeObjectURL(objectUrl)}
 }
-\nexport default function AdminHomepageBannersPage(){
+
+export default function AdminHomepageBannersPage(){
  const [authorized,setAuthorized]=useState(false),[loading,setLoading]=useState(true),[saving,setSaving]=useState(false)
  const [items,setItems]=useState<Banner[]>([]),[editing,setEditing]=useState<Banner|null>(null)
  const [title,setTitle]=useState(''),[imageUrl,setImageUrl]=useState(''),[imageFile,setImageFile]=useState<File|null>(null),[clickUrl,setClickUrl]=useState('')
@@ -97,7 +98,8 @@ async function readImageDimensions(file:File):Promise<{width:number;height:numbe
   event.preventDefault()
   if(!supabase)return
   if(!title.trim()||(!imageUrl&&!imageFile)||!audiences.length){setError('أضف عنوانًا وصورة وحدد حسابًا واحدًا على الأقل.');return}
-  if(imageFile){try{const dimensions=await readImageDimensions(imageFile);if(dimensions.width!==REQUIRED_BANNER_WIDTH||dimensions.height!==REQUIRED_BANNER_HEIGHT){setImageFile(null);setError(`تم إلغاء الرفع. يجب أن يكون مقاس البانر 1920×640 بكسل بالضبط، والصورة الحالية ${dimensions.width}×${dimensions.height} بكسل.`);return}}catch{setImageFile(null);setError('تعذر التحقق من أبعاد الصورة قبل الرفع. اختر الصورة مرة أخرى.');return}}\n  setSaving(true);setError('');setNotice('')
+  if(imageFile){try{const dimensions=await readImageDimensions(imageFile);if(dimensions.width!==REQUIRED_BANNER_WIDTH||dimensions.height!==REQUIRED_BANNER_HEIGHT){setImageFile(null);setError(`تم إلغاء الرفع. يجب أن يكون مقاس البانر 1920×640 بكسل بالضبط، والصورة الحالية ${dimensions.width}×${dimensions.height} بكسل.`);return}}catch{setImageFile(null);setError('تعذر التحقق من أبعاد الصورة قبل الرفع. اختر الصورة مرة أخرى.');return}}
+  setSaving(true);setError('');setNotice('')
   const {data:{user}}=await supabase.auth.getUser()
   if(!user){setSaving(false);setError('انتهت جلسة الدخول. سجل الدخول مرة أخرى.');return}
   let finalUrl=imageUrl
