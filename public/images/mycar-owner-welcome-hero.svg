@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#071a33"/><stop offset=".55" stop-color="#0c3d70"/><stop offset="1" stop-color="#087c9e"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#2da7cf" stop-opacity=".5"/><stop offset="1" stop-color="#2da7cf" stop-opacity="0"/></radialGradient>
+ <linearGradient id="body" x1="0" y1="0" x2="0.8" y2="1"><stop stop-color="#8bd8f3"/><stop offset=".22" stop-color="#246a9e"/><stop offset=".58" stop-color="#102f54"/><stop offset=".82" stop-color="#071b33"/><stop offset="1" stop-color="#4d9dc3"/></linearGradient>
+ <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a8eaff"/><stop offset=".45" stop-color="#1a456b"/><stop offset="1" stop-color="#08192e"/></linearGradient>
+ <linearGradient id="orange" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#ff8b18" stop-opacity="0"/><stop offset=".55" stop-color="#ffb12c"/><stop offset="1" stop-color="#ff7b16" stop-opacity="0"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-50%" width="160%" height="200%"><feGaussianBlur stdDeviation="24"/></filter>
+</defs>
+<rect width="1600" height="900" fill="url(#bg)"/>
+<ellipse cx="500" cy="380" rx="600" ry="440" fill="url(#glow)"/>
+<path d="M0 730 Q380 630 790 710 T1600 670 V900 H0Z" fill="#06172b" opacity=".5"/>
+<path d="M0 760 Q420 675 900 755 T1600 710" fill="none" stroke="url(#orange)" stroke-width="8" opacity=".85"/>
+<ellipse cx="570" cy="740" rx="490" ry="70" fill="#020b17" opacity=".75" filter="url(#shadow)"/>
+<!-- premium executive sedan, front three-quarter view -->
+<g transform="translate(60 110)">
+ <path d="M140 505 L225 390 Q278 320 405 286 L720 255 Q825 246 910 313 L1110 454 Q1168 493 1178 555 L1150 625 Q1120 666 1030 678 L220 680 Q128 666 105 612 L112 550 Q115 523 140 505Z" fill="url(#body)" stroke="#8edfff" stroke-opacity=".55" stroke-width="8"/>
+ <path d="M282 389 Q333 320 432 304 L705 278 Q794 275 858 330 L960 424 L258 445Z" fill="url(#glass)" stroke="#9ce5ff" stroke-opacity=".65" stroke-width="7"/>
+ <path d="M510 300 L480 438 M720 280 L765 438" stroke="#a7eaff" stroke-opacity=".5" stroke-width="7"/>
+ <path d="M255 455 Q490 438 963 443 L1085 512 L1040 575 L190 572Z" fill="#0b2949" opacity=".78"/>
+ <path d="M170 514 Q260 475 365 480 L402 524 L360 559 L145 558Z" fill="#e8faff"/>
+ <path d="M175 520 Q252 495 342 500" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+ <path d="M1010 480 L1110 532 L1085 576 L1002 563Z" fill="#d7f5ff"/>
+ <path d="M1020 495 L1090 535" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+ <path d="M395 580 L900 580 L890 645 L400 645Z" fill="#07182d" stroke="#4b91b9" stroke-width="6"/>
+ <path d="M515 590 L785 590 L765 632 L530 632Z" fill="#0b1d31" stroke="#6ab8dc" stroke-width="4"/>
+ <path d="M570 605 L730 605" stroke="#9edff5" stroke-opacity=".6" stroke-width="5"/>
+ <path d="M165 570 L1090 570" stroke="#b6eaff" stroke-opacity=".5" stroke-width="5"/>
+ <path d="M220 640 Q570 700 1010 640" fill="none" stroke="#69b8dc" stroke-opacity=".5" stroke-width="9"/>
+ <g fill="#07121f" stroke="#7ac5e4" stroke-width="10">
+  <ellipse cx="350" cy="660" rx="105" ry="116"/><ellipse cx="930" cy="655" rx="112" ry="122"/>
+ </g>
+ <g fill="#173a58" stroke="#9eddf3" stroke-width="8">
+  <ellipse cx="350" cy="660" rx="62" ry="70"/><ellipse cx="930" cy="655" rx="66" ry="74"/>
+ </g>
+ <g stroke="#b5edff" stroke-width="9" stroke-linecap="round">
+  <path d="M350 602 V718 M292 660 H408 M309 619 L391 701 M391 619 L309 701"/>
+  <path d="M930 592 V718 M868 655 H992 M885 610 L975 700 M975 610 L885 700"/>
+ </g>
+ <path d="M235 590 L280 605 M1035 600 L1080 585" stroke="#ffae2d" stroke-width="12" stroke-linecap="round"/>
+ <path d="M320 470 Q610 450 1000 478" fill="none" stroke="#d7f7ff" stroke-opacity=".55" stroke-width="5"/>
+</g>
+<g opacity=".9"><path d="M0 120 H520" stroke="#ff9d21" stroke-width="5" opacity=".55"/><path d="M0 140 H350" stroke="#ff9d21" stroke-width="2" opacity=".3"/></g>
+</svg>
