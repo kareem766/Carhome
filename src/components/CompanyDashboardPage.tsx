@@ -178,12 +178,11 @@ export default function CompanyDashboardPage({ employeeView = false }: { employe
 
       <div className="mc-company-dashboard-content mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
         <PromotionalCarousel role={employeeView ? 'company_employee' : 'company'} />
-        <section className={"mc-company-dark-hero relative isolate overflow-hidden rounded-[30px] border p-5 text-white sm:p-7 lg:p-8 " + (employeeView ? "border-white/15 bg-gradient-to-l from-[#071d38] via-[#103d6b] to-[#087eae] shadow-[0_22px_55px_-28px_rgba(5,36,75,.55)]" : "border-[#ffad42] bg-[linear-gradient(118deg,#031329_0%,#082b58_34%,#07518a_70%,#063c63_100%)] shadow-[0_0_0_1px_rgba(255,173,66,.62),0_0_0_2px_rgba(38,167,255,.18),0_0_26px_rgba(255,140,35,.48),0_0_64px_rgba(20,126,220,.32),0_26px_70px_-26px_rgba(3,20,45,.92)]")}>
+        <section className={"mc-company-dark-hero relative isolate overflow-hidden rounded-[30px] border p-5 text-white sm:p-7 lg:p-8 " + (employeeView ? "border-white/15 bg-gradient-to-l from-[#071d38] via-[#103d6b] to-[#087eae] shadow-[0_22px_55px_-28px_rgba(5,36,75,.55)]" : "border-[#ffad42] bg-[linear-gradient(118deg,#031329_0%,#082b58_34%,#07518a_70%,#063c63_100%)] shadow-[0_0_0_1px_rgba(38,167,255,.28),0_0_34px_rgba(20,126,220,.28),0_26px_70px_-26px_rgba(3,20,45,.92)]")}>
           {!employeeView && <>
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 opacity-40" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px)', backgroundSize: '34px 34px', maskImage: 'linear-gradient(110deg,black,transparent 72%)' }} />
-            <div aria-hidden="true" className="pointer-events-none absolute -left-20 -top-28 -z-10 h-80 w-80 rounded-full bg-orange-400/30 blur-[82px]" />
             <div aria-hidden="true" className="pointer-events-none absolute -bottom-36 right-[28%] -z-10 h-80 w-80 rounded-full bg-sky-400/30 blur-[82px]" />
-            <div aria-hidden="true" className="pointer-events-none absolute right-8 top-0 h-1 w-28 rounded-b-full bg-gradient-to-l from-orange-300 via-orange-500 to-transparent shadow-[0_0_18px_rgba(255,153,51,.9)]" />
+            <div aria-hidden="true" className="pointer-events-none absolute right-8 top-0 h-1 w-28 rounded-b-full bg-gradient-to-l from-orange-300 via-orange-500 to-transparent" />
           </>}
           <div aria-hidden="true" className="pointer-events-none absolute -left-12 -top-16 -z-10 h-64 w-64 rounded-full border-[30px] border-white/5" />
           <div className="relative flex flex-col justify-between gap-7 xl:flex-row xl:items-center">
