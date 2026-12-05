@@ -178,29 +178,42 @@ export default function CompanyDashboardPage({ employeeView = false }: { employe
 
       <div className="mc-company-dashboard-content mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
         <PromotionalCarousel role={employeeView ? 'company_employee' : 'company'} />
-        <section className="mc-company-dark-hero relative isolate overflow-hidden rounded-[28px] bg-gradient-to-l from-[#071d38] via-[#103d6b] to-[#087eae] p-5 text-white shadow-[0_22px_55px_-28px_rgba(5,36,75,.55)] sm:p-8">
+        <section className={"mc-company-dark-hero relative isolate overflow-hidden rounded-[30px] border p-5 text-white sm:p-7 lg:p-8 " + (employeeView ? "border-white/15 bg-gradient-to-l from-[#071d38] via-[#103d6b] to-[#087eae] shadow-[0_22px_55px_-28px_rgba(5,36,75,.55)]" : "border-[#ffad42] bg-[linear-gradient(118deg,#031329_0%,#082b58_34%,#07518a_70%,#063c63_100%)] shadow-[0_0_0_1px_rgba(38,167,255,.28),0_0_34px_rgba(20,126,220,.28),0_26px_70px_-26px_rgba(3,20,45,.92)]")}>
+          {!employeeView && <>
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 opacity-40" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px)', backgroundSize: '34px 34px', maskImage: 'linear-gradient(110deg,black,transparent 72%)' }} />
+            <div aria-hidden="true" className="pointer-events-none absolute -bottom-36 right-[28%] -z-10 h-80 w-80 rounded-full bg-sky-400/30 blur-[82px]" />
+            <div aria-hidden="true" className="pointer-events-none absolute right-8 top-0 h-1 w-28 rounded-b-full bg-gradient-to-l from-orange-300 via-orange-500 to-transparent" />
+            <div aria-hidden="true" className="pointer-events-none absolute -left-10 top-10 h-44 w-44 rounded-full border border-orange-300/25" />
+            <div aria-hidden="true" className="pointer-events-none absolute -left-5 top-[4.25rem] h-32 w-32 rounded-full border border-orange-200/15" />
+            <div aria-hidden="true" className="pointer-events-none absolute left-10 top-[5.7rem] h-2 w-2 rounded-full bg-orange-300 shadow-[0_0_0_5px_rgba(255,173,66,.10)]" />
+            <div aria-hidden="true" className="pointer-events-none absolute bottom-0 left-0 h-px w-2/5 bg-gradient-to-r from-transparent via-orange-300/70 to-transparent" />
+            <div aria-hidden="true" className="pointer-events-none absolute bottom-5 right-5 hidden h-14 w-14 rotate-45 border-b border-r border-orange-300/30 sm:block" />
+            <div aria-hidden="true" className="pointer-events-none absolute right-12 top-12 hidden h-1.5 w-1.5 rounded-full bg-orange-200/90 sm:block" />
+          </>}
           <div aria-hidden="true" className="pointer-events-none absolute -left-12 -top-16 -z-10 h-64 w-64 rounded-full border-[30px] border-white/5" />
-          <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 right-1/3 -z-10 h-64 w-64 rounded-full bg-cyan-300/10 blur-3xl" />
-          <div className="relative flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-            <div className="max-w-2xl">
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-extrabold text-cyan-100"><Building2 size={14} /> مركز إدارة احتياجات النقل والتشغيل</span>
-              <h2 className="mt-4 text-2xl font-black leading-tight sm:text-3xl">أهلًا بك في مساحة {organization?.name || 'شركتك'}</h2>
-              <p className="mt-3 max-w-2xl text-sm leading-7 text-blue-100">{employeeView ? "تابع طلبات السيارات الخاصة بشركتك، وراجع عروض الملاك وموردي الأساطيل، واستكشف السيارات المعروضة من مساحة عملك." : "كل ما تحتاجه شركتك لاكتشاف السيارات المعروضة، ونشر طلبات السيارات، ومقارنة عروض الملاك وموردي الأساطيل، ومتابعة الاشتراك وإدارة فريق العمل — من لوحة واحدة واضحة."}</p>
-              <div className="mt-4 flex flex-wrap gap-2">
-                <span className={'inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-extrabold ' + companyApproval.tone}><ApprovalIcon size={14} />{companyApproval.label}</span>
-                {subscription && <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200/40 bg-emerald-300/10 px-3 py-1.5 text-xs font-extrabold text-emerald-100"><CreditCard size={14} />{subscription.plan_name}</span>}
+          <div className="relative flex flex-col justify-between gap-7 xl:flex-row xl:items-center">
+            <div className="max-w-3xl">
+              <span className={"inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-extrabold tracking-wide " + (employeeView ? "border border-white/20 bg-white/10 text-cyan-100" : "border border-orange-200/70 bg-gradient-to-r from-orange-400/20 to-amber-300/10 text-[#fff1dc] shadow-[0_0_24px_rgba(255,153,51,.24)]")}><Building2 size={15} /> إدارة احتياجات النقل والتشغيل</span>
+              <h2 className="mt-4 text-[25px] font-black leading-[1.35] tracking-tight text-white sm:text-3xl lg:text-[34px]">أهلًا بك في مساحة {organization?.name || 'شركتك'}</h2>
+              <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-200 sm:text-[15px]">{employeeView ? "تابع طلبات السيارات الخاصة بشركتك، وراجع عروض الملاك وموردي الأساطيل، واستكشف السيارات المعروضة من مساحة عملك." : "كل ما تحتاجه شركتك لاكتشاف السيارات المعروضة، ونشر طلبات السيارات، ومقارنة عروض الملاك وموردي الأساطيل، ومتابعة الاشتراك وإدارة فريق العمل — من لوحة واحدة واضحة."}</p>
+              <div className="mt-5 flex flex-wrap items-center gap-2">
+                <span className={'inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-extrabold ' + companyApproval.tone}><ApprovalIcon size={14} />{companyApproval.label}</span>
+                {subscription && <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200/40 bg-emerald-300/10 px-3.5 py-2 text-xs font-extrabold text-emerald-100"><CreditCard size={14} />{subscription.plan_name}</span>}
               </div>
             </div>
-            <div className="flex shrink-0 flex-wrap gap-2">
-              <a href="/workspace/company/requests/new" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-5 text-sm font-black text-[#123b68] shadow-lg transition hover:-translate-y-0.5 hover:bg-cyan-50"><Plus size={18} /> إنشاء طلب سيارات</a>
-              <a href="/workspace/catalog" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 text-sm font-extrabold text-white transition hover:bg-white/15"><CarFront size={18} /> استكشاف السيارات</a>
+            <div className="flex w-full shrink-0 flex-col gap-3 sm:flex-row xl:w-auto xl:flex-col xl:items-stretch">
+              <a href="/workspace/company/requests/new" style={!employeeView ? { background: 'linear-gradient(135deg,#ffad42 0%,#ff8617 55%,#f36b0b 100%)', color: '#ffffff', border: '1px solid rgba(255,220,180,.85)', boxShadow: '0 10px 28px rgba(255,126,20,.34),0 0 22px rgba(255,151,45,.34)', textShadow: '0 1px 2px rgba(100,40,0,.22)' } : undefined} className={"group inline-flex min-h-[54px] w-full items-center justify-center gap-2.5 rounded-2xl px-6 text-sm font-black transition duration-200 hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-300 sm:min-w-[220px] xl:w-[235px] " + (employeeView ? "bg-white text-[#123b68] shadow-lg hover:bg-cyan-50" : "bg-[#ff8617] !text-white")}><Plus size={19} strokeWidth={2.8} /> إنشاء طلب سيارات <ArrowLeft size={16} className="transition-transform group-hover:-translate-x-1" /></a>
+              <a href="/workspace/catalog" className="inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-2xl border border-white/25 bg-white/[0.09] px-5 text-sm font-extrabold text-white shadow-[inset_0_1px_0_rgba(255,255,255,.12)] backdrop-blur-md transition hover:border-white/45 hover:bg-white/[0.15] sm:min-w-[220px] xl:w-[235px]"><CarFront size={18} /> استكشاف السيارات</a>
             </div>
           </div>
-          <div className="relative mt-6 grid grid-cols-2 gap-2 border-t border-white/15 pt-4 text-xs sm:grid-cols-4">
-            <div className="rounded-xl bg-white/5 p-3"><span className="block text-blue-100">طلباتك المسجلة</span><strong className="mt-1 block text-xl font-black tabular-nums">{loading ? '—' : stats.totalRequests.toLocaleString('ar-EG')}</strong></div>
-            <div className="rounded-xl bg-white/5 p-3"><span className="block text-blue-100">العروض الواردة</span><strong className="mt-1 block text-xl font-black tabular-nums">{loading ? '—' : stats.totalOffers.toLocaleString('ar-EG')}</strong></div>
-            <div className="rounded-xl bg-white/5 p-3"><span className="block text-blue-100">طلبات نشطة</span><strong className="mt-1 block text-xl font-black tabular-nums">{loading ? '—' : stats.activeRequests.toLocaleString('ar-EG')}</strong></div>
-            <div className="rounded-xl bg-white/5 p-3"><span className="block text-blue-100">سيارات متاحة بالمنصة</span><strong className="mt-1 block text-xl font-black tabular-nums">{loading || catalogCount === null ? '—' : catalogCount.toLocaleString('ar-EG')}</strong></div>
+          <div className="relative mt-7 border-t border-cyan-200/30 pt-5">
+            <div className="mb-3 flex items-center gap-2 text-[11px] font-extrabold tracking-wide text-cyan-50"><Activity size={14} className={!employeeView ? "text-orange-300" : "text-cyan-200"} /> نظرة سريعة على نشاط شركتك</div>
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
+              <div className={"rounded-2xl border p-3.5 sm:p-4 " + (employeeView ? "border-white/10 bg-white/5" : "border-cyan-200/25 bg-[linear-gradient(145deg,rgba(5,27,57,.94),rgba(7,57,91,.88))] shadow-[inset_0_1px_0_rgba(255,255,255,.16),0_8px_22px_rgba(0,10,30,.22)] backdrop-blur-md")}><span className="block text-xs font-bold text-cyan-50">طلباتك المسجلة</span><strong className="mt-2 block text-2xl font-black tabular-nums text-white sm:text-[28px]">{loading ? '—' : stats.totalRequests.toLocaleString('ar-EG')}</strong></div>
+              <div className={"rounded-2xl border p-3.5 sm:p-4 " + (employeeView ? "border-white/10 bg-white/5" : "border-cyan-200/25 bg-[linear-gradient(145deg,rgba(5,27,57,.94),rgba(7,57,91,.88))] shadow-[inset_0_1px_0_rgba(255,255,255,.16),0_8px_22px_rgba(0,10,30,.22)] backdrop-blur-md")}><span className="block text-xs font-bold text-cyan-50">العروض الواردة</span><strong className="mt-2 block text-2xl font-black tabular-nums text-white sm:text-[28px]">{loading ? '—' : stats.totalOffers.toLocaleString('ar-EG')}</strong></div>
+              <div className={"rounded-2xl border p-3.5 sm:p-4 " + (employeeView ? "border-white/10 bg-white/5" : "border-cyan-200/25 bg-[linear-gradient(145deg,rgba(5,27,57,.94),rgba(7,57,91,.88))] shadow-[inset_0_1px_0_rgba(255,255,255,.16),0_8px_22px_rgba(0,10,30,.22)] backdrop-blur-md")}><span className="block text-xs font-bold text-cyan-50">طلبات نشطة</span><strong className="mt-2 block text-2xl font-black tabular-nums text-white sm:text-[28px]">{loading ? '—' : stats.activeRequests.toLocaleString('ar-EG')}</strong></div>
+              <div className={"rounded-2xl border p-3.5 sm:p-4 " + (employeeView ? "border-white/10 bg-white/5" : "border-cyan-200/25 bg-[linear-gradient(145deg,rgba(5,27,57,.94),rgba(7,57,91,.88))] shadow-[inset_0_1px_0_rgba(255,255,255,.16),0_8px_22px_rgba(0,10,30,.22)] backdrop-blur-md")}><span className="block text-xs font-bold text-cyan-50">سيارات متاحة بالمنصة</span><strong className="mt-2 block text-2xl font-black tabular-nums text-white sm:text-[28px]">{loading || catalogCount === null ? '—' : catalogCount.toLocaleString('ar-EG')}</strong></div>
+            </div>
           </div>
         </section>
 
