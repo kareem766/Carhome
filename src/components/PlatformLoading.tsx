@@ -90,7 +90,7 @@ export default function PlatformLoading({ pageName, fadeOut = false }: PlatformL
       className={`fixed inset-0 z-[9990] flex items-center justify-center bg-white/72 px-5 backdrop-blur-[5px] ${fadeOut ? "animate-[mc-platform-loader-fade_520ms_ease-out_forwards]" : ""}`}
       role="status"
       aria-live="polite"
-      aria-label={`جاري تحميل ${currentPage}`}
+      aria-label={`جاري فتح ${currentPage}`}
     >
       <div className="flex w-full max-w-xs flex-col items-center text-center">
         <div className="relative flex h-24 w-52 items-center justify-center">
@@ -102,7 +102,7 @@ export default function PlatformLoading({ pageName, fadeOut = false }: PlatformL
           />
         </div>
         <p style={{ color: '#123653' }} className="mt-3 text-base font-extrabold leading-7">
-          {currentPage === 'صفحة إضافة سيارة جديدة' ? <><span style={{ color: '#123653' }}>جاري فتح صفحة</span>{' '}<span style={{ color: '#0786b5' }}>إضافة سيارة جديدة</span></> : <>جاري تحميل <span style={{ color: '#0786b5' }}>{currentPage}</span></>}
+          {currentPage === 'صفحة إضافة سيارة جديدة' ? <><span style={{ color: '#123653' }}>جاري فتح صفحة</span>{' '}<span style={{ color: '#0786b5' }}>إضافة سيارة جديدة</span></> : <>جاري فتح <span style={{ color: '#0786b5' }}>{currentPage}</span></>}
         </p>
         <p className="mt-1 text-sm font-medium text-slate-500">لحظات ونكون معك</p>
         <div aria-hidden="true" className="mt-5 h-1 w-24 overflow-hidden rounded-full bg-slate-200">
@@ -120,8 +120,8 @@ export default function PlatformLoading({ pageName, fadeOut = false }: PlatformL
           100% { transform: translateX(-150%); }
         }
         @media (prefers-reduced-motion: reduce) {
-          .animate-\[brand-breathe_2\.4s_ease-in-out_infinite\],
-          .animate-\[loading-glide_1\.35s_ease-in-out_infinite\] { animation: none !important; }
+          .animate-\\[brand-breathe_2\\.4s_ease-in-out_infinite\\],
+          .animate-\\[loading-glide_1\\.35s_ease-in-out_infinite\\] { animation: none !important; }
         }
       `}</style>
     </div>
