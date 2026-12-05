@@ -71,7 +71,8 @@ async function readImageDimensions(file:File):Promise<{width:number;height:numbe
   return dimensions
  }finally{URL.revokeObjectURL(objectUrl)}
 }
-\nexport default function AdminPromotionalSlidesPage(){
+
+export default function AdminPromotionalSlidesPage(){
  const [authorized,setAuthorized]=useState(false),[loading,setLoading]=useState(true),[saving,setSaving]=useState(false)
  const [slides,setSlides]=useState<Slide[]>([]),[editing,setEditing]=useState<Slide|null>(null)
  const [title,setTitle]=useState(''),[imageUrl,setImageUrl]=useState(''),[imageFile,setImageFile]=useState<File|null>(null),[clickUrl,setClickUrl]=useState('')
