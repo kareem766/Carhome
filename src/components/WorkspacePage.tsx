@@ -1113,14 +1113,16 @@ export default function WorkspacePage({ role, employeeView = false }: { role: Ro
               <Megaphone size={23} strokeWidth={1.9}/>
             </div>
             <div className="min-w-0 flex-1">
-              <div className="mb-1 inline-flex items-center gap-1.5 text-[10px] font-bold text-amber-300 sm:text-[11px]">
-                <Sparkles size={12} strokeWidth={2}/> باقات إعلانية مميزة
+              <div className="mb-1.5 inline-flex items-center gap-1.5 text-xs font-extrabold tracking-wide text-white sm:text-sm">
+                <Sparkles size={14} strokeWidth={2.2} className="text-orange-400"/> <span>باقات إعلانية</span><span className="text-orange-400">مميزة</span>
               </div>
               <h3 className="text-base font-extrabold leading-6 text-white sm:text-lg">خلي سيارتك تكون في المقدمة</h3>
               <p className="mt-1 text-xs leading-5 text-white/90 sm:text-sm">اكتشف باقات الإعلان المميزة لزيادة ظهور سياراتك <span className="font-bold text-orange-300">أمام الشركات.</span></p>
-              <a href="/workspace/advertising-plans" className="mt-3 inline-flex min-h-9 items-center justify-center gap-2 rounded-lg border border-orange-300 bg-gradient-to-l from-orange-500 to-amber-400 px-4 py-2 text-xs font-extrabold text-white shadow-[0_3px_10px_rgba(249,115,22,0.22)] transition-colors hover:from-orange-600 hover:to-amber-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-200 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0d3264] sm:text-sm">
-                استكشف باقات الإعلانات <ArrowLeft size={15} strokeWidth={2.4}/>
-              </a>
+              <div className="mt-4 flex justify-center">
+                <a href="/workspace/advertising-plans" className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-orange-300/90 bg-gradient-to-l from-orange-500 via-orange-500 to-amber-400 px-6 py-2.5 text-xs font-black text-white shadow-[0_5px_14px_rgba(249,115,22,0.3)] transition-all duration-200 hover:-translate-y-0.5 hover:from-orange-600 hover:via-orange-500 hover:to-amber-500 hover:shadow-[0_7px_18px_rgba(249,115,22,0.38)] focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-200 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0d3264] sm:text-sm">
+                  استكشف باقات الإعلانات <ArrowLeft size={15} strokeWidth={2.5}/>
+                </a>
+              </div>
             </div>
           </div>
           </div>
