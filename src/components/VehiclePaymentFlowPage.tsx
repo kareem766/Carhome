@@ -39,12 +39,6 @@ export default function VehiclePaymentFlowPage() {
   const target = role === 'supplier' ? '/workspace/supplier/vehicles' : '/workspace/owner/vehicles'
 
   useEffect(() => {
-    if (!method || !showPaymentDetails || loading) return
-    const frame = window.requestAnimationFrame(() => transferSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
-    return () => window.cancelAnimationFrame(frame)
-  }, [method, showPaymentDetails, loading])
-
-  useEffect(() => {
     let active = true
     async function load() {
       if (!supabase || !vehicleId) { setError('بيانات السيارة غير مكتملة.'); setLoading(false); return }
@@ -136,8 +130,8 @@ export default function VehiclePaymentFlowPage() {
   }
 
   const buttonClass='min-h-12 rounded-xl px-4 py-3 text-sm font-extrabold transition disabled:cursor-not-allowed disabled:opacity-50'
-  return <main dir="rtl" className="min-h-screen bg-[#eef3ff] px-0 py-0">
-    <section className="mx-auto min-h-screen w-full max-w-2xl overflow-hidden rounded-none border border-white/70 bg-white shadow-[0_25px_90px_-35px_rgba(4,29,67,.35)] ring-1 ring-slate-900/5 sm:rounded-[2rem]">
+  return <main dir="rtl" className="min-h-[100svh] min-h-[100dvh] overscroll-y-contain bg-[#eef3ff] px-0 py-0">
+    <section className="mx-auto min-h-[100svh] min-h-[100dvh] w-full max-w-2xl overflow-hidden rounded-none border border-white/70 bg-white shadow-[0_25px_90px_-35px_rgba(4,29,67,.35)] ring-1 ring-slate-900/5 sm:rounded-[2rem]">
       <header className="relative isolate h-[108px] overflow-hidden bg-[linear-gradient(112deg,#002653_0%,#063b78_52%,#001e49_100%)] px-5 pb-7 pt-5 text-white sm:h-[138px]">
         <div className="pointer-events-none absolute -left-16 -top-24 h-48 w-48 rounded-full border-[10px] border-orange-500"/><div className="pointer-events-none absolute -left-8 bottom-1 h-24 w-64 rounded-full bg-gradient-to-r from-blue-500/20 to-transparent blur-xl"/><CarFront size={124} strokeWidth={1.2} className="pointer-events-none absolute bottom-0 left-3 text-blue-300 opacity-20"/>
         <div dir="ltr" className="relative z-10 flex items-center justify-end gap-3 pt-0.5"><div className="min-w-0 text-right"><p dir="ltr" className="flex items-center justify-end gap-2 whitespace-nowrap text-xl font-black tracking-tight sm:text-3xl"><span dir="rtl" className="text-cyan-400">عربيتي</span><span dir="ltr" className="text-white">My Car</span></p><p dir="rtl" className="mt-1 text-sm font-semibold text-white/95 sm:text-base">{role === 'supplier' ? 'مدفوعات مورد الأسطول' : 'مدفوعات مالك السيارة'}</p></div><span className="grid h-[54px] w-[54px] shrink-0 place-items-center overflow-hidden rounded-[1.3rem] border-2 border-white/65 bg-white/95 p-1 shadow-[0_0_24px_rgba(105,185,255,.16)]"><img src="https://bxmfykzckjoecvpoqlag.supabase.co/storage/v1/object/public/platform-assets/branding/logo-1792916619080.png" alt="My Car عربيتي" className="h-full w-full object-contain"/></span></div>
