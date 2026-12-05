@@ -1047,11 +1047,11 @@ export default function WorkspacePage({ role, employeeView = false }: { role: Ro
       style={role === 'owner' ? { backgroundImage: "linear-gradient(90deg, rgba(5,22,45,.97) 0%, rgba(8,42,78,.91) 48%, rgba(7,54,91,.48) 100%), url('/images/mycar-vehicle-registration-promo.jpg')" } : undefined}
     >
       <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-br from-blue-950/20 via-transparent to-cyan-400/10" />
-      <div className="pointer-events-none absolute -left-16 -top-20 h-64 w-64 rounded-full border-[30px] border-white/[0.07]" />
+      <div className="pointer-events-none absolute -left-16 -top-20 h-64 w-64 rounded-full border-[30px] border-orange-400/60 shadow-[0_0_55px_rgba(251,146,60,.22)]" />
       <div className="pointer-events-none absolute -bottom-24 right-1/3 h-56 w-56 rounded-full bg-cyan-300/15 blur-3xl" />
-      <div className="relative flex min-h-[230px] flex-col justify-between gap-7 md:flex-row md:items-end">
-        <div className="max-w-2xl">
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-2 text-xs font-extrabold text-cyan-100 shadow-sm backdrop-blur-sm"><Building2 size={14}/> {role === 'owner' ? 'مساحتك على My Car عربيتي' : 'لوحة إدارة حسابك'}</span>
+      <div className={"relative flex min-h-[230px] flex-col gap-7 " + (role === "owner" ? "items-center text-center" : "justify-between md:flex-row md:items-end")}>
+        <div className={role === "owner" ? "w-full max-w-2xl text-center" : "max-w-2xl"}>
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-2 text-xs font-extrabold text-cyan-100 shadow-sm backdrop-blur-sm"><Building2 size={14}/> {role === 'owner' ? 'حسابك على My Car عربيتي' : 'لوحة إدارة حسابك'}</span>
           <h2 className="mt-5 text-2xl font-black leading-tight tracking-tight sm:text-3xl">مرحبًا، {user.name.split(' ')[0]} 👋</h2>
           <p className="mt-3 max-w-xl text-sm font-medium leading-7 text-blue-50 sm:text-base">
             {role === 'owner'
@@ -1063,7 +1063,7 @@ export default function WorkspacePage({ role, employeeView = false }: { role: Ro
                 : 'أدر سيارات أسطولك، تابع حالة المراجعة والتفعيل، واستجب لطلبات الشركات المناسبة.'}
           </p>
         </div>
-        <a href={role === 'company' ? '/workspace/company/requests/new' : role === 'supplier' ? '/workspace/supplier/vehicles/new' : '/workspace/owner/vehicles/new'} className={"inline-flex min-h-14 shrink-0 items-center justify-center gap-2 rounded-2xl px-6 font-black shadow-[0_12px_28px_-10px_rgba(0,0,0,.5)] transition duration-200 hover:-translate-y-0.5 " + (role === 'owner' ? "mc-owner-dashboard-cta border border-orange-200/80 bg-gradient-to-r from-[#ffb52e] to-[#ff8a18] text-[#142b48] hover:from-[#ffc34e] hover:to-[#ff9a2f]" : "bg-white text-[#123b68] hover:bg-cyan-50")}><Plus size={19}/>{role === 'company' ? 'إنشاء طلب تأجير' : role === 'owner' && vehicles.length === 0 ? 'أضف سيارتك الأولى' : role === 'owner' ? 'إضافة سيارة جديدة' : 'إضافة سيارة جديدة'}</a>
+        <a href={role === 'company' ? '/workspace/company/requests/new' : role === 'supplier' ? '/workspace/supplier/vehicles/new' : '/workspace/owner/vehicles/new'} className={"inline-flex min-h-14 shrink-0 items-center justify-center gap-2 rounded-2xl px-6 font-black shadow-[0_12px_28px_-10px_rgba(0,0,0,.5)] transition duration-200 hover:-translate-y-0.5 " + (role === 'owner' ? "mc-owner-dashboard-cta self-center min-w-[220px] border border-orange-200/80 bg-gradient-to-r from-[#ffb52e] to-[#ff8a18] text-[#142b48] hover:from-[#ffc34e] hover:to-[#ff9a2f]" : "bg-white text-[#123b68] hover:bg-cyan-50")}><Plus size={19}/>{role === 'company' ? 'إنشاء طلب تأجير' : role === 'owner' && vehicles.length === 0 ? 'أضف سيارتك الأولى' : role === 'owner' ? 'إضافة سيارة جديدة' : 'إضافة سيارة جديدة'}</a>
       </div>
     </div>
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
